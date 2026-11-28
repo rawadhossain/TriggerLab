@@ -1,0 +1,58 @@
+# Decision log
+
+Newest at the bottom. Each entry: date, decision, reason, and what it replaces (if anything).
+Agents: read this before proposing a change of direction.
+
+## 2026-11-28
+
+**D1. Research question.** Study fixed-point (FPGA arithmetic) effects on an adaptive
+anomaly-detection L1 trigger. Reason: confirmed gap; the upstream paper does no
+quantization, hls4ml conversion or bit-exact work.
+Replaces: earlier ideas (inference benchmark, JetSet2 flavour tagging, SOFIE probe).
+
+**D2. Dataset.** Zenodo 10.5281/zenodo.17399948 (HF mirror `zixinding/CMS-trigger-l1`).
+Reason: real CMS 2016 data plus MC, small (~1.5 GB), recent, used by both upstream repos.
+A "CMS 2025 ZeroBias" dataset was suggested elsewhere; no public release was found, so not used.
+
+**D3. Reuse upstream controllers.** Use PD/PID/RL controllers from the two upstream repos.
+Do not build new control methods. Reason: already published; our contribution is the
+fixed-point side.
+
+**D4. hls4ml C-simulation is the bit-exact reference.** No separate CPU emulator unless
+a concrete need appears. Reason: hls4ml C-sim already uses the same fixed-point types.
+
+**D5. ROOT's role.** RDataFrame C++ engine for fast stream replay and sweeps (Phase 3).
+No HDF5-to-ROOT conversion done only for show.
+
+**D6. CUDA in scope (Phase 4).** Purpose: fast bit-exact re-scoring for large sweeps.
+Not a GPU-vs-FPGA speed comparison.
+
+**D7. Synthesis optional (Phase 5).** Only if the free Vitis HLS edition supports a
+suitable part. Numbers reported as estimates.
+
+**D8. No hardware claims.** We never claim the model runs on a real FPGA.
+
+**D9. One rules file.** `AGENTS.md` holds the rules; `CLAUDE.md` imports it.
+Reason: Antigravity reads AGENTS.md; Claude Code reads CLAUDE.md, which can import it.
+
+**D10. Environment.** WSL2 Ubuntu, repo under `~`. Laptop is primary; Colab is secondary.
+Two conda envs: `l1trig` (ours) and `autotrig` (upstream reproduction).
+
+**D11. Git.** Agents never run write git commands; the human does all git.
+
+**D12. Upstream commits.** Adaptive-ParticlePhysics-Triggers `db3f0dc3ae61a34aa1c7b3b9abb679941eb797e4`;
+GFPO_LHC `d1a6513ebc32c2abdec5a490aaef9a1dc024b56a`.
+
+**D13.** Upstream trained models are not published; we retrain the float AE (Phase 1A) and
+validate against the precomputed Trigger_food scores.
+
+**D14.** 0B paper check: upstream PD on real data gives +24.6% cumulative AA efficiency for HT
+vs fixed menu, consistent with the paper's 'up to 25%' (Fig. 27); the paper's comparison is not
+at matched rate.
+
+## Open questions
+
+- Upstream commit SHAs to pin: answered by D12.
+- Which quantization route for Phase 1: PyTorch + Brevitas/QONNX, or Keras + HGQ2 (match upstream's Keras model)?
+- Whether ROOT goes into `l1trig` or its own env (decide at Phase 3).
+- Whether we can rebuild the inputs from original CMS 2016 open data ROOT files (check later).

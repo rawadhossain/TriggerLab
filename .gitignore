@@ -1,0 +1,14 @@
+data/
+third_party/
+build/
+*.h5
+*.hdf5
+*.pt
+*.keras
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+CLAUDE.local.md
+graphify-out/

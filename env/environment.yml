@@ -1,0 +1,19 @@
+name: l1trig
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - h5py
+  - hdf5plugin
+  - pandas
+  - matplotlib
+  - mplhep
+  - pyyaml
+  - requests
+  - huggingface_hub
+  - pytest
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch==2.15.0

@@ -2,7 +2,8 @@
 
 3a: hls4ml Vitis-backend network output == Phase 1B Vivado-backend output (DP_main), all events.
 3b: trigger_top SSE (g++ C-sim of the HLS sources) == Phase 4 fixed.h CPU emulation, and
-    == Phase 1B Python score (cached network + ctypes score stage), all events.
+    == Phase 1B Python score (cached network + ctypes score stage), all events; tree runs (D25)
+    also == the sequential trigger_top of the same point.
 Run: python -m l1trig.synth.csim configs/phase5_synth.yaml
 """
 
@@ -98,7 +99,8 @@ def main():
 
     summary["trigger_top"] = {}
     for r in cfg["runs"] + cfg["csim_only"]:
-        name = run_name(r["point"], r["clock"])
+        tree = r.get("tree", False)
+        name = run_name(r["point"], r["clock"], tree)
         out = work / name
         out.mkdir(parents=True, exist_ok=True)
         build_tb(Path(cfg["shared_dir"]) / name, out / "trigger_tb")
@@ -112,6 +114,10 @@ def main():
         ref = python_reference(cfg, base, r["point"], arrays)
         for p in ARRAYS:
             res["vs_python_phase1b"][p] = compare(sse25[p], ref[p], lead_pt[p], n_sat[p])
+        if tree:  # D25: the tree score stage must equal the sequential trigger_top on every event
+            seq = work / run_name(r["point"], r["clock"])
+            res["vs_sequential_trigger_top"] = {p: compare(sse25[p], np.fromfile(seq / f"sse_{p}.f64") / 25,
+                                                           lead_pt[p], n_sat[p]) for p in ARRAYS}
         if r["point"] in c["fixed_h_points"]:
             fdir = work / "fixed_h"
             fdir.mkdir(exist_ok=True)

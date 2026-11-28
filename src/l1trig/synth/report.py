@@ -1,7 +1,8 @@
 """Summarise the HLS C-synthesis report copied back from Ubuntu-24.04 into results/phase5.
 
 Run: python -m l1trig.synth.report configs/phase5_smoke.yaml   (smoke: smoke_csynth.*)
-     python -m l1trig.synth.report configs/phase5_synth.yaml   (Phase 5A: synth_summary.csv)
+     python -m l1trig.synth.report configs/phase5_synth.yaml   (Phase 5A/B: synth_summary.csv,
+                                                                vivado_summary.csv)
 """
 
 import argparse
@@ -61,13 +62,15 @@ def summary_csv(cfg):
     csim = json.load(open(Path(cfg["results_dir"]) / "csim_summary.json"))["trigger_top"]
     rows = []
     for r in cfg["runs"]:
-        name = run_name(r["point"], r["clock"])
+        tree = r.get("tree", False)
+        name = run_name(r["point"], r["clock"], tree)
         reports = Path(cfg["shared_dir"]) / name / "reports"
         top = summarise(reports / "csynth.xml")
-        score = module(reports / "csynth.xml", "score_sse")
+        score = module(reports / "csynth.xml", "score_sse_tree" if tree else "score_sse")
         netw = module(reports / "csynth.xml", cfg["project_name"])
         mism = sum(v[p]["mismatches"] for v in csim[name].values() for p in ("bkg", "tt", "aa"))
-        row = {"point": r["point"], "clock_ns": r["clock"], "latency_cycles": top["latency_cycles"][1],
+        row = {"run": name, "point": r["point"], "score_stage": "tree" if tree else "sequential", "clock_ns": r["clock"],
+               "latency_cycles": top["latency_cycles"][1],
                "latency_ns": to_ns(top["latency_ns"][1]), "ii": top["interval_cycles"][1],
                "estimated_clock_ns": top["estimated_clock_ns"],
                # HLS slack: target - uncertainty - estimated (matches the report's Slack column)
@@ -88,6 +91,58 @@ def summary_csv(cfg):
     print(f"wrote {path}")
 
 
+def util(rpt):
+    """LUT, FF, DSP, BRAM tiles from a Vivado report_utilization file (first matching row of each)."""
+    out = {}
+    rows = {"LUT": "CLB LUTs", "FF": "CLB Registers", "DSP": "DSPs", "BRAM_tile": "Block RAM Tile"}
+    for line in Path(rpt).read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        for key, label in rows.items():
+            if key not in out and len(cells) > 1 and cells[0].rstrip("*").strip() == label:
+                out[key] = int(float(cells[1]))
+    return out
+
+
+def timing(rpt):
+    """WNS and TNS (ns) from the Design Timing Summary of report_timing_summary."""
+    lines = Path(rpt).read_text().splitlines()
+    i = next(k for k, line in enumerate(lines) if line.strip().startswith("WNS(ns)"))
+    values = lines[i + 2].split()
+    return {"WNS": float(values[0]), "TNS": float(values[1])}
+
+
+def vivado_csv(cfg):
+    """Post-synthesis (and post-route where run) numbers -> results/phase5/vivado_summary.csv."""
+    from l1trig.synth.project import run_name
+
+    rows = []
+    for r in cfg["runs"]:
+        tree = r.get("tree", False)
+        name = run_name(r["point"], r["clock"], tree)
+        d = Path(cfg["shared_dir"]) / name / "vivado"
+        run = json.load(open(d / "run.json"))
+        row = {"run": name, "point": r["point"], "score_stage": "tree" if tree else "sequential", "clock_ns": r["clock"],
+               "vivado_exit": run["exit_code"], "vivado_wall_s": run["wall_s"]}
+        su, st = util(d / "post_synth_util.rpt"), timing(d / "post_synth_timing.rpt")
+        row.update({f"synth_{k}": v for k, v in su.items()})
+        row.update({"synth_WNS_ns": st["WNS"], "synth_TNS_ns": st["TNS"]})
+        if (d / "post_route_timing.rpt").exists():
+            ru, rt = util(d / "post_route_util.rpt"), timing(d / "post_route_timing.rpt")
+            routed = "routing errors.......... :           0" in (d / "post_route_status.rpt").read_text()
+            row.update({f"route_{k}": v for k, v in ru.items()})
+            row.update({"route_WNS_ns": rt["WNS"], "route_TNS_ns": rt["TNS"], "route_no_errors": routed,
+                        "route_fmax_mhz": round(1000 / (r["clock"] - rt["WNS"]), 1)})
+        rows.append(row)
+        print(row)
+    keys = list(dict.fromkeys(k for row in rows for k in row))
+    path = Path(cfg["results_dir"]) / "vivado_summary.csv"
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
+    print(f"wrote {path}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
@@ -95,6 +150,8 @@ def main():
     cfg = yaml.safe_load(open(args.config))
     if "runs" in cfg:
         summary_csv(cfg)
+        if "vivado" in cfg:
+            vivado_csv(cfg)
         return
     reports = Path(cfg["output_dir"]) / "reports"
     out = summarise(reports / "csynth.xml")

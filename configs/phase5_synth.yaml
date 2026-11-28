@@ -1,4 +1,4 @@
-# Phase 5A (D24): full trigger (hls4ml network + score stage, top trigger_top) for every design
+# Phase 5A/5B (D24, D25): full trigger (hls4ml network + score stage, top trigger_top) for every design
 # point, C-sim equality checks, then C synthesis only (no vsynth, no cosim) in Ubuntu-24.04 (D21).
 base_config: configs/phase1b_hls.yaml               # weights path, io_type, strategy, reuse factor
 design_points_config: configs/phase1b_design_points.yaml
@@ -20,6 +20,11 @@ runs:            # synthesised (point, clock in ns)
   - {point: DP_main_TRN, clock: 5}
   - {point: wide, clock: 5}
   - {point: DP_main, clock: 2.778}   # 360 MHz, report only
+  # Phase 5B (D25): tree score stage (bit-exact for unsigned saturating sse_t)
+  - {point: DP_main, clock: 5, tree: true}
+  - {point: DP_main_TRN, clock: 5, tree: true}
+  - {point: DP_narrow, clock: 5, tree: true}
+  - {point: DP_main, clock: 2.778, tree: true}
 csim_only:       # C-sim equality only (check 3b), not synthesised
   - {point: SSE_wrap14, clock: 5}
 
@@ -32,5 +37,26 @@ csim:
   phase1b_cache_dirs: {design_points: build/hls/design_points, sweep: build/hls/sweep}
   network_check_point: DP_main                # check 3a: Vitis vs Vivado backend network output
   batch_size: 200000
+
+vivado:          # Phase 5B: out-of-context synthesis for every run; place-and-route for these
+  part: xcku5p-ffvb676-2-e
+  pnr_runs:
+    - {point: DP_main, clock: 5}
+    - {point: DP_main, clock: 5, tree: true}
+    - {point: wide, clock: 5}
+    - {point: DP_main, clock: 2.778}
+    - {point: DP_main, clock: 2.778, tree: true}
+
+cosim:           # Phase 5B RTL co-simulation (xsim)
+  runs:
+    - {point: DP_main, clock: 5}
+    - {point: DP_main, clock: 5, tree: true}
+    - {point: DP_main_TRN, clock: 5}
+    - {point: DP_narrow, clock: 5}
+  n_top_bkg: 500        # highest float-score background events
+  n_saturated: 500      # all bkg events with a saturated jet, the rest split TT/AA
+  n_random: 1000        # uniform over bkg + TT + AA (not already chosen)
+  seed: 20251208
+  build_dir: build/synth/cosim
 
 results_dir: results/phase5

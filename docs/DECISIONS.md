@@ -95,6 +95,25 @@ Points: DP_main, DP_inF2, DP_narrow, DP_main_TRN and the Phase 1B wide types at 
 at 2.778 ns (360 MHz); SSE_wrap14 is C-simulated only. Part xcku5p-ffvb676-2-e. All numbers are
 HLS C-synthesis estimates on xcku5p, not CMS hardware (no Vivado synthesis or co-simulation yet).
 
+**D25.** Phase 5B adds a tree form of the score stage (score_sse_tree, selected per run). For
+an unsigned saturating sse_t and non-negative squared terms, the sequential sse = sat(round(sse +
+sq_i)) equals: round each sq_i to sse_t's grid with sse_t's rounding mode, add all 25 in a wide
+unsigned accumulator that cannot overflow, saturate once. Exact because sse is always on its own
+grid (so rounding sse + sq = sse + rounding sq) and all terms are >= 0 (the running sum only
+grows, so saturating at every step = saturating once). It applies to every Phase 5 point (all
+have unsigned SAT sse_t: DP_main, DP_inF2, DP_narrow, DP_main_TRN, wide); runs use it for
+DP_main, DP_main_TRN, DP_narrow at 5 ns and DP_main at 2.778 ns. It does not apply as stated to
+SSE_wrap14 (WRAP sse_t: the result is the sum mod 2^W, not one final saturation). Verified
+bit-exact against the sequential trigger_top, Phase 4 fixed.h and Phase 1B on all 4,998,652
+real-data events. Vivado flow: the HLS Verilog of each run, out-of-context synth_design on
+xcku5p-ffvb676-2-e with an XDC clock on ap_clk (own Tcl; hls4ml's vsynth targets the network top
+and sets no clock); opt/place/route for DP_main, DP_main_tree, wide at 5 ns and DP_main,
+DP_main_tree at 2.778 ns. RTL co-simulation (xsim) for DP_main, DP_main_tree, DP_main_TRN,
+DP_narrow at 5 ns on 2,000 vectors: the 500 highest float-score background events, 500
+saturated-jet events (all 29 background ones, the rest split TT/AA) and 1,000 random events
+(seed 20251208). All results are on xcku5p and are estimates from synthesis/implementation and
+RTL simulation, not CMS hardware (OOC: register-to-register timing only, I/O not constrained).
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

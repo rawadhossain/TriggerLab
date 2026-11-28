@@ -1,0 +1,11 @@
+run,point,score_stage,clock_ns,vivado_exit,vivado_wall_s,synth_LUT,synth_FF,synth_BRAM_tile,synth_DSP,synth_WNS_ns,synth_TNS_ns,route_LUT,route_FF,route_BRAM_tile,route_DSP,route_WNS_ns,route_TNS_ns,route_no_errors,route_fmax_mhz
+p5_DP_main_5ns,DP_main,sequential,5,0,94,4816,4220,0,80,2.02,0.0,4424,4221,0,80,0.599,0.0,True,227.2
+p5_DP_inF2_5ns,DP_inF2,sequential,5,0,44,4389,3679,0,80,2.029,0.0,,,,,,,,
+p5_DP_narrow_5ns,DP_narrow,sequential,5,0,46,5138,3959,0,47,1.957,0.0,,,,,,,,
+p5_DP_main_TRN_5ns,DP_main_TRN,sequential,5,0,42,4054,3482,0,78,1.899,0.0,,,,,,,,
+p5_wide_5ns,wide,sequential,5,0,191,22769,7687,0,102,1.769,0.0,21538,7687,0,102,0.446,0.0,True,219.6
+p5_DP_main_2p778ns,DP_main,sequential,2.778,0,101,4571,6549,0,80,0.975,0.0,4186,6557,0,80,0.357,0.0,True,413.1
+p5_DP_main_tree_5ns,DP_main,tree,5,0,91,4454,3722,0,80,2.02,0.0,4171,3723,0,80,0.982,0.0,True,248.9
+p5_DP_main_TRN_tree_5ns,DP_main_TRN,tree,5,0,44,4008,3050,0,78,1.899,0.0,,,,,,,,
+p5_DP_narrow_tree_5ns,DP_narrow,tree,5,0,48,4778,3461,0,47,1.957,0.0,,,,,,,,
+p5_DP_main_tree_2p778ns,DP_main,tree,2.778,0,101,4388,5854,0,80,0.975,0.0,3998,5870,0,80,0.188,0.0,True,386.1

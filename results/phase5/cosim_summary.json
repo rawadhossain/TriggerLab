@@ -1,0 +1,107 @@
+{
+ "vectors": 2000,
+ "selection": {
+  "top_bkg_score": 500,
+  "saturated_jet": 500,
+  "random": 1000
+ },
+ "seed": 20251208,
+ "runs": {
+  "p5_DP_main_5ns": {
+   "run": {
+    "exit_code": 0,
+    "wall_s": 52
+   },
+   "cosim_csynth_same_as_run": true,
+   "rtl_vs_csim_mismatches": 0,
+   "rtl_values": 2000,
+   "testbench": [
+    "COSIM_TB vectors 2000 mismatches 0",
+    "COSIM_TB vectors 2000 mismatches 0"
+   ],
+   "cosim_report": {
+    "rtl": "Verilog",
+    "status": "Pass",
+    "latency_min": "21",
+    "latency_avg": "21",
+    "latency_max": "21",
+    "ii_min": "1",
+    "ii_avg": "1",
+    "ii_max": "1",
+    "total_execute_time": "2020"
+   }
+  },
+  "p5_DP_main_tree_5ns": {
+   "run": {
+    "exit_code": 0,
+    "wall_s": 48
+   },
+   "cosim_csynth_same_as_run": true,
+   "rtl_vs_csim_mismatches": 0,
+   "rtl_values": 2000,
+   "testbench": [
+    "COSIM_TB vectors 2000 mismatches 0",
+    "COSIM_TB vectors 2000 mismatches 0"
+   ],
+   "cosim_report": {
+    "rtl": "Verilog",
+    "status": "Pass",
+    "latency_min": "10",
+    "latency_avg": "10",
+    "latency_max": "10",
+    "ii_min": "1",
+    "ii_avg": "1",
+    "ii_max": "1",
+    "total_execute_time": "2009"
+   }
+  },
+  "p5_DP_main_TRN_5ns": {
+   "run": {
+    "exit_code": 0,
+    "wall_s": 45
+   },
+   "cosim_csynth_same_as_run": true,
+   "rtl_vs_csim_mismatches": 0,
+   "rtl_values": 2000,
+   "testbench": [
+    "COSIM_TB vectors 2000 mismatches 0",
+    "COSIM_TB vectors 2000 mismatches 0"
+   ],
+   "cosim_report": {
+    "rtl": "Verilog",
+    "status": "Pass",
+    "latency_min": "18",
+    "latency_avg": "18",
+    "latency_max": "18",
+    "ii_min": "1",
+    "ii_avg": "1",
+    "ii_max": "1",
+    "total_execute_time": "2017"
+   }
+  },
+  "p5_DP_narrow_5ns": {
+   "run": {
+    "exit_code": 0,
+    "wall_s": 47
+   },
+   "cosim_csynth_same_as_run": true,
+   "rtl_vs_csim_mismatches": 0,
+   "rtl_values": 2000,
+   "testbench": [
+    "COSIM_TB vectors 2000 mismatches 0",
+    "COSIM_TB vectors 2000 mismatches 0"
+   ],
+   "cosim_report": {
+    "rtl": "Verilog",
+    "status": "Pass",
+    "latency_min": "20",
+    "latency_avg": "20",
+    "latency_max": "20",
+    "ii_min": "1",
+    "ii_avg": "1",
+    "ii_max": "1",
+    "total_execute_time": "2019"
+   }
+  }
+ }
+}

@@ -1,4 +1,4 @@
-# l1-fixedpoint-trigger
+# TriggerLab
 
 Does a CMS-style anomaly-detection Level-1 trigger still keep a stable rate and its
 signal efficiency when the neural network runs in FPGA fixed-point arithmetic?

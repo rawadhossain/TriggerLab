@@ -47,7 +47,7 @@ Verified data facts (Phase 0A, 2026-11-28):
   Data files add `run`, `lumiBlock`, `orbit`, `bx`, `evt`.
 - Event counts: MinBias_1 9,417,500; MinBias_2 9,794,100; TT_1 2,234,000;
   HToAATo4B 1,102,413; data 283876 664,475; data 283408 1,987,943.
-- Inputs look hardware-like: jet pT saturates at 1024 with 0.5 GeV steps; phi in [0, 6.24];
+- Inputs look hardware-like: jet pT saturates at 1023.5 GeV (2047 x 0.5 GeV steps); phi in [0, 6.24];
   eta up to +-5.061 (MC) and +-4.974 (data). Missing jets are zero-padded in MC.
 - No NaN or inf anywhere.
 - Trigger_food_MC = MinBias_2 / TT_1 / HToAATo4B with the first event dropped, NPV = smr1.

@@ -1,0 +1,171 @@
+{
+ "threshold_float_p99.75_bkg": 192.8227996826172,
+ "precision": {
+  "x": {
+   "result": "ap_fixed<32,16>"
+  },
+  "enc": {
+   "weight": "ap_fixed<32,16>",
+   "bias": "ap_fixed<32,16>",
+   "accum": "ap_fixed<32,16>",
+   "result": "ap_fixed<32,16>"
+  },
+  "relu": {
+   "result": "ap_fixed<32,16>"
+  },
+  "dec": {
+   "weight": "ap_fixed<32,16>",
+   "bias": "ap_fixed<32,16>",
+   "accum": "ap_fixed<32,16>",
+   "result": "ap_fixed<32,16>"
+  },
+  "relu_1": {
+   "result": "ap_fixed<32,16>"
+  }
+ },
+ "score_types": {
+  "input_t": "ap_fixed<32,16>",
+  "xhat_t": "ap_fixed<32,16>",
+  "diff_t": "ap_fixed<32,16>",
+  "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+  "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+  "build_dir": "build/hls/score"
+ },
+ "arrays": {
+  "bkg": {
+   "n_events": 1662241,
+   "recon_max_abs_diff": 0.0344085693359375,
+   "recon_p99.99_abs_diff": 0.00460052490234375,
+   "score_max_rel_diff": 0.0006776396963480805,
+   "score_max_abs_diff": 0.12117736816406932,
+   "float_pass": 4156,
+   "fixed_pass": 4155,
+   "n_flips": 1,
+   "flips": [
+    {
+     "row": 285035,
+     "float_score": 192.82484436035156,
+     "fixed_sse_over_25": 192.81982299804687,
+     "float_minus_thr": 0.002044677734375
+    }
+   ],
+   "predict_seconds": 11.58941388130188,
+   "score_stage_seconds": 2.138561725616455,
+   "max_sse": 130142.79428100586
+  },
+  "tt": {
+   "n_events": 2233999,
+   "recon_max_abs_diff": 0.0628814697265625,
+   "recon_p99.99_abs_diff": 0.038330078125,
+   "score_max_rel_diff": 0.0006886916360063775,
+   "score_max_abs_diff": 2.4071936035179533,
+   "float_pass": 1893208,
+   "fixed_pass": 1893201,
+   "n_flips": 11,
+   "flips": [
+    {
+     "row": 64925,
+     "float_score": 192.82400512695312,
+     "fixed_sse_over_25": 192.81957458496095,
+     "float_minus_thr": 0.0012054443359375
+    },
+    {
+     "row": 236324,
+     "float_score": 192.82301330566406,
+     "fixed_sse_over_25": 192.8192266845703,
+     "float_minus_thr": 0.000213623046875
+    },
+    {
+     "row": 274190,
+     "float_score": 192.8203582763672,
+     "fixed_sse_over_25": 192.82430053710937,
+     "float_minus_thr": -0.00244140625
+    },
+    {
+     "row": 580927,
+     "float_score": 192.8231201171875,
+     "fixed_sse_over_25": 192.81872192382812,
+     "float_minus_thr": 0.0003204345703125
+    },
+    {
+     "row": 721297,
+     "float_score": 192.82412719726562,
+     "fixed_sse_over_25": 192.8068981933594,
+     "float_minus_thr": 0.0013275146484375
+    },
+    {
+     "row": 788450,
+     "float_score": 192.82546997070312,
+     "fixed_sse_over_25": 192.81027770996093,
+     "float_minus_thr": 0.0026702880859375
+    },
+    {
+     "row": 845303,
+     "float_score": 192.8214111328125,
+     "fixed_sse_over_25": 192.823095703125,
+     "float_minus_thr": -0.0013885498046875
+    },
+    {
+     "row": 1058382,
+     "float_score": 192.83058166503906,
+     "fixed_sse_over_25": 192.82125732421875,
+     "float_minus_thr": 0.007781982421875
+    },
+    {
+     "row": 1348224,
+     "float_score": 192.82781982421875,
+     "fixed_sse_over_25": 192.82222473144532,
+     "float_minus_thr": 0.0050201416015625
+    },
+    {
+     "row": 1854879,
+     "float_score": 192.82398986816406,
+     "fixed_sse_over_25": 192.81660583496094,
+     "float_minus_thr": 0.001190185546875
+    },
+    {
+     "row": 1920561,
+     "float_score": 192.83367919921875,
+     "fixed_sse_over_25": 192.81236328125,
+     "float_minus_thr": 0.0108795166015625
+    }
+   ],
+   "predict_seconds": 15.730449199676514,
+   "score_stage_seconds": 2.8661904335021973,
+   "max_sse": 2355276.592437744
+  },
+  "aa": {
+   "n_events": 1102412,
+   "recon_max_abs_diff": 0.0626068115234375,
+   "recon_p99.99_abs_diff": 0.0331878662109375,
+   "score_max_rel_diff": 0.0007229782227677128,
+   "score_max_abs_diff": 2.2824291992219514,
+   "float_pass": 143014,
+   "fixed_pass": 143015,
+   "n_flips": 3,
+   "flips": [
+    {
+     "row": 18667,
+     "float_score": 192.8216552734375,
+     "fixed_sse_over_25": 192.82293518066408,
+     "float_minus_thr": -0.0011444091796875
+    },
+    {
+     "row": 645570,
+     "float_score": 192.82894897460938,
+     "fixed_sse_over_25": 192.81879943847656,
+     "float_minus_thr": 0.0061492919921875
+    },
+    {
+     "row": 660502,
+     "float_score": 192.8217315673828,
+     "fixed_sse_over_25": 192.8232049560547,
+     "float_minus_thr": -0.001068115234375
+    }
+   ],
+   "predict_seconds": 7.6425461769104,
+   "score_stage_seconds": 1.4125525951385498,
+   "max_sse": 2354290.3820648193
+  }
+ }
+}

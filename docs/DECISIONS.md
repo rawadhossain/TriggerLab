@@ -50,9 +50,18 @@ validate against the precomputed Trigger_food scores.
 vs fixed menu, consistent with the paper's 'up to 25%' (Fig. 27); the paper's comparison is not
 at matched rate.
 
+**D15.** Quantization route: PyTorch -> hls4ml directly, post-training quantization first; QAT
+(Brevitas/HGQ) only if PTQ fails at useful widths. Answers the open question.
+
+**D16.** Score stage is a small C++ function with ap_fixed types (hls4ml's bundled headers),
+compiled with g++; decision is SSE > 25*threshold with a saturating SSE accumulator.
+
+**D17.** Primary model is ae_realdata.npz (reference seed, lowest val MSE); ae_mc.npz secondary.
+Seed spread (results/phase1a/seed_spread_*.json) is the yardstick for quantization effects.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.
-- Which quantization route for Phase 1: PyTorch + Brevitas/QONNX, or Keras + HGQ2 (match upstream's Keras model)?
+- Which quantization route for Phase 1: answered by D15.
 - Whether ROOT goes into `l1trig` or its own env (decide at Phase 3).
 - Whether we can rebuild the inputs from original CMS 2016 open data ROOT files (check later).

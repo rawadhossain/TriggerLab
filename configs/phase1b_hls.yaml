@@ -1,0 +1,41 @@
+# Phase 1B: hls4ml conversion of the reference real-data AE (D15-D17), "wide" precision run.
+# hls4ml layer names come from tracing l1trig.ae.model.AE: x (input), enc, relu, dec, relu_1.
+weights: results/phase1a/ae_realdata.npz
+ae_config: configs/phase1a_float_ae.yaml   # file paths and reader choice (realdata)
+output_dir: build/hls/realdata_wide
+project_name: ae_realdata
+
+backend: Vivado          # C-simulation only (compile + predict with g++); no synthesis
+io_type: io_parallel
+strategy: Latency
+reuse_factor: 1
+
+precision:
+  x:      {result: "ap_fixed<32,16>"}
+  enc:    {weight: "ap_fixed<32,16>", bias: "ap_fixed<32,16>", accum: "ap_fixed<32,16>", result: "ap_fixed<32,16>"}
+  relu:   {result: "ap_fixed<32,16>"}
+  dec:    {weight: "ap_fixed<32,16>", bias: "ap_fixed<32,16>", accum: "ap_fixed<32,16>", result: "ap_fixed<32,16>"}
+  relu_1: {result: "ap_fixed<32,16>"}
+
+# Score stage (src/l1trig/hls/score.cpp). input_t / xhat_t must equal the x and relu_1 result types.
+score:
+  input_t: "ap_fixed<32,16>"
+  xhat_t:  "ap_fixed<32,16>"
+  diff_t:  "ap_fixed<32,16>"
+  sq_t:    "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  sse_t:   "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  build_dir: build/hls/score
+
+check:
+  threshold_percentile: 99.75
+  batch_size: 200000
+
+# Upstream single-trigger PD run on real data (Control/singletrigger.py, controllers.py @ db3f0dc)
+pd_run:
+  npz: third_party/Adaptive-ParticlePhysics-Triggers/Control/singletrigger_results_realdata.npz
+  trigger_food: data/raw/Trigger_food_Data.h5
+  calib_window: [200000, 240000]   # singletrigger.py:56-57
+  start: 200000                    # first 10 chunks skipped, singletrigger.py:89
+  chunk_size: 20000                # singletrigger.py:62
+  kp: 15                           # PD_controller2, controllers.py:22-24 (Kd = 0)
+  target_pct: 0.25

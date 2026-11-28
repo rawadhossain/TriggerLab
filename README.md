@@ -12,7 +12,9 @@ PD rate controller it differs from float by -0.028 / -0.005 pp in final cumulati
 with event-level decision agreement >= 0.999. These effects are far smaller than the spread
 between training seeds of the same float model. Badly chosen types do matter: a wrapping 14-bit
 score accumulator loses 11.919 pp TT under the PD controller. The full trigger synthesises on
-xcku5p at II=1; with a bit-exact tree score stage it takes 10 cycles (50 ns) at 5 ns, uses
+xcku5p at II=1. In the sequential design the saturating score stage, not the network, dominated
+the latency (14 of 21 cycles at 5 ns); the bit-exact tree form cut it to 3 cycles, so the full
+trigger takes 10 cycles (50 ns) at 5 ns, uses
 4454 LUT / 3722 FF / 80 DSP after Vivado synthesis, and routes with 0.982 ns slack (248.9 MHz).
 All hardware numbers are synthesis/implementation/RTL-simulation estimates, not hardware.
 
@@ -117,7 +119,7 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
 ## Data and references
 
 - Dataset: CMS 2016 Open Data derived L1 jet samples, Zenodo 10.5281/zenodo.17399948 (CC BY 4.0).
-- Emami et al., "Towards a Self-Driving Trigger at the LHC", arXiv:2601.08910.
+- Emami et al., "Towards a Self-Driving Trigger at the LHC: Adaptive Response in Real Time", arXiv:2601.08910.
 - Ding et al., "Learning to Trigger: Reinforcement Learning at the Large Hadron Collider", arXiv:2606.23993.
 
 Plan: `docs/SPEC.md`. Decisions: `docs/DECISIONS.md`. Full write-up: `docs/REPORT.md`.

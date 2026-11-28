@@ -8,25 +8,25 @@
    "threads_arg": 1,
    "thread_pool_size": 0,
    "entries": 1662241,
-   "event_loop_s": 19.230786,
-   "entries_per_s": 86436.5,
-   "inferences_per_s": 259309.4
+   "event_loop_s": 19.836752,
+   "entries_per_s": 83796.0,
+   "inferences_per_s": 251388.1
   },
   "threads_arg_0": {
    "threads_arg": 0,
    "thread_pool_size": 24,
    "entries": 1662241,
-   "event_loop_s": 9.893218,
-   "entries_per_s": 168018.2,
-   "inferences_per_s": 504054.7
+   "event_loop_s": 2.133408,
+   "entries_per_s": 779148.2,
+   "inferences_per_s": 2337444.6
   }
  },
  "python_hls4ml_predict_plus_ctypes_score": {
   "entries": 1662241,
-  "predict_s": 39.44571828842163,
-  "score_s": 9.387332916259766,
-  "total_s": 48.8330512046814,
-  "entries_per_s": 34039.261504115246,
-  "inferences_per_s": 102117.78451234574
+  "predict_s": 40.47952175140381,
+  "score_s": 9.776681184768677,
+  "total_s": 50.256202936172485,
+  "entries_per_s": 33075.3400154627,
+  "inferences_per_s": 99226.0200463881
  }
 }

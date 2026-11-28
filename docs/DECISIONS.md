@@ -114,6 +114,11 @@ saturated-jet events (all 29 background ones, the rest split TT/AA) and 1,000 ra
 (seed 20251208). All results are on xcku5p and are estimates from synthesis/implementation and
 RTL simulation, not CMS hardware (OOC: register-to-register timing only, I/O not constrained).
 
+**D26.** The Phase 3 RNTuple is written with about 2 MiB compressed clusters
+(`python -m l1trig.root.convert configs/phase3_root.yaml --cluster-zipped-mb 2`, 76 clusters;
+ROOT's default 128 MiB gave 2), so ImplicitMT on the 24-thread pool gets enough tasks. Phase 3
+exactness is unchanged (0 mismatches); throughput in results/phase3/throughput.json.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

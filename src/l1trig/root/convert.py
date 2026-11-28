@@ -46,6 +46,9 @@ def columns(X, idx):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
+    ap.add_argument("--cluster-zipped-mb", type=float, default=None,
+                    help="approximate compressed RNTuple cluster size in MiB (default: ROOT's, 128 MiB); smaller "
+                         "clusters give ImplicitMT more tasks")
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config))
 
@@ -62,8 +65,12 @@ def main():
         df = df.Define(f"{p}_x", "std::array<float, 25>{" + ", ".join(f"{p}_x{i:02d}" for i in range(25)) + "}")
     opts = ROOT.RDF.RSnapshotOptions()
     opts.fOutputFormat = ROOT.RDF.ESnapshotOutputFormat.kRNTuple
+    if args.cluster_zipped_mb is not None:
+        opts.fApproxZippedClusterSize = int(args.cluster_zipped_mb * 1024 * 1024)
     df.Snapshot(cfg["ntuple_name"], str(out), ["entry", "tt_index", "aa_index", "bkg_x", "tt_x", "aa_x"], opts)
-    print(f"wrote {out} with RDataFrame Snapshot to RNTuple (ROOT {ROOT.gROOT.GetVersion()})", flush=True)
+    n_clusters = ROOT.ROOT.RNTupleReader.Open(cfg["ntuple_name"], str(out)).GetDescriptor().GetNClusters()
+    print(f"wrote {out} with RDataFrame Snapshot to RNTuple (ROOT {ROOT.gROOT.GetVersion()}), {n_clusters} clusters",
+          flush=True)
 
     # read back and require identical arrays
     back = ROOT.RDataFrame(cfg["ntuple_name"], str(out))

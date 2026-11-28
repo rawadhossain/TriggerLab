@@ -2,10 +2,12 @@
 
 ## 1. Motivation
 
-The self-driving-trigger study (Emami et al., arXiv:2601.08910) runs a CMS-style Level-1
+The self-driving-trigger study (Emami et al., "Towards a Self-Driving Trigger at the LHC:
+Adaptive Response in Real Time", arXiv:2601.08910) runs a CMS-style Level-1
 anomaly-detection (AD) trigger with an autoencoder score and adapts its threshold online with a
 PD controller; the follow-up (Ding et al., arXiv:2606.23993) learns the controller with
-reinforcement learning. Both use a float autoencoder. A real L1 trigger runs the network in FPGA
+reinforcement learning ("Learning to Trigger: Reinforcement Learning at the Large Hadron
+Collider", arXiv:2606.23993). Both use a float autoencoder. A real L1 trigger runs the network in FPGA
 fixed-point arithmetic, and the AD threshold sits far in the tail of the score distribution
 (about 400x background rejection), exactly where low-precision arithmetic is coarsest. This
 project asks whether the trigger keeps its rate and signal efficiency in fixed point, and what
@@ -27,6 +29,12 @@ derived L1 jet samples, Zenodo 10.5281/zenodo.17399948.
 - **Phase 5.** Put network and score stage into one HLS top (`trigger_top`), add a bit-exact
   tree score stage, C-synthesise every design point, and run Vivado out-of-context synthesis,
   place-and-route and RTL co-simulation on xcku5p-ffvb676-2-e.
+
+Pass rules. Every software phase scores an event as the double value SSE / 25 (the per-event
+MSE). Phase 1B (sweep and design points) counts a pass as score > threshold (strict) at the float
+cut and at the matched cut. Phases 2 and 3 (replay and C++ engine) use upstream's rule,
+score >= cut. Phase 4 only computes scores. Phase 5's trigger_top outputs the SSE and implements
+no comparison.
 
 Design points (types in `results/phase1b/design_points_types.json`): **DP_main** (inputs F=5,
 other activations F=2, weights F=8, AP_RND, one guard integer bit; score diff/sq F=4, saturating
@@ -81,15 +89,20 @@ fixed-point effects of the design points.
 
 The ROOT RNTuple + RDataFrame engine reproduces the Phase 2 DP_main scores and all per-chunk
 cuts, rates and efficiencies exactly. Throughput on this laptop (Intel Core Ultra 9 275HX): C++
-engine 259,309 evaluations/s single-threaded and 504,055/s with ImplicitMT (24-thread pool, but
-the RNTuple has only 2 clusters); Python hls4ml + ctypes 102,118/s. The integer emulation runs
+One evaluation here means network + score stage for one event; each stream entry holds three
+events (background, matched TT, matched AA), so entries/s = evaluations/s / 3. C++ engine:
+251,388 evaluations/s (83,796 entries/s) single-threaded and 2,337,445 evaluations/s (779,148
+entries/s) with ImplicitMT on a 24-thread pool; the RNTuple is written with about 2 MiB
+compressed clusters (76 clusters) so the pool has enough tasks. Python hls4ml + ctypes:
+99,226 evaluations/s. The integer emulation (same unit, one evaluation per event) runs
 225,180,851 evaluations/s kernel-only on an RTX 5070 Laptop GPU (67,496,813/s including
 host-device copies) and 1,316,869/s on one CPU thread.
 
 ### 3.5 Hardware (Phase 5)
 
-`trigger_top` = hls4ml network (kept as its own module) + score stage; output the SSE, the pass
-decision (SSE > 25 x threshold) is one compare outside. All runs reach II = 1.
+`trigger_top` = hls4ml network (kept as its own module) + score stage. It outputs the SSE in
+the design point's sse_t and implements no comparison; the pass decision stays outside the HLS
+top (in the replay and engine: SSE / 25 >= cut, see Section 2). All runs reach II = 1.
 
 | Run (5 ns unless noted) | HLS latency | Post-synth LUT / FF / DSP | Post-route WNS / Fmax |
 |---|---|---|---|
@@ -153,7 +166,6 @@ background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3
 - RL / GFPO controllers (Ding et al.) driven by fixed-point scores.
 - Quantisation-aware training (QAT) for narrower types.
 - Synthesis on a Virtex UltraScale+ part as used by CMS, with I/O-constrained implementation.
-- Write the Phase 3 RNTuple with smaller clusters so ImplicitMT gets more than 2 tasks.
 
 ## Where each number comes from
 
@@ -168,7 +180,7 @@ background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3
 | Kp scan, DP_main within 0.034 pp TT | results/phase2/kp_scan.csv |
 | Seed PD cum. TT 50.04-83.84 % | results/phase2/seed_replay.csv |
 | C++ engine exactness, 3 x 1,662,241 | results/phase3/check_summary.json |
-| 259,309 / 504,055 / 102,118 evaluations/s, CPU model, 24 threads | results/phase3/throughput.json |
+| 251,388 / 2,337,445 / 99,226 evaluations/s and 83,796 / 779,148 entries/s (1 evaluation = network + score for one event, 3 per stream entry), CPU model, 24 threads | results/phase3/throughput.json |
 | Emulation exactness | results/phase4/check_summary.json |
 | GPU 225,180,851 and 67,496,813/s, CPU 1,316,869/s | results/phase4/throughput.json |
 | 4,998,652 events, saturated 29/26,805/3,600, C-sim mismatches | results/phase5/csim_summary.json |

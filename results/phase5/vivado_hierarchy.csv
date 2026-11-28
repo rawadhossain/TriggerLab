@@ -1,0 +1,7 @@
+run,part,instance,LUT,FF,DSP
+p5_DP_main_5ns,top,trigger_top,4816,4220,80
+p5_DP_main_5ns,network,grp_ae_realdata_fu_237,2081,888,55
+p5_DP_main_5ns,score,grp_score_sse_fu_291,2234,2517,25
+p5_DP_main_tree_5ns,top,trigger_top,4454,3722,80
+p5_DP_main_tree_5ns,network,grp_ae_realdata_fu_237,2080,887,55
+p5_DP_main_tree_5ns,score,grp_score_sse_tree_fu_291,1876,2030,25

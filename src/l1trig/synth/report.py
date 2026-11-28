@@ -111,6 +111,47 @@ def timing(rpt):
     return {"WNS": float(values[0]), "TNS": float(values[1])}
 
 
+def hier_util(rpt):
+    """Per-instance LUT/FF/DSP from report_utilization -hierarchical: top, network (ae_realdata), score stage."""
+    lines = [l for l in Path(rpt).read_text().splitlines() if l.startswith("|")]
+    start = next(i for i, l in enumerate(lines) if l.strip("| ").startswith("Instance"))
+    header = [c.strip() for c in lines[start].strip("|").split("|")]
+    lines = lines[start:]
+    col = {k: header.index(k) for k in ("Total LUTs", "FFs", "DSP Blocks")}
+    out = {}
+    for line in lines[1:]:
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        inst = cells[0]
+        part = ("top" if inst == "trigger_top" else "network" if inst.startswith("grp_ae_realdata")
+                else "score" if inst.startswith("grp_score_sse") else None)
+        if part and part not in out:
+            out[part] = {"instance": inst, **{k: int(cells[i]) for k, i in col.items()}}
+    return out
+
+
+def vivado_hier_csv(cfg):
+    """Network vs score-stage post-synthesis utilisation for runs with a vivado_hier/ report."""
+    from l1trig.synth.project import run_name
+
+    rows = []
+    for r in cfg["runs"]:
+        name = run_name(r["point"], r["clock"], r.get("tree", False))
+        rpt = Path(cfg["shared_dir"]) / name / "vivado_hier" / "post_synth_util_hier.rpt"
+        if not rpt.exists():
+            continue
+        for part, v in hier_util(rpt).items():
+            rows.append({"run": name, "part": part, "instance": v["instance"], "LUT": v["Total LUTs"], "FF": v["FFs"],
+                         "DSP": v["DSP Blocks"]})
+    path = Path(cfg["results_dir"]) / "vivado_hierarchy.csv"
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    for row in rows:
+        print(row)
+    print(f"wrote {path}")
+
+
 def vivado_csv(cfg):
     """Post-synthesis (and post-route where run) numbers -> results/phase5/vivado_summary.csv."""
     from l1trig.synth.project import run_name
@@ -152,6 +193,7 @@ def main():
         summary_csv(cfg)
         if "vivado" in cfg:
             vivado_csv(cfg)
+            vivado_hier_csv(cfg)
         return
     reports = Path(cfg["output_dir"]) / "reports"
     out = summarise(reports / "csynth.xml")

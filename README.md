@@ -1,22 +1,123 @@
 # TriggerLab
 
-Does a CMS-style anomaly-detection Level-1 trigger still keep a stable rate and its
-signal efficiency when the neural network runs in FPGA fixed-point arithmetic?
+Does a CMS-style anomaly-detection (AD) Level-1 trigger keep its background rate and signal
+efficiency when its autoencoder runs in FPGA fixed-point arithmetic instead of float? And what
+does the full trigger (network + score) cost in latency and resources when synthesised?
 
-Work in progress. See `docs/SPEC.md` for the plan and `docs/DECISIONS.md` for decisions.
+**Answer.** On the CMS 2016 open-data stream used by the self-driving-trigger work, a
+post-training-quantised design point (DP_main: 17-bit inputs, 8-bit weight fractions, rounding,
+saturating 18-bit score) keeps the background rate at the float cut (100.01 kHz, same as float)
+and changes the matched-rate TT/AA efficiency by -0.043 / -0.009 pp. In a replay of upstream's
+PD rate controller it differs from float by -0.028 / -0.005 pp in final cumulative efficiency,
+with event-level decision agreement >= 0.999. These effects are far smaller than the spread
+between training seeds of the same float model. Badly chosen types do matter: a wrapping 14-bit
+score accumulator loses 11.919 pp TT under the PD controller. The full trigger synthesises on
+xcku5p at II=1; with a bit-exact tree score stage it takes 10 cycles (50 ns) at 5 ns, uses
+4454 LUT / 3722 FF / 80 DSP after Vivado synthesis, and routes with 0.982 ns slack (248.9 MHz).
+All hardware numbers are synthesis/implementation/RTL-simulation estimates, not hardware.
 
-## Data
+## Headline numbers
 
-CMS 2016 Open Data derived L1 jet samples, Zenodo DOI 10.5281/zenodo.17399948 (CC BY 4.0).
+Physics (real-data stream; float cut = p99.75 of float background score):
+
+| | float | DP_main | DP_main_TRN | wide |
+|---|---|---|---|---|
+| Bkg rate at the float cut [kHz] | 100.01 | 100.01 | 101.14 | 99.99 |
+| Decision flips vs float, bkg / TT / AA | - | 28 / 1526 / 255 | 117 / 8301 / 1416 | 1 / 11 / 3 |
+| Matched-rate ΔTT / ΔAA [pp] | - | -0.043 / -0.009 | -0.313 / -0.072 | -0.000 / +0.000 |
+| PD replay final cum. TT / AA [%] | 83.836 / 12.541 | 83.808 / 12.536 | 83.582 / 12.491 | not replayed |
+| PD replay Δ vs float TT / AA [pp] | - | -0.028 / -0.005 | -0.254 / -0.050 | not replayed |
+
+Hardware (xcku5p-ffvb676-2-e; HLS 2025.2.1 C synthesis, Vivado out-of-context):
+
+| | DP_main sequential | DP_main tree | wide (sequential) |
+|---|---|---|---|
+| Latency @ 5 ns (cycles / ns), II | 21 / 105, 1 | 10 / 50, 1 | 15 / 75, 1 |
+| Post-synth LUT / FF / DSP @ 5 ns | 4816 / 4220 / 80 | 4454 / 3722 / 80 | 22769 / 7687 / 102 |
+| Post-route WNS / Fmax @ 5 ns | 0.599 ns / 227.2 MHz | 0.982 ns / 248.9 MHz | 0.446 ns / 219.6 MHz |
+| Latency @ 2.778 ns (cycles / ns) | 40 / 111 | 19 / 52.8 | not run |
+| Post-route WNS / Fmax @ 2.778 ns | 0.357 ns / 413.1 MHz | 0.188 ns / 386.1 MHz | not run |
+
+Sources: `results/phase1b/design_points.csv`, `results/phase1b/sweep.csv` (wide),
+`results/phase2/replay_summary.csv`, `results/phase5/synth_summary.csv`,
+`results/phase5/vivado_summary.csv`. Details and every number's source: [docs/REPORT.md](docs/REPORT.md).
+
+## Pipeline
+
+| Phase | What | Code |
+|---|---|---|
+| 0 | Data download/inventory; upstream PD-controller reproduction | `l1trig.data`, `third_party/` |
+| 1A | Float autoencoder retrained in PyTorch, validated against upstream scores | `l1trig.ae` |
+| 1B | hls4ml fixed-point bit-width sweep (46 configs) and design points | `l1trig.hls` |
+| 2 | Replay of upstream's constant menu and PD controller with float and fixed scores | `l1trig.control` |
+| 3 | ROOT RNTuple stream + C++ RDataFrame engine (hls4ml firmware + score stage) | `l1trig.root`, `cpp/engine` |
+| 4 | ap_fixed emulated with integer arithmetic, CUDA kernel + CPU build | `l1trig.cuda`, `cpp/cuda` |
+| 5 | HLS `trigger_top` (network + score), tree score stage, Vivado OOC synth/P&R, RTL cosim | `l1trig.synth` |
+
+## Build and run
+
+Environments (conda, `env/`): `l1trig` (main: numpy, torch, hls4ml 1.3.1, g++), `autotrig`
+(upstream's own Python 3.9 env, Phase 0B only), `l1root` (ROOT 6.40.04), `l1cuda` (CUDA 13.1).
+AMD Vitis/Vivado 2025.2.1 runs in a separate WSL distro `Ubuntu-24.04` (D21); projects are
+written to the shared folder `/mnt/f/triggerlab_hls` and synthesised there.
 
 ```bash
-conda env create -f env/environment.yml
-conda activate l1trig
-pip install -e .
-python -m l1trig.data.download
+conda env create -f env/environment.yml && conda activate l1trig && pip install -e .
+python -m l1trig.data.download && python -m l1trig.data.inventory           # Phase 0A
+# Phase 0B (env autotrig, in third_party/Adaptive-ParticlePhysics-Triggers):
+#   python3 -m Control.singletrigger --bkgType=RealData
+python -m l1trig.ae.train configs/phase1a_float_ae.yaml --bkg realdata      # Phase 1A
+python -m l1trig.ae.validate configs/phase1a_float_ae.yaml
+python -m l1trig.ae.seeds configs/phase1a_float_ae.yaml --bkg realdata
+python -m l1trig.ae.ranges configs/phase1a_float_ae.yaml
+python -m l1trig.hls.check_wide configs/phase1b_hls.yaml                    # Phase 1B
+python -m l1trig.hls.sweep configs/phase1b_sweep.yaml                       # 46-52 s per network config
+python -m l1trig.hls.design_points configs/phase1b_design_points.yaml
+python -m l1trig.control.replay configs/phase2_replay.yaml                  # Phase 2
+python -m l1trig.control.plot configs/phase2_replay.yaml
+# Phase 3 (env l1root for convert/build/run, l1trig for check)
+conda env create -f env/environment_root.yml && conda run -n l1root pip install --no-deps -e .
+conda run -n l1root python -m l1trig.root.convert configs/phase3_root.yaml
+conda run -n l1root cmake -S cpp/engine -B build/root/engine -DCMAKE_BUILD_TYPE=Release
+conda run -n l1root cmake --build build/root/engine -j 8
+conda run -n l1root build/root/engine/engine build/root/realdata_stream.root events results/phase2/replay_summary.csv build/root 1
+python -m l1trig.root.check configs/phase3_root.yaml
+# Phase 4 (env l1cuda)
+conda env create -f env/environment_cuda.yml
+conda run -n l1root python -m l1trig.cuda.dump_inputs configs/phase4_cuda.yaml
+conda run -n l1cuda cmake -S cpp/cuda -B build/cuda/build -DCMAKE_BUILD_TYPE=Release
+conda run -n l1cuda cmake --build build/cuda/build -j 8
+conda run -n l1cuda build/cuda/build/score_gpu DP_main build/cuda build/cuda 20 256
+python -m l1trig.cuda.check configs/phase4_cuda.yaml
+# Phase 5 (generate here, synthesise in Ubuntu-24.04)
+python -m l1trig.synth.project configs/phase5_synth.yaml
+python -m l1trig.synth.csim configs/phase5_synth.yaml
+wsl.exe -d Ubuntu-24.04 --cd / -- bash /mnt/f/triggerlab_hls/scripts/phase5b_chain.sh   # csynth 18-23 s/run, Vivado 42-191 s/run
+python -m l1trig.synth.cosim configs/phase5_synth.yaml prepare
+wsl.exe -d Ubuntu-24.04 --cd / -- bash /mnt/f/triggerlab_hls/scripts/cosim.sh p5_DP_main_5ns p5_DP_main_tree_5ns p5_DP_main_TRN_5ns p5_DP_narrow_5ns
+python -m l1trig.synth.cosim configs/phase5_synth.yaml summary
+python -m l1trig.synth.report configs/phase5_synth.yaml && python -m l1trig.synth.plot configs/phase5_synth.yaml
+pytest -q
 ```
 
-## Built on
+The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `vivado.sh`,
+`vivado_ooc.tcl`, `cosim.sh`, `cosim.tcl`, `cosim_tb.cpp`, `phase5b_chain.sh`) live in
+`src/l1trig/synth/` and are copied to `/mnt/f/triggerlab_hls/scripts/`.
 
-- Emami et al., "Towards a Self-Driving Trigger at the LHC", arXiv:2601.08910
-- Ding et al., "Learning to Trigger: Reinforcement Learning at the Large Hadron Collider", arXiv:2606.23993
+## Claims boundary
+
+- Hardware results are HLS C synthesis, Vivado synthesis and implementation, and RTL
+  co-simulation on xcku5p only. Nothing ran on FPGA hardware.
+- xcku5p (Kintex UltraScale+) is not a CMS L1 part; CMS uses Virtex UltraScale+.
+- Timing is out-of-context: register-to-register paths only, I/O not constrained.
+- Fmax is 1 / (period - WNS) at one constrained period (5 ns or 2.778 ns).
+- HLS LUT estimates are 2.5-3.3x Vivado's post-synthesis LUT count for the DP points
+  (about 1.0x for wide); quote the Vivado numbers.
+
+## Data and references
+
+- Dataset: CMS 2016 Open Data derived L1 jet samples, Zenodo 10.5281/zenodo.17399948 (CC BY 4.0).
+- Emami et al., "Towards a Self-Driving Trigger at the LHC", arXiv:2601.08910.
+- Ding et al., "Learning to Trigger: Reinforcement Learning at the Large Hadron Collider", arXiv:2606.23993.
+
+Plan: `docs/SPEC.md`. Decisions: `docs/DECISIONS.md`. Full write-up: `docs/REPORT.md`.

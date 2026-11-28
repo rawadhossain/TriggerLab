@@ -11,6 +11,7 @@ read_verilog [glob [file join $rtl_dir *.v]]
 read_xdc -mode out_of_context $xdc
 synth_design -top trigger_top -part $part -mode out_of_context
 report_utilization -file [file join $out_dir post_synth_util.rpt]
+report_utilization -hierarchical -file [file join $out_dir post_synth_util_hier.rpt]
 report_timing_summary -file [file join $out_dir post_synth_timing.rpt]
 
 if {$pnr} {

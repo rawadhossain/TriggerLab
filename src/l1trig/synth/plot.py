@@ -1,10 +1,12 @@
-"""LUT and latency per Phase 5 run: HLS estimate vs Vivado post-synthesis, sequential vs tree side by side.
+"""Per Phase 5 run: LUT (HLS estimate vs Vivado post-synthesis) and latency (HLS estimate vs RTL
+co-simulation), each point's sequential and tree runs side by side.
 
 Run: python -m l1trig.synth.plot configs/phase5_synth.yaml
 """
 
 import argparse
 import csv
+import json
 from pathlib import Path
 
 import matplotlib
@@ -31,18 +33,25 @@ def main():
 
     lut_hls = [float(hls[n]["LUT"]) for n in runs]
     lut_viv = [float(viv[n]["synth_LUT"]) for n in runs]
-    # latency in ns: cycles x clock; post-synth uses the slower of the target and the achieved period
+    # latency in ns = cycles x target clock; Vivado does not change the cycle count, so the second
+    # bar is the latency RTL co-simulation measured (only where a cosim was run)
+    cosim = json.load(open(res / "cosim_summary.json"))["runs"]
     lat_hls = [float(hls[n]["latency_ns"]) for n in runs]
-    lat_viv = [int(hls[n]["latency_cycles"]) * max(float(hls[n]["clock_ns"]),
-                                                  float(hls[n]["clock_ns"]) - float(viv[n]["synth_WNS_ns"]))
+    lat_cos = [int(cosim[n]["cosim_report"]["latency_max"]) * float(hls[n]["clock_ns"]) if n in cosim else np.nan
                for n in runs]
 
     fig, axes = plt.subplots(2, 1, figsize=(14, 8), sharex=True)
-    for ax, a, b, ylabel in ((axes[0], lut_hls, lut_viv, "LUT"), (axes[1], lat_hls, lat_viv, "latency [ns]")):
-        ax.bar(x - w / 2, a, w, label="HLS estimate (C synthesis)")
-        ax.bar(x + w / 2, b, w, label="Vivado post-synthesis (OOC)")
-        ax.set_ylabel(ylabel)
-        ax.legend(fontsize=8)
+    axes[0].bar(x - w / 2, lut_hls, w, label="HLS estimate (C synthesis)")
+    axes[0].bar(x + w / 2, lut_viv, w, label="Vivado post-synthesis (OOC)")
+    axes[0].set_ylabel("LUT")
+    axes[0].legend(fontsize=8)
+    axes[1].bar(x - w / 2, lat_hls, w, label="HLS estimate")
+    axes[1].bar(x + w / 2, lat_cos, w, color="tab:green", label="RTL co-simulation (measured)")
+    for xi, v in zip(x, lat_cos):
+        if np.isnan(v):
+            axes[1].text(xi + w / 2, 2, "no cosim", rotation=90, ha="center", va="bottom", fontsize=7)
+    axes[1].set_ylabel("latency [ns] (cycles x clock)")
+    axes[1].legend(fontsize=8)
     axes[1].set_xticks(x, labels, fontsize=7)
     fig.suptitle("Phase 5 trigger_top on xcku5p-ffvb676-2-e: estimates from synthesis, not hardware")
     fig.tight_layout()

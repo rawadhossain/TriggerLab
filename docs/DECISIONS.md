@@ -54,7 +54,8 @@ at matched rate.
 (Brevitas/HGQ) only if PTQ fails at useful widths. Answers the open question.
 
 **D16.** Score stage is a small C++ function with ap_fixed types (hls4ml's bundled headers),
-compiled with g++; decision is SSE > 25*threshold with a saturating SSE accumulator.
+compiled with g++, with a saturating SSE accumulator; score = SSE/25. Phase 1B passes on
+score > thr (strict); Phases 2-3 pass on score >= cut (upstream Sing_Trigger).
 
 **D17.** Primary model is ae_realdata.npz (reference seed, lowest val MSE); ae_mc.npz secondary.
 Seed spread (results/phase1a/seed_spread_*.json) is the yardstick for quantization effects.
@@ -90,7 +91,8 @@ also runs on CPU so tests need no GPU.
 **D24.** Phase 5A synthesises the full trigger as one HLS top, trigger_top: the hls4ml network
 (kept as its own module with set_directive_inline -off; inlined, hls4ml's per-layer multiplier
 limits forced II=2) plus the score stage (score.cpp arithmetic, own module score_sse). The output
-is the SSE in the design point's sse_t; the pass decision SSE > 25*thr is one compare outside.
+is the SSE in the design point's sse_t; trigger_top implements no comparison (the pass decision
+stays outside: score = SSE/25, Phase 1B score > thr, Phases 2-3 score >= cut).
 Points: DP_main, DP_inF2, DP_narrow, DP_main_TRN and the Phase 1B wide types at 5 ns, plus DP_main
 at 2.778 ns (360 MHz); SSE_wrap14 is C-simulated only. Part xcku5p-ffvb676-2-e. All numbers are
 HLS C-synthesis estimates on xcku5p, not CMS hardware (no Vivado synthesis or co-simulation yet).

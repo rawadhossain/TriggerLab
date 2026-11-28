@@ -15,18 +15,7 @@ import yaml
 
 from l1trig.ae.inputs import read_data, to_X
 from l1trig.ae.model import load_weights, score_numpy
-
-
-def replay_ad_loop(scores, fixed_cut, start, chunk, kp, target):
-    """Upstream singletrigger.py:88-190 (AD part) with PD_controller2; returns applied cuts and rates (%)."""
-    cut, cuts, rates = fixed_cut, [], []
-    for i in range(start, len(scores), chunk):
-        bas = scores[i : i + chunk]
-        rate = 100.0 * np.sum(bas >= cut) / len(bas)  # triggers.py Sing_Trigger
-        cuts.append(cut)
-        rates.append(rate)
-        cut = cut + kp * (rate - target)  # controllers.py:22-27, Kd = 0
-    return np.array(cuts, dtype=np.float64), np.array(rates)
+from l1trig.control.replay import replay_ad_loop
 
 
 def main():
@@ -43,7 +32,8 @@ def main():
     # start from the cut upstream saved and applied; our numpy recomputes it slightly differently (reported)
     fixed_theirs = saved["fixed_AD_cut"][()]
     recomputed = float(np.percentile(theirs[lo:hi], 99.75))
-    cuts, rates = replay_ad_loop(theirs, fixed_theirs, pd["start"], pd["chunk_size"], pd["kp"], pd["target_pct"])
+    run = replay_ad_loop(theirs, fixed_theirs, pd["start"], pd["chunk_size"], pd["kp"], pd["target_pct"])
+    cuts, rates = run["cuts"], run["rates"]
     replay_exact = bool(np.array_equal(rates * 400, saved["E2"]))
     if not replay_exact:
         raise AssertionError(f"replayed AD rates differ from saved E2: max diff {np.abs(rates * 400 - saved['E2']).max()}")

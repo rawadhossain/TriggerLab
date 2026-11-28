@@ -65,6 +65,11 @@ exactly); GFPO PID/RL baselines are optional Phase 2b.
 **D19.** Phase 2 keeps upstream's AD Kp=15 although our score scale is ~0.76x upstream's; float
 and fixed use the same controller, so the comparison is fair.
 
+**D20.** Phase 2 core result (real data, 74 chunks, upstream conventions, Kp=15): DP_main vs
+float final cumulative efficiency differs by -0.028 / -0.005 pp (TT / AA) under pd_own;
+event-level decision agreement >= 0.999; SSE_wrap14 loses 11.919 pp TT under pd_own; A_wF4
+with the float cut (const_float) reaches a max chunk rate of 166.0 kHz.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

@@ -70,6 +70,14 @@ float final cumulative efficiency differs by -0.028 / -0.005 pp (TT / AA) under 
 event-level decision agreement >= 0.999; SSE_wrap14 loses 11.919 pp TT under pd_own; A_wF4
 with the float cut (const_float) reaches a max chunk rate of 166.0 kHz.
 
+**D21.** Phase 5 synthesis uses AMD Vitis/Vivado 2025.2.1 (free ML Standard Edition; installer
+FPGAs_AdaptiveSoCs_Unified_SDI_2025.2.1_0320_0604_Lin64.bin) in a separate WSL distro
+Ubuntu-24.04 on F: (Ubuntu 24.04.5 (24.04 LTS; AMD lists 24.04 to 24.04.2 for 2025.2; point
+releases share the same base system, glibc 2.39; not verified by AMD)); the main Ubuntu 26.04
+env is unchanged. hls4ml
+projects are generated here and synthesised there via a shared folder. Target part xcku5p (not
+the Virtex UltraScale+ parts CMS uses); results are synthesis estimates and RTL simulation only.
+
 **D22.** ROOT lives in its own conda env l1root (conda-forge root), to keep it apart from
 torch/hls4ml. Phase 3 input is RNTuple: the C++ engine reads ROOT's own format, as CMS analysis
 code does.

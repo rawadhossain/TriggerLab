@@ -1,0 +1,16 @@
+# Phase 5 smoke test (D21): hls4ml project for DP_main, Vitis backend, xcku5p, C synthesis only.
+base_config: configs/phase1b_hls.yaml               # weights, io_type, strategy, reuse factor
+design_points_config: configs/phase1b_design_points.yaml
+design_points_types: results/phase1b/design_points_types.json
+ranges: results/phase1a/ranges.json
+point: DP_main
+model: realdata
+
+backend: Vitis
+part: xcku5p-ffvb676-2-e      # KCU116 part; listed by get_parts in Vivado 2025.2.1
+clock_period: 5               # ns
+project_name: ae_realdata
+output_dir: /mnt/f/triggerlab_hls/smoke   # shared with the Ubuntu-24.04 distro
+build_opt: {reset: 0, csim: 0, synth: 1, cosim: 0, validation: 0, export: 0, vsynth: 0, fifo_opt: 0}
+
+results_dir: results/phase5

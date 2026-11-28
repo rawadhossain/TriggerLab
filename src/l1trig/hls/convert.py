@@ -26,7 +26,8 @@ def load_torch_ae(weights_path):
     return model.eval()
 
 
-def build_hls_model(cfg):
+def build_hls_model(cfg, compile=True):
+    """hls4ml model from cfg; part and clock_period are passed only when the config sets them."""
     model = load_torch_ae(cfg["weights"])
     hls_cfg = hls4ml.utils.config_from_pytorch_model(
         model, input_shape=(25,), granularity="name", backend=cfg["backend"],
@@ -37,11 +38,13 @@ def build_hls_model(cfg):
         if layer not in hls_cfg["LayerName"]:
             raise KeyError(f"layer '{layer}' from config not in hls4ml model: {list(hls_cfg['LayerName'])}")
         hls_cfg["LayerName"][layer]["Precision"].update(precisions)
+    target = {k: cfg[k] for k in ("part", "clock_period") if k in cfg}
     hls_model = hls4ml.converters.convert_from_pytorch_model(
         model, output_dir=cfg["output_dir"], project_name=cfg["project_name"],
-        backend=cfg["backend"], io_type=cfg["io_type"], hls_config=hls_cfg,
+        backend=cfg["backend"], io_type=cfg["io_type"], hls_config=hls_cfg, **target,
     )
-    hls_model.compile()
+    if compile:
+        hls_model.compile()
     return model, hls_model
 
 

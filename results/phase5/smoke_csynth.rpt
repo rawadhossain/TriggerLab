@@ -1,0 +1,606 @@
+
+
+================================================================
+== Synthesis Summary Report of 'ae_realdata'
+================================================================
++ General Information: 
+    * Date:           Sun Nov 29 00:32:47 2026
+    * Version:        2025.2.1 (Build 6397637 on Mar 18 2026)
+    * Project:        ae_realdata_prj
+    * Solution:       solution1 (Vivado IP Flow Target)
+    * Product family: kintexuplus
+    * Target device:  xcku5p-ffvb676-2-e
+    
+
+* Performance & Resource Estimates: 
++----------------------------------------------------------------------+------+---------------+----------+---------+------+----------+---------+--------+------+------+---------+------------+------------+-----+
+|                                Modules                               | Issue|               | Iteration|         | Trip |          |      Latency     |      |      |         |            |            |     |
+|                                & Loops                               | Type | Violation Type|  Latency | Interval| Count| Pipelined| (cycles)|  (ns)  | Slack| BRAM |   DSP   |     FF     |     LUT    | URAM|
++----------------------------------------------------------------------+------+---------------+----------+---------+------+----------+---------+--------+------+------+---------+------------+------------+-----+
+|+ ae_realdata                                                         |     -|              -|         -|        1|     -|       yes|        5|  25.000|  0.19|     -|  55 (3%)|  1690 (~0%)|   4488 (2%)|    -|
+| + dense_latency_ap_fixed_17_12_0_3_0_ap_fixed_16_14_0_3_0_config2_s  |     -|              -|         -|        1|     -|       yes|        1|   5.000|  0.38|     -|  30 (1%)|   357 (~0%)|  1954 (~0%)|    -|
+| + relu_ap_fixed_16_14_0_3_0_ap_fixed_16_14_0_3_0_relu_config3_s      |     -|              -|         -|        1|     -|       yes|        0|   0.000|  2.40|     -|        -|           -|    76 (~0%)|    -|
+| + dense_latency_ap_fixed_16_14_0_3_0_ap_fixed_15_13_0_3_0_config4_s  |     -|              -|         -|        1|     -|       yes|        1|   5.000|  0.19|     -|  25 (1%)|   460 (~0%)|  1514 (~0%)|    -|
+| + relu_ap_fixed_15_13_0_3_0_ap_fixed_15_13_0_3_0_relu_config5_s      |     -|              -|         -|        1|     -|       yes|        0|   0.000|  2.36|     -|        -|           -|   900 (~0%)|    -|
++----------------------------------------------------------------------+------+---------------+----------+---------+------+----------+---------+--------+------+------+---------+------------+------------+-----+
+    Name Prefix: '+' for module, 'o' for loop, '*' for dataflow
+
+
+================================================================
+== HW Interfaces
+================================================================
+* Other Ports
++---------------+--------+-----------+----------+
+| Port          | Mode   | Direction | Bitwidth |
++---------------+--------+-----------+----------+
+| layer5_out_0  | ap_vld | out       | 15       |
+| layer5_out_1  | ap_vld | out       | 15       |
+| layer5_out_10 | ap_vld | out       | 15       |
+| layer5_out_11 | ap_vld | out       | 15       |
+| layer5_out_12 | ap_vld | out       | 15       |
+| layer5_out_13 | ap_vld | out       | 15       |
+| layer5_out_14 | ap_vld | out       | 15       |
+| layer5_out_15 | ap_vld | out       | 15       |
+| layer5_out_16 | ap_vld | out       | 15       |
+| layer5_out_17 | ap_vld | out       | 15       |
+| layer5_out_18 | ap_vld | out       | 15       |
+| layer5_out_19 | ap_vld | out       | 15       |
+| layer5_out_2  | ap_vld | out       | 15       |
+| layer5_out_20 | ap_vld | out       | 15       |
+| layer5_out_21 | ap_vld | out       | 15       |
+| layer5_out_22 | ap_vld | out       | 15       |
+| layer5_out_23 | ap_vld | out       | 15       |
+| layer5_out_24 | ap_vld | out       | 15       |
+| layer5_out_3  | ap_vld | out       | 15       |
+| layer5_out_4  | ap_vld | out       | 15       |
+| layer5_out_5  | ap_vld | out       | 15       |
+| layer5_out_6  | ap_vld | out       | 15       |
+| layer5_out_7  | ap_vld | out       | 15       |
+| layer5_out_8  | ap_vld | out       | 15       |
+| layer5_out_9  | ap_vld | out       | 15       |
+| x             | ap_vld | in        | 425      |
++---------------+--------+-----------+----------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------------------------------+
+| Interface | Type       | Ports                             |
++-----------+------------+-----------------------------------+
+| ap_clk    | clock      | ap_clk                            |
+| ap_rst    | reset      | ap_rst                            |
+| ap_ctrl   | ap_ctrl_hs | ap_done ap_idle ap_ready ap_start |
++-----------+------------+-----------------------------------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++------------+-----------+--------------------------------------------------+
+| Argument   | Direction | Datatype                                         |
++------------+-----------+--------------------------------------------------+
+| x          | in        | ap_fixed<17, 12, (ap_q_mode)0, (ap_o_mode)3, 0>* |
+| layer5_out | out       | ap_fixed<15, 13, (ap_q_mode)0, (ap_o_mode)3, 0>* |
++------------+-----------+--------------------------------------------------+
+
+* SW-to-HW Mapping
++------------+----------------------+---------+
+| Argument   | HW Interface         | HW Type |
++------------+----------------------+---------+
+| x          | x_ap_vld             | port    |
+| x          | x                    | port    |
+| layer5_out | layer5_out_0         | port    |
+| layer5_out | layer5_out_0_ap_vld  | port    |
+| layer5_out | layer5_out_1         | port    |
+| layer5_out | layer5_out_1_ap_vld  | port    |
+| layer5_out | layer5_out_2         | port    |
+| layer5_out | layer5_out_2_ap_vld  | port    |
+| layer5_out | layer5_out_3         | port    |
+| layer5_out | layer5_out_3_ap_vld  | port    |
+| layer5_out | layer5_out_4         | port    |
+| layer5_out | layer5_out_4_ap_vld  | port    |
+| layer5_out | layer5_out_5         | port    |
+| layer5_out | layer5_out_5_ap_vld  | port    |
+| layer5_out | layer5_out_6         | port    |
+| layer5_out | layer5_out_6_ap_vld  | port    |
+| layer5_out | layer5_out_7         | port    |
+| layer5_out | layer5_out_7_ap_vld  | port    |
+| layer5_out | layer5_out_8         | port    |
+| layer5_out | layer5_out_8_ap_vld  | port    |
+| layer5_out | layer5_out_9         | port    |
+| layer5_out | layer5_out_9_ap_vld  | port    |
+| layer5_out | layer5_out_10        | port    |
+| layer5_out | layer5_out_10_ap_vld | port    |
+| layer5_out | layer5_out_11        | port    |
+| layer5_out | layer5_out_11_ap_vld | port    |
+| layer5_out | layer5_out_12        | port    |
+| layer5_out | layer5_out_12_ap_vld | port    |
+| layer5_out | layer5_out_13        | port    |
+| layer5_out | layer5_out_13_ap_vld | port    |
+| layer5_out | layer5_out_14        | port    |
+| layer5_out | layer5_out_14_ap_vld | port    |
+| layer5_out | layer5_out_15        | port    |
+| layer5_out | layer5_out_15_ap_vld | port    |
+| layer5_out | layer5_out_16        | port    |
+| layer5_out | layer5_out_16_ap_vld | port    |
+| layer5_out | layer5_out_17        | port    |
+| layer5_out | layer5_out_17_ap_vld | port    |
+| layer5_out | layer5_out_18        | port    |
+| layer5_out | layer5_out_18_ap_vld | port    |
+| layer5_out | layer5_out_19        | port    |
+| layer5_out | layer5_out_19_ap_vld | port    |
+| layer5_out | layer5_out_20        | port    |
+| layer5_out | layer5_out_20_ap_vld | port    |
+| layer5_out | layer5_out_21        | port    |
+| layer5_out | layer5_out_21_ap_vld | port    |
+| layer5_out | layer5_out_22        | port    |
+| layer5_out | layer5_out_22_ap_vld | port    |
+| layer5_out | layer5_out_23        | port    |
+| layer5_out | layer5_out_23_ap_vld | port    |
+| layer5_out | layer5_out_24        | port    |
+| layer5_out | layer5_out_24_ap_vld | port    |
++------------+----------------------+---------+
+
+
+================================================================
+== Bind Op Report
+================================================================
++----------------------------------------------------------------------+-----+--------+----------------+--------+----------+---------+
+| Name                                                                 | DSP | Pragma | Variable       | Op     | Impl     | Latency |
++----------------------------------------------------------------------+-----+--------+----------------+--------+----------+---------+
+| + ae_realdata                                                        | 55  |        |                |        |          |         |
+|  + dense_latency_ap_fixed_17_12_0_3_0_ap_fixed_16_14_0_3_0_config2_s | 30  |        |                |        |          |         |
+|    mul_17s_5ns_22_1_1_U8                                             | 1   |        | mul_ln73       | mul    | auto     | 0       |
+|    mul_17s_7ns_24_1_1_U13                                            | 1   |        | mul_ln73_1     | mul    | auto     | 0       |
+|    mul_17s_7ns_24_1_1_U3                                             | 1   |        | mul_ln73_2     | mul    | auto     | 0       |
+|    mul_17s_9ns_26_1_1_U28                                            | 1   |        | mul_ln73_3     | mul    | auto     | 0       |
+|    add_ln73_fu_6725_p2                                               |     |        | add_ln73       | add    | fabric   | 0       |
+|    mul_17s_9ns_26_1_1_U16                                            | 1   |        | mul_ln73_4     | mul    | auto     | 0       |
+|    mul_17s_6ns_23_1_1_U24                                            | 1   |        | mul_ln73_5     | mul    | auto     | 0       |
+|    mul_17s_8ns_25_1_1_U25                                            | 1   |        | mul_ln73_6     | mul    | auto     | 0       |
+|    mul_17s_7s_24_1_1_U2                                              | 1   |        | mul_ln73_7     | mul    | auto     | 0       |
+|    mul_17s_7ns_24_1_1_U27                                            | 1   |        | mul_ln73_8     | mul    | auto     | 0       |
+|    mul_17s_11ns_28_1_1_U10                                           | 1   |        | mul_ln73_9     | mul    | auto     | 0       |
+|    mul_17s_6ns_23_1_1_U22                                            | 1   |        | mul_ln73_10    | mul    | auto     | 0       |
+|    mul_17s_9ns_26_1_1_U6                                             | 1   |        | mul_ln73_11    | mul    | auto     | 0       |
+|    mul_17s_7ns_24_1_1_U11                                            | 1   |        | mul_ln73_12    | mul    | auto     | 0       |
+|    mul_17s_10ns_27_1_1_U9                                            | 1   |        | mul_ln73_13    | mul    | auto     | 0       |
+|    mul_17s_5ns_22_1_1_U26                                            | 1   |        | mul_ln73_14    | mul    | auto     | 0       |
+|    mul_17s_9ns_26_1_1_U14                                            | 1   |        | mul_ln73_15    | mul    | auto     | 0       |
+|    add_ln73_1_fu_7306_p2                                             |     |        | add_ln73_1     | add    | fabric   | 0       |
+|    mul_17s_8ns_25_1_1_U23                                            | 1   |        | mul_ln73_16    | mul    | auto     | 0       |
+|    mul_17s_5ns_22_1_1_U7                                             | 1   |        | mul_ln73_17    | mul    | auto     | 0       |
+|    mul_17s_8ns_25_1_1_U1                                             | 1   |        | mul_ln73_18    | mul    | auto     | 0       |
+|    mul_17s_7ns_24_1_1_U19                                            | 1   |        | mul_ln73_19    | mul    | auto     | 0       |
+|    sub_ln73_4_fu_7563_p2                                             |     |        | sub_ln73_4     | sub    | fabric   | 0       |
+|    sub_ln73_5_fu_7619_p2                                             |     |        | sub_ln73_5     | sub    | fabric   | 0       |
+|    add_ln73_2_fu_7685_p2                                             |     |        | add_ln73_2     | add    | fabric   | 0       |
+|    mul_17s_8s_25_1_1_U12                                             | 1   |        | mul_ln73_20    | mul    | auto     | 0       |
+|    sub_ln73_8_fu_7836_p2                                             |     |        | sub_ln73_8     | sub    | fabric   | 0       |
+|    sub_ln73_9_fu_7914_p2                                             |     |        | sub_ln73_9     | sub    | fabric   | 0       |
+|    sub_ln73_12_fu_8030_p2                                            |     |        | sub_ln73_12    | sub    | fabric   | 0       |
+|    add_ln73_3_fu_8086_p2                                             |     |        | add_ln73_3     | add    | fabric   | 0       |
+|    mul_17s_9s_26_1_1_U15                                             | 1   |        | mul_ln73_21    | mul    | auto     | 0       |
+|    add_ln73_4_fu_8187_p2                                             |     |        | add_ln73_4     | add    | fabric   | 0       |
+|    mul_17s_8s_25_1_1_U5                                              | 1   |        | mul_ln73_22    | mul    | auto     | 0       |
+|    mul_17s_7s_24_1_1_U30                                             | 1   |        | mul_ln73_23    | mul    | auto     | 0       |
+|    mul_17s_8ns_25_1_1_U18                                            | 1   |        | mul_ln73_24    | mul    | auto     | 0       |
+|    sub_ln73_13_fu_8358_p2                                            |     |        | sub_ln73_13    | sub    | fabric   | 0       |
+|    mul_17s_11s_28_1_1_U17                                            | 1   |        | mul_ln73_25    | mul    | auto     | 0       |
+|    mul_17s_9ns_26_1_1_U20                                            | 1   |        | mul_ln73_26    | mul    | auto     | 0       |
+|    mul_17s_10s_27_1_1_U4                                             | 1   |        | mul_ln73_27    | mul    | auto     | 0       |
+|    mul_17s_8s_25_1_1_U29                                             | 1   |        | mul_ln73_28    | mul    | auto     | 0       |
+|    add_ln73_5_fu_8569_p2                                             |     |        | add_ln73_5     | add    | fabric   | 0       |
+|    mul_17s_7s_24_1_1_U21                                             | 1   |        | mul_ln73_29    | mul    | auto     | 0       |
+|    sub_ln73_14_fu_8657_p2                                            |     |        | sub_ln73_14    | sub    | fabric   | 0       |
+|    sub_ln73_15_fu_8713_p2                                            |     |        | sub_ln73_15    | sub    | fabric   | 0       |
+|    add_ln58_9_fu_9261_p2                                             |     |        | add_ln58_9     | add    | fabric   | 0       |
+|    add_ln58_16_fu_8833_p2                                            |     |        | add_ln58_16    | add    | fabric   | 0       |
+|    add_ln58_19_fu_8845_p2                                            |     |        | add_ln58_19    | add    | fabric   | 0       |
+|    add_ln58_24_fu_9307_p2                                            |     |        | add_ln58_24    | add    | fabric   | 0       |
+|    add_ln58_33_fu_8905_p2                                            |     |        | add_ln58_33    | add    | fabric   | 0       |
+|    add_ln58_39_fu_8943_p2                                            |     |        | add_ln58_39    | add    | fabric   | 0       |
+|    add_ln58_42_fu_8965_p2                                            |     |        | add_ln58_42    | add    | fabric   | 0       |
+|    add_ln58_43_fu_8975_p2                                            |     |        | add_ln58_43    | add    | fabric   | 0       |
+|    add_ln58_46_fu_9347_p2                                            |     |        | add_ln58_46    | add    | fabric   | 0       |
+|    add_ln58_49_fu_9005_p2                                            |     |        | add_ln58_49    | add    | fabric   | 0       |
+|    add_ln58_50_fu_9387_p2                                            |     |        | add_ln58_50    | add    | fabric   | 0       |
+|    add_ln58_54_fu_9023_p2                                            |     |        | add_ln58_54    | add    | fabric   | 0       |
+|    add_ln58_60_fu_9041_p2                                            |     |        | add_ln58_60    | add    | fabric   | 0       |
+|    add_ln58_61_fu_9421_p2                                            |     |        | add_ln58_61    | add    | fabric   | 0       |
+|    add_ln58_62_fu_9047_p2                                            |     |        | add_ln58_62    | add    | fabric   | 0       |
+|    add_ln58_63_fu_9057_p2                                            |     |        | add_ln58_63    | add    | fabric   | 0       |
+|    add_ln58_65_fu_9063_p2                                            |     |        | add_ln58_65    | add    | fabric   | 0       |
+|    add_ln58_66_fu_9443_p2                                            |     |        | add_ln58_66    | add    | fabric   | 0       |
+|    add_ln58_67_fu_9069_p2                                            |     |        | add_ln58_67    | add    | fabric   | 0       |
+|    add_ln58_68_fu_9075_p2                                            |     |        | add_ln58_68    | add    | fabric   | 0       |
+|    add_ln58_73_fu_9479_p2                                            |     |        | add_ln58_73    | add    | fabric   | 0       |
+|    add_ln58_82_fu_9125_p2                                            |     |        | add_ln58_82    | add    | fabric   | 0       |
+|    add_ln58_88_fu_9163_p2                                            |     |        | add_ln58_88    | add    | fabric   | 0       |
+|    add_ln58_91_fu_9185_p2                                            |     |        | add_ln58_91    | add    | fabric   | 0       |
+|    add_ln58_92_fu_9195_p2                                            |     |        | add_ln58_92    | add    | fabric   | 0       |
+|    add_ln58_95_fu_9519_p2                                            |     |        | add_ln58_95    | add    | fabric   | 0       |
+|  + relu_ap_fixed_16_14_0_3_0_ap_fixed_16_14_0_3_0_relu_config3_s     | 0   |        |                |        |          |         |
+|    icmp_ln45_fu_40_p2                                                |     |        | icmp_ln45      | setgt  | auto     | 0       |
+|    select_ln45_fu_46_p3                                              |     |        | select_ln45    | select | auto_sel | 0       |
+|    icmp_ln45_1_fu_58_p2                                              |     |        | icmp_ln45_1    | setgt  | auto     | 0       |
+|    select_ln45_1_fu_64_p3                                            |     |        | select_ln45_1  | select | auto_sel | 0       |
+|  + dense_latency_ap_fixed_16_14_0_3_0_ap_fixed_15_13_0_3_0_config4_s | 25  |        |                |        |          |         |
+|    mul_16s_6s_22_1_1_U54                                             | 1   |        | mul_ln73       | mul    | auto     | 0       |
+|    mul_16s_7s_23_1_1_U62                                             | 1   |        | mul_ln73_30    | mul    | auto     | 0       |
+|    mul_16s_10ns_26_1_1_U55                                           | 1   |        | mul_ln73_31    | mul    | auto     | 0       |
+|    add_ln73_fu_5542_p2                                               |     |        | add_ln73       | add    | fabric   | 0       |
+|    mul_16s_6s_22_1_1_U66                                             | 1   |        | mul_ln73_32    | mul    | auto     | 0       |
+|    sub_ln73_fu_5081_p2                                               |     |        | sub_ln73       | sub    | fabric   | 0       |
+|    sub_ln73_16_fu_5584_p2                                            |     |        | sub_ln73_16    | sub    | fabric   | 0       |
+|    sub_ln73_17_fu_5637_p2                                            |     |        | sub_ln73_17    | sub    | fabric   | 0       |
+|    mul_16s_8s_24_1_1_U63                                             | 1   |        | mul_ln73_33    | mul    | auto     | 0       |
+|    mul_16s_7s_23_1_1_U47                                             | 1   |        | mul_ln73_34    | mul    | auto     | 0       |
+|    mul_16s_7s_23_1_1_U52                                             | 1   |        | mul_ln73_35    | mul    | auto     | 0       |
+|    mul_16s_9s_25_1_1_U65                                             | 1   |        | mul_ln73_36    | mul    | auto     | 0       |
+|    mul_16s_8s_24_1_1_U59                                             | 1   |        | mul_ln73_37    | mul    | auto     | 0       |
+|    sub_ln73_18_fu_5159_p2                                            |     |        | sub_ln73_18    | sub    | fabric   | 0       |
+|    mul_16s_8s_24_1_1_U60                                             | 1   |        | mul_ln73_38    | mul    | auto     | 0       |
+|    mul_16s_8s_24_1_1_U50                                             | 1   |        | mul_ln73_39    | mul    | auto     | 0       |
+|    sub_ln73_19_fu_5729_p2                                            |     |        | sub_ln73_19    | sub    | fabric   | 0       |
+|    mul_16s_8s_24_1_1_U56                                             | 1   |        | mul_ln73_40    | mul    | auto     | 0       |
+|    mul_16s_7s_23_1_1_U58                                             | 1   |        | mul_ln73_41    | mul    | auto     | 0       |
+|    add_ln58_fu_5266_p2                                               |     |        | add_ln58       | add    | fabric   | 0       |
+|    add_ln73_6_fu_5845_p2                                             |     |        | add_ln73_6     | add    | fabric   | 0       |
+|    mul_16s_7s_23_1_1_U68                                             | 1   |        | mul_ln73_42    | mul    | auto     | 0       |
+|    mul_16s_6ns_22_1_1_U69                                            | 1   |        | mul_ln73_43    | mul    | auto     | 0       |
+|    add_ln58_98_fu_5892_p2                                            |     |        | add_ln58_98    | add    | fabric   | 0       |
+|    sub_ln73_22_fu_5917_p2                                            |     |        | sub_ln73_22    | sub    | fabric   | 0       |
+|    mul_16s_8ns_24_1_1_U48                                            | 1   |        | mul_ln73_44    | mul    | auto     | 0       |
+|    mul_16s_10ns_26_1_1_U49                                           | 1   |        | mul_ln73_45    | mul    | auto     | 0       |
+|    mul_16s_8s_24_1_1_U64                                             | 1   |        | mul_ln73_46    | mul    | auto     | 0       |
+|    add_ln111_fu_5979_p2                                              |     |        | add_ln111      | add    | fabric   | 0       |
+|    mul_16s_8s_24_1_1_U46                                             | 1   |        | mul_ln73_47    | mul    | auto     | 0       |
+|    add_ln111_1_fu_6007_p2                                            |     |        | add_ln111_1    | add    | fabric   | 0       |
+|    mul_16s_6s_22_1_1_U61                                             | 1   |        | mul_ln73_48    | mul    | auto     | 0       |
+|    mul_16s_6ns_22_1_1_U53                                            | 1   |        | mul_ln73_49    | mul    | auto     | 0       |
+|    mul_16s_8s_24_1_1_U51                                             | 1   |        | mul_ln73_50    | mul    | auto     | 0       |
+|    mul_16s_7s_23_1_1_U57                                             | 1   |        | mul_ln73_51    | mul    | auto     | 0       |
+|    add_ln111_2_fu_6089_p2                                            |     |        | add_ln111_2    | add    | fabric   | 0       |
+|    mul_16s_6ns_22_1_1_U70                                            | 1   |        | mul_ln73_52    | mul    | auto     | 0       |
+|    mul_16s_8s_24_1_1_U67                                             | 1   |        | mul_ln73_53    | mul    | auto     | 0       |
+|    sub_ln73_25_fu_6122_p2                                            |     |        | sub_ln73_25    | sub    | fabric   | 0       |
+|    add_ln73_7_fu_6137_p2                                             |     |        | add_ln73_7     | add    | fabric   | 0       |
+|    add_ln111_4_fu_6174_p2                                            |     |        | add_ln111_4    | add    | fabric   | 0       |
+|    add_ln111_7_fu_6195_p2                                            |     |        | add_ln111_7    | add    | fabric   | 0       |
+|    add_ln111_8_fu_6205_p2                                            |     |        | add_ln111_8    | add    | fabric   | 0       |
+|    add_ln111_11_fu_5470_p2                                           |     |        | add_ln111_11   | add    | fabric   | 0       |
+|    add_ln111_12_fu_5480_p2                                           |     |        | add_ln111_12   | add    | fabric   | 0       |
+|    add_ln111_15_fu_6230_p2                                           |     |        | add_ln111_15   | add    | fabric   | 0       |
+|    add_ln111_18_fu_6263_p2                                           |     |        | add_ln111_18   | add    | fabric   | 0       |
+|    add_ln111_21_fu_6285_p2                                           |     |        | add_ln111_21   | add    | fabric   | 0       |
+|    add_ln111_22_fu_6295_p2                                           |     |        | add_ln111_22   | add    | fabric   | 0       |
+|    add_ln111_25_fu_6316_p2                                           |     |        | add_ln111_25   | add    | fabric   | 0       |
+|    add_ln111_26_fu_6326_p2                                           |     |        | add_ln111_26   | add    | fabric   | 0       |
+|    add_ln111_29_fu_6347_p2                                           |     |        | add_ln111_29   | add    | fabric   | 0       |
+|    add_ln111_30_fu_6357_p2                                           |     |        | add_ln111_30   | add    | fabric   | 0       |
+|    add_ln111_33_fu_6377_p2                                           |     |        | add_ln111_33   | add    | fabric   | 0       |
+|    add_ln111_34_fu_6387_p2                                           |     |        | add_ln111_34   | add    | fabric   | 0       |
+|    add_ln111_37_fu_6407_p2                                           |     |        | add_ln111_37   | add    | fabric   | 0       |
+|    add_ln111_38_fu_6417_p2                                           |     |        | add_ln111_38   | add    | fabric   | 0       |
+|    xor_ln111_fu_5496_p2                                              |     |        | xor_ln111      | xor    | auto     | 0       |
+|    select_ln111_fu_5502_p3                                           |     |        | select_ln111   | select | auto_sel | 0       |
+|    add_ln111_40_fu_5510_p2                                           |     |        | add_ln111_40   | add    | fabric   | 0       |
+|    add_ln111_41_fu_6453_p2                                           |     |        | add_ln111_41   | add    | fabric   | 0       |
+|    add_ln111_43_fu_6469_p2                                           |     |        | add_ln111_43   | add    | fabric   | 0       |
+|    add_ln111_44_fu_6479_p2                                           |     |        | add_ln111_44   | add    | fabric   | 0       |
+|    xor_ln111_1_fu_6495_p2                                            |     |        | xor_ln111_1    | xor    | auto     | 0       |
+|    select_ln111_1_fu_6501_p3                                         |     |        | select_ln111_1 | select | auto_sel | 0       |
+|    add_ln111_46_fu_6509_p2                                           |     |        | add_ln111_46   | add    | fabric   | 0       |
+|    add_ln111_48_fu_6520_p2                                           |     |        | add_ln111_48   | add    | fabric   | 0       |
+|    add_ln111_49_fu_6530_p2                                           |     |        | add_ln111_49   | add    | fabric   | 0       |
+|    add_ln111_51_fu_6566_p2                                           |     |        | add_ln111_51   | add    | fabric   | 0       |
+|    add_ln111_52_fu_6592_p2                                           |     |        | add_ln111_52   | add    | fabric   | 0       |
+|    add_ln111_54_fu_6604_p2                                           |     |        | add_ln111_54   | add    | fabric   | 0       |
+|    add_ln111_55_fu_6614_p2                                           |     |        | add_ln111_55   | add    | fabric   | 0       |
+|    select_ln111_2_fu_6697_p3                                         |     |        | select_ln111_2 | select | auto_sel | 0       |
+|  + relu_ap_fixed_15_13_0_3_0_ap_fixed_15_13_0_3_0_relu_config5_s     | 0   |        |                |        |          |         |
+|    icmp_ln45_fu_316_p2                                               |     |        | icmp_ln45      | setgt  | auto     | 0       |
+|    select_ln45_fu_322_p3                                             |     |        | select_ln45    | select | auto_sel | 0       |
+|    icmp_ln45_2_fu_334_p2                                             |     |        | icmp_ln45_2    | setgt  | auto     | 0       |
+|    select_ln45_2_fu_340_p3                                           |     |        | select_ln45_2  | select | auto_sel | 0       |
+|    icmp_ln45_3_fu_352_p2                                             |     |        | icmp_ln45_3    | setgt  | auto     | 0       |
+|    select_ln45_3_fu_358_p3                                           |     |        | select_ln45_3  | select | auto_sel | 0       |
+|    icmp_ln45_4_fu_370_p2                                             |     |        | icmp_ln45_4    | setgt  | auto     | 0       |
+|    select_ln45_4_fu_376_p3                                           |     |        | select_ln45_4  | select | auto_sel | 0       |
+|    icmp_ln45_5_fu_388_p2                                             |     |        | icmp_ln45_5    | setgt  | auto     | 0       |
+|    select_ln45_5_fu_394_p3                                           |     |        | select_ln45_5  | select | auto_sel | 0       |
+|    icmp_ln45_6_fu_406_p2                                             |     |        | icmp_ln45_6    | setgt  | auto     | 0       |
+|    select_ln45_6_fu_412_p3                                           |     |        | select_ln45_6  | select | auto_sel | 0       |
+|    icmp_ln45_7_fu_424_p2                                             |     |        | icmp_ln45_7    | setgt  | auto     | 0       |
+|    select_ln45_7_fu_430_p3                                           |     |        | select_ln45_7  | select | auto_sel | 0       |
+|    icmp_ln45_8_fu_442_p2                                             |     |        | icmp_ln45_8    | setgt  | auto     | 0       |
+|    select_ln45_8_fu_448_p3                                           |     |        | select_ln45_8  | select | auto_sel | 0       |
+|    icmp_ln45_9_fu_460_p2                                             |     |        | icmp_ln45_9    | setgt  | auto     | 0       |
+|    select_ln45_9_fu_466_p3                                           |     |        | select_ln45_9  | select | auto_sel | 0       |
+|    icmp_ln45_10_fu_478_p2                                            |     |        | icmp_ln45_10   | setgt  | auto     | 0       |
+|    select_ln45_10_fu_484_p3                                          |     |        | select_ln45_10 | select | auto_sel | 0       |
+|    icmp_ln45_11_fu_496_p2                                            |     |        | icmp_ln45_11   | setgt  | auto     | 0       |
+|    select_ln45_11_fu_502_p3                                          |     |        | select_ln45_11 | select | auto_sel | 0       |
+|    icmp_ln45_12_fu_514_p2                                            |     |        | icmp_ln45_12   | setgt  | auto     | 0       |
+|    select_ln45_12_fu_520_p3                                          |     |        | select_ln45_12 | select | auto_sel | 0       |
+|    icmp_ln45_13_fu_532_p2                                            |     |        | icmp_ln45_13   | setgt  | auto     | 0       |
+|    select_ln45_13_fu_538_p3                                          |     |        | select_ln45_13 | select | auto_sel | 0       |
+|    icmp_ln45_14_fu_550_p2                                            |     |        | icmp_ln45_14   | setgt  | auto     | 0       |
+|    select_ln45_14_fu_556_p3                                          |     |        | select_ln45_14 | select | auto_sel | 0       |
+|    icmp_ln45_15_fu_568_p2                                            |     |        | icmp_ln45_15   | setgt  | auto     | 0       |
+|    select_ln45_15_fu_574_p3                                          |     |        | select_ln45_15 | select | auto_sel | 0       |
+|    icmp_ln45_16_fu_586_p2                                            |     |        | icmp_ln45_16   | setgt  | auto     | 0       |
+|    select_ln45_16_fu_592_p3                                          |     |        | select_ln45_16 | select | auto_sel | 0       |
+|    icmp_ln45_17_fu_604_p2                                            |     |        | icmp_ln45_17   | setgt  | auto     | 0       |
+|    select_ln45_17_fu_610_p3                                          |     |        | select_ln45_17 | select | auto_sel | 0       |
+|    icmp_ln45_18_fu_622_p2                                            |     |        | icmp_ln45_18   | setgt  | auto     | 0       |
+|    select_ln45_18_fu_628_p3                                          |     |        | select_ln45_18 | select | auto_sel | 0       |
+|    icmp_ln45_19_fu_640_p2                                            |     |        | icmp_ln45_19   | setgt  | auto     | 0       |
+|    select_ln45_19_fu_646_p3                                          |     |        | select_ln45_19 | select | auto_sel | 0       |
+|    icmp_ln45_20_fu_658_p2                                            |     |        | icmp_ln45_20   | setgt  | auto     | 0       |
+|    select_ln45_20_fu_664_p3                                          |     |        | select_ln45_20 | select | auto_sel | 0       |
+|    icmp_ln45_21_fu_676_p2                                            |     |        | icmp_ln45_21   | setgt  | auto     | 0       |
+|    select_ln45_21_fu_682_p3                                          |     |        | select_ln45_21 | select | auto_sel | 0       |
+|    icmp_ln45_22_fu_694_p2                                            |     |        | icmp_ln45_22   | setgt  | auto     | 0       |
+|    select_ln45_22_fu_700_p3                                          |     |        | select_ln45_22 | select | auto_sel | 0       |
+|    icmp_ln45_23_fu_712_p2                                            |     |        | icmp_ln45_23   | setgt  | auto     | 0       |
+|    select_ln45_23_fu_718_p3                                          |     |        | select_ln45_23 | select | auto_sel | 0       |
+|    icmp_ln45_24_fu_730_p2                                            |     |        | icmp_ln45_24   | setgt  | auto     | 0       |
+|    select_ln45_24_fu_736_p3                                          |     |        | select_ln45_24 | select | auto_sel | 0       |
+|    icmp_ln45_25_fu_748_p2                                            |     |        | icmp_ln45_25   | setgt  | auto     | 0       |
+|    select_ln45_25_fu_754_p3                                          |     |        | select_ln45_25 | select | auto_sel | 0       |
++----------------------------------------------------------------------+-----+--------+----------------+--------+----------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
+  No bind storage info in design
+
+================================================================
+== Pragma Report
+================================================================
+* Ignored Pragmas
++------------+---------------------------------------------------------------------------------+-----------------------------------------------------------------+------------------------------------------------------------------+
+| Type       | Options                                                                         | Location                                                        | Messages                                                         |
++------------+---------------------------------------------------------------------------------+-----------------------------------------------------------------+------------------------------------------------------------------+
+| ALLOCATION | instances = softmax<CONFIG_T> limit = CONFIG_T::parallelization_factor function | in softmax_multidim (firmware/nnet_utils/nnet_activation.h:402) | unexpected pragma argument 'softmax', expects function/operation |
++------------+---------------------------------------------------------------------------------+-----------------------------------------------------------------+------------------------------------------------------------------+
+
+* Pragmas with Warnings
++----------+-----------------------------------+----------------------------------------------------------------------------------+----------------------------------------------------------------------------+
+| Type     | Options                           | Location                                                                         | Messages                                                                   |
++----------+-----------------------------------+----------------------------------------------------------------------------------+----------------------------------------------------------------------------+
+| RESOURCE | variable=weights core=ROM_nP_BRAM | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:33)      | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead |
+| RESOURCE | variable=weights core=ROM_nP_BRAM | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:107) | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead |
+| RESOURCE | variable=weights core=ROM_nP_BRAM | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:189)      | 'Resource pragma' is deprecated, use 'bind_op/bind_storage pragma' instead |
++----------+-----------------------------------+----------------------------------------------------------------------------------+----------------------------------------------------------------------------+
+
+* Valid Pragma Syntax
++----------------------+-----------------------------------------------------------------------+----------------------------------------------------------------------------------+
+| Type                 | Options                                                               | Location                                                                         |
++----------------------+-----------------------------------------------------------------------+----------------------------------------------------------------------------------+
+| ARRAY_RESHAPE        | variable=x complete dim=0                                             | in ae_realdata (firmware/ae_realdata.cpp:13)                                     |
+| ARRAY_PARTITION      | variable=layer5_out complete dim=0                                    | in ae_realdata (firmware/ae_realdata.cpp:14)                                     |
+| INTERFACE            | ap_vld port=x,layer5_out                                              | in ae_realdata (firmware/ae_realdata.cpp:15)                                     |
+| PIPELINE             |                                                                       | in ae_realdata (firmware/ae_realdata.cpp:16)                                     |
+| ARRAY_PARTITION      | variable=layer2_out complete dim=0                                    | in ae_realdata (firmware/ae_realdata.cpp:35)                                     |
+| ARRAY_PARTITION      | variable=layer3_out complete dim=0                                    | in ae_realdata (firmware/ae_realdata.cpp:38)                                     |
+| ARRAY_PARTITION      | variable=layer4_out complete dim=0                                    | in ae_realdata (firmware/ae_realdata.cpp:41)                                     |
+| PIPELINE             |                                                                       | in linear (firmware/nnet_utils/nnet_activation.h:29)                             |
+| PIPELINE             |                                                                       | in relu (firmware/nnet_utils/nnet_activation.h:40)                               |
+| PIPELINE             |                                                                       | in relu_max (firmware/nnet_utils/nnet_activation.h:54)                           |
+| PIPELINE             |                                                                       | in sigmoid (firmware/nnet_utils/nnet_activation.h:109)                           |
+| PIPELINE             |                                                                       | in softmax_latency (firmware/nnet_utils/nnet_activation.h:176)                   |
+| ARRAY_PARTITION      | variable=exp_res complete                                             | in softmax_latency (firmware/nnet_utils/nnet_activation.h:198)                   |
+| UNROLL               |                                                                       | in softmax_latency (firmware/nnet_utils/nnet_activation.h:201)                   |
+| UNROLL               |                                                                       | in softmax_latency (firmware/nnet_utils/nnet_activation.h:214)                   |
+| PIPELINE             |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation.h:221)                    |
+| UNROLL               |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation.h:247)                    |
+| ARRAY_PARTITION      | variable=exp_res complete                                             | in softmax_stable (firmware/nnet_utils/nnet_activation.h:253)                    |
+| UNROLL               |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation.h:256)                    |
+| UNROLL               |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation.h:269)                    |
+| PIPELINE             |                                                                       | in softmax_legacy (firmware/nnet_utils/nnet_activation.h:317)                    |
+| UNROLL               |                                                                       | in softmax_argmax (firmware/nnet_utils/nnet_activation.h:362)                    |
+| PIPELINE             |                                                                       | in softmax_argmax (firmware/nnet_utils/nnet_activation.h:370)                    |
+| INLINE               |                                                                       | in softmax (firmware/nnet_utils/nnet_activation.h:382)                           |
+| INLINE               |                                                                       | in softmax_multidim (firmware/nnet_utils/nnet_activation.h:401)                  |
+| UNROLL               |                                                                       | in softmax_multidim (firmware/nnet_utils/nnet_activation.h:406)                  |
+| UNROLL               |                                                                       | in softmax_multidim (firmware/nnet_utils/nnet_activation.h:408)                  |
+| UNROLL               |                                                                       | in softmax_multidim (firmware/nnet_utils/nnet_activation.h:410)                  |
+| UNROLL               |                                                                       | in softmax_multidim (firmware/nnet_utils/nnet_activation.h:415)                  |
+| PIPELINE             |                                                                       | in tanh (firmware/nnet_utils/nnet_activation.h:452)                              |
+| FUNCTION_INSTANTIATE | variable=table                                                        | in unary_lut (firmware/nnet_utils/nnet_activation.h:481)                         |
+| ARRAY_PARTITION      | variable=table                                                        | in unary_lut (firmware/nnet_utils/nnet_activation.h:482)                         |
+| UNROLL               |                                                                       | in unary_lut (firmware/nnet_utils/nnet_activation.h:485)                         |
+| PIPELINE             |                                                                       | in hard_sigmoid (firmware/nnet_utils/nnet_activation.h:496)                      |
+| PIPELINE             |                                                                       | in hard_tanh (firmware/nnet_utils/nnet_activation.h:511)                         |
+| PIPELINE             |                                                                       | in leaky_relu (firmware/nnet_utils/nnet_activation.h:529)                        |
+| PIPELINE             |                                                                       | in thresholded_relu (firmware/nnet_utils/nnet_activation.h:546)                  |
+| PIPELINE             |                                                                       | in softplus (firmware/nnet_utils/nnet_activation.h:591)                          |
+| PIPELINE             |                                                                       | in softsign (firmware/nnet_utils/nnet_activation.h:640)                          |
+| PIPELINE             |                                                                       | in elu (firmware/nnet_utils/nnet_activation.h:689)                               |
+| PIPELINE             |                                                                       | in selu (firmware/nnet_utils/nnet_activation.h:748)                              |
+| PIPELINE             |                                                                       | in prelu (firmware/nnet_utils/nnet_activation.h:776)                             |
+| PIPELINE             |                                                                       | in binary_tanh (firmware/nnet_utils/nnet_activation.h:804)                       |
+| PIPELINE             |                                                                       | in ternary_tanh (firmware/nnet_utils/nnet_activation.h:824)                      |
+| PIPELINE             |                                                                       | in linear (firmware/nnet_utils/nnet_activation_stream.h:20)                      |
+| UNROLL               |                                                                       | in linear (firmware/nnet_utils/nnet_activation_stream.h:28)                      |
+| PIPELINE             |                                                                       | in relu (firmware/nnet_utils/nnet_activation_stream.h:42)                        |
+| UNROLL               |                                                                       | in relu (firmware/nnet_utils/nnet_activation_stream.h:50)                        |
+| PIPELINE             |                                                                       | in sigmoid (firmware/nnet_utils/nnet_activation_stream.h:81)                     |
+| UNROLL               |                                                                       | in sigmoid (firmware/nnet_utils/nnet_activation_stream.h:89)                     |
+| ARRAY_PARTITION      | variable=exp_res complete                                             | in softmax_latency (firmware/nnet_utils/nnet_activation_stream.h:133)            |
+| PIPELINE             | ii=ii                                                                 | in softmax_latency (firmware/nnet_utils/nnet_activation_stream.h:137)            |
+| UNROLL               |                                                                       | in softmax_latency (firmware/nnet_utils/nnet_activation_stream.h:142)            |
+| UNROLL               |                                                                       | in softmax_latency (firmware/nnet_utils/nnet_activation_stream.h:160)            |
+| ALLOCATION           | operation instances=mul limit=multiplier_limit                        | in softmax_latency (firmware/nnet_utils/nnet_activation_stream.h:161)            |
+| ARRAY_PARTITION      | variable=data_array complete                                          | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:193)             |
+| PIPELINE             | ii=ii                                                                 | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:196)             |
+| UNROLL               |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:201)             |
+| UNROLL               |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:212)             |
+| ARRAY_PARTITION      | variable=exp_res complete                                             | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:218)             |
+| UNROLL               |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:221)             |
+| UNROLL               |                                                                       | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:239)             |
+| ALLOCATION           | operation instances=mul limit=multiplier_limit                        | in softmax_stable (firmware/nnet_utils/nnet_activation_stream.h:240)             |
+| PIPELINE             |                                                                       | in softmax_legacy (firmware/nnet_utils/nnet_activation_stream.h:272)             |
+| UNROLL               |                                                                       | in softmax_legacy (firmware/nnet_utils/nnet_activation_stream.h:276)             |
+| UNROLL               |                                                                       | in softmax_legacy (firmware/nnet_utils/nnet_activation_stream.h:283)             |
+| UNROLL               |                                                                       | in softmax_legacy (firmware/nnet_utils/nnet_activation_stream.h:286)             |
+| UNROLL               |                                                                       | in softmax_legacy (firmware/nnet_utils/nnet_activation_stream.h:309)             |
+| PIPELINE             |                                                                       | in softmax_argmax (firmware/nnet_utils/nnet_activation_stream.h:326)             |
+| UNROLL               |                                                                       | in softmax_argmax (firmware/nnet_utils/nnet_activation_stream.h:331)             |
+| PIPELINE             |                                                                       | in softmax_argmax (firmware/nnet_utils/nnet_activation_stream.h:339)             |
+| PIPELINE             |                                                                       | in tanh (firmware/nnet_utils/nnet_activation_stream.h:390)                       |
+| UNROLL               |                                                                       | in tanh (firmware/nnet_utils/nnet_activation_stream.h:398)                       |
+| FUNCTION_INSTANTIATE | variable=table                                                        | in unary_lut (firmware/nnet_utils/nnet_activation_stream.h:418)                  |
+| ARRAY_PARTITION      | variable=table complete                                               | in unary_lut (firmware/nnet_utils/nnet_activation_stream.h:419)                  |
+| PIPELINE             | ii=CONFIG_T::reuse_factor rewind                                      | in unary_lut (firmware/nnet_utils/nnet_activation_stream.h:423)                  |
+| UNROLL               |                                                                       | in unary_lut (firmware/nnet_utils/nnet_activation_stream.h:431)                  |
+| PIPELINE             |                                                                       | in hard_sigmoid (firmware/nnet_utils/nnet_activation_stream.h:449)               |
+| UNROLL               |                                                                       | in hard_sigmoid (firmware/nnet_utils/nnet_activation_stream.h:457)               |
+| PIPELINE             |                                                                       | in hard_tanh (firmware/nnet_utils/nnet_activation_stream.h:474)                  |
+| UNROLL               |                                                                       | in hard_tanh (firmware/nnet_utils/nnet_activation_stream.h:482)                  |
+| PIPELINE             |                                                                       | in leaky_relu (firmware/nnet_utils/nnet_activation_stream.h:503)                 |
+| UNROLL               |                                                                       | in leaky_relu (firmware/nnet_utils/nnet_activation_stream.h:511)                 |
+| PIPELINE             |                                                                       | in thresholded_relu (firmware/nnet_utils/nnet_activation_stream.h:529)           |
+| UNROLL               |                                                                       | in thresholded_relu (firmware/nnet_utils/nnet_activation_stream.h:537)           |
+| PIPELINE             |                                                                       | in softplus (firmware/nnet_utils/nnet_activation_stream.h:568)                   |
+| UNROLL               |                                                                       | in softplus (firmware/nnet_utils/nnet_activation_stream.h:576)                   |
+| PIPELINE             |                                                                       | in softsign (firmware/nnet_utils/nnet_activation_stream.h:609)                   |
+| UNROLL               |                                                                       | in softsign (firmware/nnet_utils/nnet_activation_stream.h:617)                   |
+| PIPELINE             |                                                                       | in elu (firmware/nnet_utils/nnet_activation_stream.h:650)                        |
+| UNROLL               |                                                                       | in elu (firmware/nnet_utils/nnet_activation_stream.h:658)                        |
+| PIPELINE             |                                                                       | in selu (firmware/nnet_utils/nnet_activation_stream.h:698)                       |
+| UNROLL               |                                                                       | in selu (firmware/nnet_utils/nnet_activation_stream.h:706)                       |
+| PIPELINE             |                                                                       | in prelu (firmware/nnet_utils/nnet_activation_stream.h:730)                      |
+| UNROLL               |                                                                       | in prelu (firmware/nnet_utils/nnet_activation_stream.h:738)                      |
+| PIPELINE             |                                                                       | in binary_tanh (firmware/nnet_utils/nnet_activation_stream.h:756)                |
+| UNROLL               |                                                                       | in binary_tanh (firmware/nnet_utils/nnet_activation_stream.h:765)                |
+| PIPELINE             |                                                                       | in ternary_tanh (firmware/nnet_utils/nnet_activation_stream.h:784)               |
+| UNROLL               |                                                                       | in ternary_tanh (firmware/nnet_utils/nnet_activation_stream.h:792)               |
+| ARRAY_PARTITION      | variable=data_buf complete dim=0                                      | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:19)             |
+| ARRAY_PARTITION      | variable=mult complete                                                | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:22)             |
+| ARRAY_PARTITION      | variable=acc complete                                                 | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:25)             |
+| ARRAY_PARTITION      | variable=weights complete                                             | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:27)             |
+| ARRAY_PARTITION      | variable=biases complete                                              | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:28)             |
+| ALLOCATION           | operation instances=mul limit=CONFIG_T::mult_config::multiplier_limit | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:31)             |
+| PIPELINE             | ii=CONFIG_T::reuse_factor rewind                                      | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:35)             |
+| UNROLL               |                                                                       | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:41)             |
+| UNROLL               |                                                                       | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:48)             |
+| UNROLL               |                                                                       | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:52)             |
+| UNROLL               |                                                                       | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:62)             |
+| UNROLL               |                                                                       | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:69)             |
+| UNROLL               |                                                                       | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:72)             |
+| UNROLL               |                                                                       | in conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:80)             |
+| ARRAY_PARTITION      | variable=mult complete dim=0                                          | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:98)   |
+| ARRAY_PARTITION      | variable=acc complete dim=0                                           | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:99)   |
+| FUNCTION_INSTANTIATE | variable=weights,biases                                               | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:102)  |
+| PIPELINE             | ii=CONFIG_T::reuse_factor                                             | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:105)  |
+| ARRAY_PARTITION      | variable=weights complete dim=0                                       | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:106)  |
+| ARRAY_PARTITION      | variable=biases complete dim=0                                        | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:107)  |
+| ALLOCATION           | operation instances=mul limit=CONFIG_T::mult_config::multiplier_limit | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:110)  |
+| UNROLL               |                                                                       | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:119)  |
+| UNROLL               |                                                                       | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:138)  |
+| UNROLL               |                                                                       | in pointwise_conv_1d_latency_cl (firmware/nnet_utils/nnet_conv1d_latency.h:160)  |
+| INLINE               |                                                                       | in dense (firmware/nnet_utils/nnet_dense.h:44)                                   |
+| INLINE               |                                                                       | in dense (firmware/nnet_utils/nnet_dense.h:53)                                   |
+| INLINE               |                                                                       | in dense (firmware/nnet_utils/nnet_dense.h:64)                                   |
+| INLINE               |                                                                       | in dense (firmware/nnet_utils/nnet_dense.h:75)                                   |
+| UNROLL               |                                                                       | in fill_mult (firmware/nnet_utils/nnet_dense_compressed.h:15)                    |
+| ARRAY_PARTITION      | variable=acc complete                                                 | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:29)             |
+| ARRAY_PARTITION      | variable=biases complete                                              | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:30)             |
+| ARRAY_RESHAPE        | variable=weights block factor=multiplier_limit                        | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:31)             |
+| AGGREGATE            | variable=weights                                                      | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:34)             |
+| UNROLL               |                                                                       | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:41)             |
+| PIPELINE             | ii=1 rewind                                                           | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:49)             |
+| ARRAY_PARTITION      | variable=mult complete                                                | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:52)             |
+| UNROLL               |                                                                       | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:56)             |
+| UNROLL               |                                                                       | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:62)             |
+| UNROLL               |                                                                       | in dense_compressed (firmware/nnet_utils/nnet_dense_compressed.h:82)             |
+| FUNCTION_INSTANTIATE | variable=weights,biases                                               | in dense_latency (firmware/nnet_utils/nnet_dense_latency.h:21)                   |
+| PIPELINE             | ii=CONFIG_T::reuse_factor                                             | in dense_latency (firmware/nnet_utils/nnet_dense_latency.h:26)                   |
+| ARRAY_PARTITION      | variable=biases complete                                              | in dense_latency (firmware/nnet_utils/nnet_dense_latency.h:29)                   |
+| ARRAY_PARTITION      | variable=mult complete                                                | in dense_latency (firmware/nnet_utils/nnet_dense_latency.h:30)                   |
+| ARRAY_PARTITION      | variable=acc complete                                                 | in dense_latency (firmware/nnet_utils/nnet_dense_latency.h:31)                   |
+| ALLOCATION           | operation instances=mul limit=CONFIG_T::multiplier_limit              | in dense_latency (firmware/nnet_utils/nnet_dense_latency.h:33)                   |
+| FUNCTION_INSTANTIATE | variable=weights,biases                                               | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:28)      |
+| ARRAY_RESHAPE        | variable=weights block factor=block_factor                            | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:29)      |
+| ARRAY_PARTITION      | variable=biases complete                                              | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:30)      |
+| ARRAY_PARTITION      | variable=acc complete                                                 | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:37)      |
+| UNROLL               |                                                                       | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:41)      |
+| PIPELINE             | ii=1 rewind                                                           | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:47)      |
+| UNROLL               |                                                                       | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:56)      |
+| UNROLL               |                                                                       | in dense_resource_rf_leq_nin (firmware/nnet_utils/nnet_dense_resource.h:81)      |
+| FUNCTION_INSTANTIATE | variable=weights,biases                                               | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:102) |
+| ARRAY_RESHAPE        | variable=weights block factor=block_factor                            | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:103) |
+| ARRAY_PARTITION      | variable=biases complete                                              | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:104) |
+| ARRAY_PARTITION      | variable=acc complete                                                 | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:111) |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:115) |
+| PIPELINE             | ii=1 rewind                                                           | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:136) |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:143) |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin_rem0 (firmware/nnet_utils/nnet_dense_resource.h:163) |
+| FUNCTION_INSTANTIATE | variable=weights,biases                                               | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:184)      |
+| ARRAY_RESHAPE        | variable=weights block factor=block_factor                            | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:185)      |
+| ARRAY_PARTITION      | variable=biases complete                                              | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:186)      |
+| ARRAY_PARTITION      | variable=acc complete                                                 | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:193)      |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:197)      |
+| PIPELINE             | ii=1 rewind                                                           | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:203)      |
+| ARRAY_PARTITION      | variable=tmpmult complete                                             | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:205)      |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:209)      |
+| ARRAY_PARTITION      | variable=mult complete                                                | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:219)      |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:223)      |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:229)      |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:239)      |
+| UNROLL               |                                                                       | in dense_resource_rf_gt_nin (firmware/nnet_utils/nnet_dense_resource.h:249)      |
+| INLINE               | recursive                                                             | in dense_resource (firmware/nnet_utils/nnet_dense_resource.h:259)                |
+| PIPELINE             | ii=CONFIG_T::reuse_factor                                             | in dense_latency_wrapper (firmware/nnet_utils/nnet_dense_stream.h:16)            |
+| INLINE               |                                                                       | in data_prepare (firmware/nnet_utils/nnet_dense_stream.h:29)                     |
+| PIPELINE             |                                                                       | in data_prepare (firmware/nnet_utils/nnet_dense_stream.h:34)                     |
+| UNROLL               |                                                                       | in data_prepare (firmware/nnet_utils/nnet_dense_stream.h:38)                     |
+| UNROLL               |                                                                       | in data_prepare (firmware/nnet_utils/nnet_dense_stream.h:46)                     |
+| INLINE               |                                                                       | in res_write (firmware/nnet_utils/nnet_dense_stream.h:54)                        |
+| PIPELINE             |                                                                       | in res_write (firmware/nnet_utils/nnet_dense_stream.h:59)                        |
+| UNROLL               |                                                                       | in res_write (firmware/nnet_utils/nnet_dense_stream.h:64)                        |
+| UNROLL               |                                                                       | in res_write (firmware/nnet_utils/nnet_dense_stream.h:74)                        |
+| INLINE               | recursive                                                             | in dense (firmware/nnet_utils/nnet_dense_stream.h:85)                            |
+| ARRAY_PARTITION      | variable=data complete                                                | in dense (firmware/nnet_utils/nnet_dense_stream.h:88)                            |
+| ARRAY_PARTITION      | variable=res complete                                                 | in dense (firmware/nnet_utils/nnet_dense_stream.h:91)                            |
+| INLINE               |                                                                       | in bit_shift (firmware/nnet_utils/nnet_function_stubs.h:59)                      |
+| INLINE               |                                                                       | in bit_shift (firmware/nnet_utils/nnet_function_stubs.h:66)                      |
+| INLINE               |                                                                       | in bit_shift (firmware/nnet_utils/nnet_function_stubs.h:73)                      |
+| INLINE               |                                                                       | in bit_shift (firmware/nnet_utils/nnet_function_stubs.h:80)                      |
+| INLINE               |                                                                       | in product (firmware/nnet_utils/nnet_mult.h:25)                                  |
+| INLINE               |                                                                       | in product (firmware/nnet_utils/nnet_mult.h:34)                                  |
+| INLINE               |                                                                       | in product (firmware/nnet_utils/nnet_mult.h:46)                                  |
+| INLINE               |                                                                       | in product (firmware/nnet_utils/nnet_mult.h:58)                                  |
+| INLINE               |                                                                       | in product (firmware/nnet_utils/nnet_mult.h:72)                                  |
+| INLINE               |                                                                       | in product (firmware/nnet_utils/nnet_mult.h:82)                                  |
+| PIPELINE             |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:23)                           |
+| UNROLL               |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:33)                           |
+| PIPELINE             |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:47)                           |
+| UNROLL               |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:59)                           |
+| PIPELINE             |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:76)                           |
+| UNROLL               |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:90)                           |
+| PIPELINE             |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:109)                          |
+| UNROLL               |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:125)                          |
+| PIPELINE             |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:146)                          |
+| UNROLL               |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:164)                          |
+| PIPELINE             |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:187)                          |
+| UNROLL               |                                                                       | in clone_stream (firmware/nnet_utils/nnet_stream.h:207)                          |
+| PIPELINE             |                                                                       | in repack_stream (firmware/nnet_utils/nnet_stream.h:230)                         |
+| UNROLL               |                                                                       | in repack_stream (firmware/nnet_utils/nnet_stream.h:237)                         |
+| PIPELINE             |                                                                       | in repack_stream (firmware/nnet_utils/nnet_stream.h:247)                         |
+| PIPELINE             |                                                                       | in repack_stream (firmware/nnet_utils/nnet_stream.h:255)                         |
+| UNROLL               |                                                                       | in repack_stream (firmware/nnet_utils/nnet_stream.h:259)                         |
+| PIPELINE             |                                                                       | in repack_stream (firmware/nnet_utils/nnet_stream.h:270)                         |
+| UNROLL               |                                                                       | in repack_stream (firmware/nnet_utils/nnet_stream.h:274)                         |
+| PIPELINE             |                                                                       | in broadcast_stream_1x1xc (firmware/nnet_utils/nnet_stream.h:295)                |
+| PIPELINE             |                                                                       | in broadcast_stream_1x1xc (firmware/nnet_utils/nnet_stream.h:298)                |
+| UNROLL               |                                                                       | in broadcast_stream_1x1xc (firmware/nnet_utils/nnet_stream.h:302)                |
+| PIPELINE             |                                                                       | in broadcast_stream_hxwx1 (firmware/nnet_utils/nnet_stream.h:316)                |
+| UNROLL               |                                                                       | in broadcast_stream_hxwx1 (firmware/nnet_utils/nnet_stream.h:321)                |
+| UNROLL               |                                                                       | in operator= (firmware/nnet_utils/nnet_types.h:28)                               |
++----------------------+-----------------------------------------------------------------------+----------------------------------------------------------------------------------+
+
+

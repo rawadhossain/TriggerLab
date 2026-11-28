@@ -70,9 +70,13 @@ float final cumulative efficiency differs by -0.028 / -0.005 pp (TT / AA) under 
 event-level decision agreement >= 0.999; SSE_wrap14 loses 11.919 pp TT under pd_own; A_wF4
 with the float cut (const_float) reaches a max chunk rate of 166.0 kHz.
 
+**D22.** ROOT lives in its own conda env l1root (conda-forge root), to keep it apart from
+torch/hls4ml. Phase 3 input is RNTuple: the C++ engine reads ROOT's own format, as CMS analysis
+code does.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.
 - Which quantization route for Phase 1: answered by D15.
-- Whether ROOT goes into `l1trig` or its own env (decide at Phase 3).
+- Whether ROOT goes into `l1trig` or its own env: answered by D22.
 - Whether we can rebuild the inputs from original CMS 2016 open data ROOT files (check later).

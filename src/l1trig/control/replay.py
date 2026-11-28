@@ -13,6 +13,7 @@ import numpy as np
 import yaml
 
 from l1trig.ae.model import load_weights, score_numpy
+from l1trig.control.matching import match_indices
 from l1trig.hls.design_points import NETWORK_KEYS, design_point, run_scores
 from l1trig.hls.sweep import load_events, network_output, profiled_bits, weight_ranges
 
@@ -53,25 +54,6 @@ def replay_ad_loop(bkg, start_cut, start, chunk, kp, target, kd=0.0, signals=Non
         pre = err
     return {"cuts": np.array(cuts, dtype=np.float64), "rates": np.array(rates),
             "eff": {k: np.array(v) for k, v in eff.items()}, "cum": {k: np.array(v[1:]) for k, v in cum.items()}}
-
-
-def match_indices(data_npvs, sig_npvs):
-    """Indices into the unmatched signal array chosen by upstream's _match_to_data
-    (build_trigger_food.py:162-181, copied in l1trig.ae.validate), same RNG calls in the same order."""
-    order = np.argsort(sig_npvs)
-    s = sig_npvs[order]
-    idx = np.empty(len(data_npvs), dtype=np.int64)
-    for j, npv in enumerate(data_npvs):
-        L = np.searchsorted(s, npv, side="left")
-        R = np.searchsorted(s, npv, side="right")
-        if L >= len(s):
-            k = len(s) - 1
-        elif L == R:
-            k = L
-        else:
-            k = np.random.randint(L, R)
-        idx[j] = order[k]
-    return idx
 
 
 def per_event_decisions(scores, cuts, start, chunk):

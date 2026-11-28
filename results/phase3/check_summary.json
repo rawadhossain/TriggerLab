@@ -1,0 +1,168 @@
+{
+ "indices_equal_to_conversion": true,
+ "engine_runs": {
+  "threads_arg_1": {
+   "scores": {
+    "bkg": {
+     "n": 1662241,
+     "mismatches": 0,
+     "first": []
+    },
+    "tt": {
+     "n": 1662241,
+     "mismatches": 0,
+     "first": []
+    },
+    "aa": {
+     "n": 1662241,
+     "mismatches": 0,
+     "first": []
+    }
+   },
+   "chunks": {
+    "const_own/cuts": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_own/rates": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_own/cum_tt": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_own/cum_aa": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/cuts": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/rates": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/cum_tt": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/cum_aa": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/cuts": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/rates": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/cum_tt": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/cum_aa": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    }
+   }
+  },
+  "threads_arg_0": {
+   "scores": {
+    "bkg": {
+     "n": 1662241,
+     "mismatches": 0,
+     "first": []
+    },
+    "tt": {
+     "n": 1662241,
+     "mismatches": 0,
+     "first": []
+    },
+    "aa": {
+     "n": 1662241,
+     "mismatches": 0,
+     "first": []
+    }
+   },
+   "chunks": {
+    "const_own/cuts": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_own/rates": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_own/cum_tt": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_own/cum_aa": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/cuts": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/rates": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/cum_tt": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "const_float/cum_aa": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/cuts": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/rates": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/cum_tt": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    },
+    "pd_own/cum_aa": {
+     "n": 74,
+     "mismatches": 0,
+     "first": []
+    }
+   }
+  }
+ },
+ "all_exact": true
+}

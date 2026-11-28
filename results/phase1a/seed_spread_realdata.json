@@ -1,0 +1,91 @@
+{
+ "bkg": "realdata",
+ "threshold_percentile": 99.75,
+ "seeds": [
+  {
+   "torch_seed": 20251208,
+   "reference": true,
+   "best_val_loss": 28.21838868556654,
+   "epochs_run": 39,
+   "best_epoch": 36,
+   "latent_active_fraction_val": [
+    1.0,
+    0.8391052484512329
+   ],
+   "threshold": 192.8227996826172,
+   "tt_pass_pct": 84.89370674890104,
+   "aa_pass_pct": 13.040768456559547,
+   "upstream_threshold": 248.58384704589844,
+   "upstream_tt_pass_pct": 89.02541809521001,
+   "upstream_aa_pass_pct": 13.957181900819435
+  },
+  {
+   "torch_seed": 1,
+   "reference": false,
+   "best_val_loss": 84.32983740281495,
+   "epochs_run": 99,
+   "best_epoch": 96,
+   "latent_active_fraction_val": [
+    0.935798704624176,
+    0.602601945400238
+   ],
+   "threshold": 471.387451171875,
+   "tt_pass_pct": 81.77971786281292,
+   "aa_pass_pct": 13.904481961400302,
+   "upstream_threshold": 248.58384704589844,
+   "upstream_tt_pass_pct": 89.02541809521001,
+   "upstream_aa_pass_pct": 13.957181900819435
+  },
+  {
+   "torch_seed": 2,
+   "reference": false,
+   "best_val_loss": 31.026983075690538,
+   "epochs_run": 30,
+   "best_epoch": 27,
+   "latent_active_fraction_val": [
+    0.9999454021453857,
+    0.999908983707428
+   ],
+   "threshold": 126.18827056884766,
+   "tt_pass_pct": 41.92593011482691,
+   "aa_pass_pct": 6.481250312078695,
+   "upstream_threshold": 248.58384704589844,
+   "upstream_tt_pass_pct": 89.02541809521001,
+   "upstream_aa_pass_pct": 13.957181900819435
+  },
+  {
+   "torch_seed": 3,
+   "reference": false,
+   "best_val_loss": 30.24652796744415,
+   "epochs_run": 51,
+   "best_epoch": 48,
+   "latent_active_fraction_val": [
+    0.8790080547332764,
+    1.0
+   ],
+   "threshold": 131.51486206054688,
+   "tt_pass_pct": 49.75175079907185,
+   "aa_pass_pct": 7.2036485684085525,
+   "upstream_threshold": 248.58384704589844,
+   "upstream_tt_pass_pct": 89.02541809521001,
+   "upstream_aa_pass_pct": 13.957181900819435
+  },
+  {
+   "torch_seed": 4,
+   "reference": false,
+   "best_val_loss": 49.5035846943792,
+   "epochs_run": 43,
+   "best_epoch": 40,
+   "latent_active_fraction_val": [
+    0.8068042993545532,
+    1.0
+   ],
+   "threshold": 352.8889465332031,
+   "tt_pass_pct": 81.4442671068756,
+   "aa_pass_pct": 13.496779347880361,
+   "upstream_threshold": 248.58384704589844,
+   "upstream_tt_pass_pct": 89.02541809521001,
+   "upstream_aa_pass_pct": 13.957181900819435
+  }
+ ]
+}

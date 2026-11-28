@@ -1,0 +1,88 @@
+{
+ "mc": {
+  "threshold_percentile": 99.75,
+  "threshold_ours": 132.23460388183594,
+  "threshold_theirs": 132.27638244628906,
+  "arrays": {
+   "bkg": {
+    "n_ours": 9794099,
+    "n_theirs": 9794099,
+    "paired": true,
+    "note": "",
+    "spearman": 0.9636444379476113,
+    "median_ours": 5.589065074920654,
+    "median_theirs": 3.2455594539642334,
+    "median_ratio_ours_over_theirs": 1.7220652103424072,
+    "pass_pct_ours": 0.25000768319781125,
+    "pass_pct_theirs": 0.25000768319781125
+   },
+   "tt": {
+    "n_ours": 2233999,
+    "n_theirs": 2233999,
+    "paired": true,
+    "note": "",
+    "spearman": 0.9933131390860782,
+    "median_ours": 417.67730712890625,
+    "median_theirs": 421.732177734375,
+    "median_ratio_ours_over_theirs": 0.9903851747512817,
+    "pass_pct_ours": 96.453131805341,
+    "pass_pct_theirs": 96.36571010103407
+   },
+   "aa": {
+    "n_ours": 1102412,
+    "n_theirs": 1102412,
+    "paired": true,
+    "note": "",
+    "spearman": 0.9963743203095735,
+    "median_ours": 54.5428581237793,
+    "median_theirs": 54.156314849853516,
+    "median_ratio_ours_over_theirs": 1.0071375370025635,
+    "pass_pct_ours": 22.68906724527672,
+    "pass_pct_theirs": 22.769527182214997
+   }
+  }
+ },
+ "realdata": {
+  "threshold_percentile": 99.75,
+  "threshold_ours": 192.8227996826172,
+  "threshold_theirs": 248.58384704589844,
+  "arrays": {
+   "bkg": {
+    "n_ours": 1662241,
+    "n_theirs": 1662241,
+    "paired": true,
+    "note": "",
+    "spearman": 0.9499594588741385,
+    "median_ours": 10.992426872253418,
+    "median_theirs": 21.311979293823242,
+    "median_ratio_ours_over_theirs": 0.5157862901687622,
+    "pass_pct_ours": 0.25002391349990766,
+    "pass_pct_theirs": 0.25002391349990766
+   },
+   "tt": {
+    "n_ours": 1662241,
+    "n_theirs": 1662241,
+    "paired": false,
+    "note": "NPV-matched resample of our scores: identical Npv per position, individual events differ (tie order of upstream's unstable argsort and/or RNG state); not paired",
+    "spearman": null,
+    "median_ours": 408.1590576171875,
+    "median_theirs": 596.1116333007812,
+    "median_ratio_ours_over_theirs": 0.6847023963928223,
+    "pass_pct_ours": 84.89370674890104,
+    "pass_pct_theirs": 89.02541809521001
+   },
+   "aa": {
+    "n_ours": 1662241,
+    "n_theirs": 1662241,
+    "paired": false,
+    "note": "NPV-matched resample of our scores: identical Npv per position, individual events differ (tie order of upstream's unstable argsort and/or RNG state); not paired",
+    "spearman": null,
+    "median_ours": 39.082218170166016,
+    "median_theirs": 52.35044479370117,
+    "median_ratio_ours_over_theirs": 0.7465499043464661,
+    "pass_pct_ours": 13.040768456559547,
+    "pass_pct_theirs": 13.957181900819435
+   }
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "bkg": "mc",
+ "threshold_percentile": 99.75,
+ "seeds": [
+  {
+   "torch_seed": 20251208,
+   "reference": true,
+   "best_val_loss": 10.819950856118927,
+   "epochs_run": 17,
+   "best_epoch": 14,
+   "latent_active_fraction_val": [
+    0.971134603023529,
+    1.0
+   ],
+   "threshold": 132.23460388183594,
+   "tt_pass_pct": 96.453131805341,
+   "aa_pass_pct": 22.68906724527672,
+   "upstream_threshold": 132.27638244628906,
+   "upstream_tt_pass_pct": 96.36571010103407,
+   "upstream_aa_pass_pct": 22.769527182214997
+  },
+  {
+   "torch_seed": 1,
+   "reference": false,
+   "best_val_loss": 35.46416531722856,
+   "epochs_run": 14,
+   "best_epoch": 11,
+   "latent_active_fraction_val": [
+    0.9943966269493103,
+    0.5307087898254395
+   ],
+   "threshold": 352.69439697265625,
+   "tt_pass_pct": 96.2131585555768,
+   "aa_pass_pct": 23.304445162062823,
+   "upstream_threshold": 132.27638244628906,
+   "upstream_tt_pass_pct": 96.36571010103407,
+   "upstream_aa_pass_pct": 22.769527182214997
+  },
+  {
+   "torch_seed": 2,
+   "reference": false,
+   "best_val_loss": 29.934855123440403,
+   "epochs_run": 9,
+   "best_epoch": 6,
+   "latent_active_fraction_val": [
+    0.999999463558197,
+    0.5312519073486328
+   ],
+   "threshold": 265.3477783203125,
+   "tt_pass_pct": 91.47868911311062,
+   "aa_pass_pct": 21.942159555592646,
+   "upstream_threshold": 132.27638244628906,
+   "upstream_tt_pass_pct": 96.36571010103407,
+   "upstream_aa_pass_pct": 22.769527182214997
+  }
+ ]
+}

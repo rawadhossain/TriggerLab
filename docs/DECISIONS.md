@@ -132,6 +132,16 @@ Kp = 15 and Kp_m = 15 cut_m/cut_ref. Yardstick: within-model calibration noise s
 90 % paired-resampling CI of the quantisation effect within +-sigma_cal (TOST style), per model
 and metric. Step 1 read-only checks: results/phase7/step1_checks.json.
 
+**D28.** (2026-11-29, before any new model was trained) Phase 7 protocol amendment 1
+(docs/PROTOCOL_phase7.md), prompted by results/phase7/step1_checks.json (2a: Phase 1B-6 integer
+bits were profiled on the evaluation events incl. signal; 2d: the <32,16> wide network overflows
+for seed1). The H1 recipe is DP_cal: DP_main's fractional bits and AP_RND, integer bits profiled
+per model on the full training file + 1 fixed guard bit, AP_SAT on every network and score type;
+DP_TRN_cal and DP_narrow_cal likewise. Phase 1B DP_main is kept as DP_main_oracle (secondary,
+not H1). The wide null control becomes ap_fixed<40,24> (wide40), validated against the Phase 1B
+wide outputs for the reference model. Added: rate noise at the fixed float cut and per-variant
+saturation/range counts.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

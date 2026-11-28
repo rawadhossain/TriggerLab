@@ -36,6 +36,11 @@ cut and at the matched cut. Phases 2 and 3 (replay and C++ engine) use upstream'
 score >= cut. Phase 4 only computes scores. Phase 5's trigger_top outputs the SSE and implements
 no comparison.
 
+Integer bits. In Phases 1B-6 the integer bits of every tensor were profiled on the evaluation
+events, signal samples included (src/l1trig/ae/ranges.py:68-77): those results use
+oracle-sized integer bits. Phase 7 tests a recipe whose integer bits are sized on the training
+background only.
+
 Design points (types in `results/phase1b/design_points_types.json`): **DP_main** (inputs F=5,
 other activations F=2, weights F=8, AP_RND, one guard integer bit; score diff/sq F=4, saturating
 18-bit SSE), **DP_main_TRN** (same with truncation), **DP_inF2**, **DP_narrow**, and **wide**
@@ -158,6 +163,9 @@ background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3
 ## 4. Limitations
 
 - One model architecture (25 -> 2 -> 25 autoencoder), post-training quantisation only.
+- Phases 1B-6 use oracle-sized integer bits, profiled on the evaluation events including the
+  signal samples (src/l1trig/ae/ranges.py:68-77); Phase 7 tests sizing on the training
+  background only.
 - Quantisation effects are measured paired within one model, and all results cover one
   reference model (n = 1); the multi-model study is Phase 7.
 - Timing is out-of-context (register-to-register, I/O unconstrained); Fmax comes from WNS at one

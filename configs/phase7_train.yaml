@@ -1,0 +1,37 @@
+# Phase 7 (D27, D28): identical copy of configs/phase1a_float_ae.yaml except out_dir. Phase 1A: float autoencoder, reproducing upstream's recipe (results/phase0/upstream_notes.md)
+seed: 20251208          # upstream experiment_testae.py:306 (np.random.shuffle of background)
+split_random_state: 40  # upstream train_test_split random_state (experiment_testae.py:143)
+test_size: 0.2
+latent_dim: 2
+batch_size: 32          # Keras fit default
+lr: 0.001               # Keras Adamax default
+eps: 1.0e-7             # Keras Adamax default
+max_epochs: 100
+patience: 3
+torch_threads: 4
+
+# Seed spread: extra torch seeds (init + shuffle only); data split stays on `seed` above.
+# The reference model is the one trained with `seed`.
+extra_torch_seeds:
+  realdata: [1, 2, 3, 4]
+  mc: [1, 2]
+
+train_files:
+  mc: data/raw/MinBias_1.h5
+  realdata: data/raw/data_Run_2016_283876.h5
+
+validation:
+  mc:
+    trigger_food: data/raw/Trigger_food_MC.h5
+    bkg: data/raw/MinBias_2.h5
+    tt: data/raw/TT_1.h5
+    aa: data/raw/HToAATo4B.h5
+  realdata:
+    trigger_food: data/raw/Trigger_food_Data.h5
+    bkg: data/raw/data_Run_2016_283408_longest.h5
+    tt: data/raw/TT_1.h5
+    aa: data/raw/HToAATo4B.h5
+  match_seed: 20251208  # upstream build_trigger_food.py:322
+  threshold_percentile: 99.75
+
+out_dir: results/phase7/models

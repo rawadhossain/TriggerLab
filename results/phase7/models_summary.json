@@ -1,0 +1,342 @@
+{
+ "ref": {
+  "weights": "results/phase1a/ae_realdata.npz",
+  "training_s": 77.14788007736206,
+  "epochs_run": 39,
+  "best_val_loss": 28.21838868556654,
+  "latent_active_fraction_val": [
+   1.0,
+   0.8391052484512329
+  ],
+  "float_cut_m": 192.8227996826172,
+  "cut_m": 221.54193115234375,
+  "Kp_m_rule_b": 15.0,
+  "wrap_cap_log2_m": 14,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 974.465576171875,
+   "enc_relu": 974.465576171875,
+   "dec_preact": 1025.100830078125,
+   "output": 1025.100830078125,
+   "diff": 308.5,
+   "sq": 95172.25,
+   "sse": 99860.4921875
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 2182.054443359375,
+   "enc_relu": 2182.054443359375,
+   "dec_preact": 1385.6068115234375,
+   "output": 1385.6068115234375,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 2355312.25
+  }
+ },
+ "seed1": {
+  "weights": "results/phase1a/ae_realdata_seed1.npz",
+  "training_s": 226.01050233840942,
+  "epochs_run": 99,
+  "best_val_loss": 84.32983740281495,
+  "latent_active_fraction_val": [
+   0.935798704624176,
+   0.602601945400238
+  ],
+  "float_cut_m": 471.387451171875,
+  "cut_m": 542.4420776367188,
+  "Kp_m_rule_b": 36.727273804233526,
+  "wrap_cap_log2_m": 15,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 534.9042358398438,
+   "enc_relu": 534.9042358398438,
+   "dec_preact": 4179.04248046875,
+   "output": 119.49954223632812,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 1052344.0
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 4272.18994140625,
+   "enc_relu": 4272.18994140625,
+   "dec_preact": 34060.93359375,
+   "output": 1145.54296875,
+   "diff": 1082.3543701171875,
+   "sq": 1171491.0,
+   "sse": 3682472.0
+  }
+ },
+ "seed2": {
+  "weights": "results/phase1a/ae_realdata_seed2.npz",
+  "training_s": 72.82098126411438,
+  "epochs_run": 30,
+  "best_val_loss": 31.026983075690538,
+  "latent_active_fraction_val": [
+   0.9999454021453857,
+   0.999908983707428
+  ],
+  "float_cut_m": 126.18827056884766,
+  "cut_m": 142.19105529785156,
+  "Kp_m_rule_b": 9.627368590558616,
+  "wrap_cap_log2_m": 13,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 939.4458618164062,
+   "enc_relu": 939.4458618164062,
+   "dec_preact": 1954.1021728515625,
+   "output": 1002.180908203125,
+   "diff": 137.45310974121094,
+   "sq": 18893.357421875,
+   "sse": 45756.8828125
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 2678.25537109375,
+   "enc_relu": 2678.25537109375,
+   "dec_preact": 6355.4443359375,
+   "output": 1242.342041015625,
+   "diff": 602.9490356445312,
+   "sq": 363547.53125,
+   "sse": 741919.0
+  }
+ },
+ "seed3": {
+  "weights": "results/phase1a/ae_realdata_seed3.npz",
+  "training_s": 128.6363742351532,
+  "epochs_run": 51,
+  "best_val_loss": 30.24652796744415,
+  "latent_active_fraction_val": [
+   0.8790080547332764,
+   1.0
+  ],
+  "float_cut_m": 131.51486206054688,
+  "cut_m": 152.69979858398438,
+  "Kp_m_rule_b": 10.338886940480359,
+  "wrap_cap_log2_m": 13,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 1072.67138671875,
+   "enc_relu": 1072.67138671875,
+   "dec_preact": 993.1431884765625,
+   "output": 993.1431884765625,
+   "diff": 148.38156127929688,
+   "sq": 22017.087890625,
+   "sse": 41748.5234375
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 2003.98779296875,
+   "enc_relu": 2003.98779296875,
+   "dec_preact": 1351.0316162109375,
+   "output": 1310.2288818359375,
+   "diff": 611.417724609375,
+   "sq": 373831.625,
+   "sse": 1138638.0
+  }
+ },
+ "seed4": {
+  "weights": "results/phase1a/ae_realdata_seed4.npz",
+  "training_s": 103.72386813163757,
+  "epochs_run": 43,
+  "best_val_loss": 49.5035846943792,
+  "latent_active_fraction_val": [
+   0.8068042993545532,
+   1.0
+  ],
+  "float_cut_m": 352.8889465332031,
+  "cut_m": 394.2495422363281,
+  "Kp_m_rule_b": 26.693561362333366,
+  "wrap_cap_log2_m": 15,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 243.91500854492188,
+   "enc_relu": 243.91500854492188,
+   "dec_preact": 2127.245361328125,
+   "output": 299.5007629394531,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 1049147.875
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 1219.2965087890625,
+   "enc_relu": 970.0442504882812,
+   "dec_preact": 12661.19140625,
+   "output": 1257.490234375,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 2598083.75
+  }
+ },
+ "seed5": {
+  "weights": "results/phase7/models/ae_realdata_seed5.npz",
+  "training_s": 64.99385643005371,
+  "epochs_run": 33,
+  "best_val_loss": 52.89859070300978,
+  "latent_active_fraction_val": [
+   1.0,
+   0.6621055603027344
+  ],
+  "float_cut_m": 361.8482360839844,
+  "cut_m": 404.48370361328125,
+  "Kp_m_rule_b": 27.386488519986127,
+  "wrap_cap_log2_m": 15,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 450.97174072265625,
+   "enc_relu": 450.97174072265625,
+   "dec_preact": 309.6163024902344,
+   "output": 307.5812072753906,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 1049368.25
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 2468.4384765625,
+   "enc_relu": 2468.4384765625,
+   "dec_preact": 1424.646728515625,
+   "output": 1255.4927978515625,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 2977110.5
+  }
+ },
+ "seed6": {
+  "weights": "results/phase7/models/ae_realdata_seed6.npz",
+  "training_s": 202.4164547920227,
+  "epochs_run": 93,
+  "best_val_loss": 30.27804710402214,
+  "latent_active_fraction_val": [
+   0.8216255903244019,
+   0.9349156022071838
+  ],
+  "float_cut_m": 206.346435546875,
+  "cut_m": 234.853515625,
+  "Kp_m_rule_b": 15.901291083142802,
+  "wrap_cap_log2_m": 14,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 1044.1591796875,
+   "enc_relu": 1044.1591796875,
+   "dec_preact": 1017.748779296875,
+   "output": 1017.748779296875,
+   "diff": 308.5,
+   "sq": 95172.25,
+   "sse": 102415.359375
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 2928.431396484375,
+   "enc_relu": 2928.431396484375,
+   "dec_preact": 1901.0203857421875,
+   "output": 1139.638427734375,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 2732918.75
+  }
+ },
+ "seed7": {
+  "weights": "results/phase7/models/ae_realdata_seed7.npz",
+  "training_s": 32.874309062957764,
+  "epochs_run": 16,
+  "best_val_loss": 13.126019646401195,
+  "latent_active_fraction_val": [
+   0.9766938090324402,
+   0.9821562170982361
+  ],
+  "float_cut_m": 103.15990447998047,
+  "cut_m": 118.45873260498047,
+  "Kp_m_rule_b": 8.020517740512208,
+  "wrap_cap_log2_m": 13,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 919.0233764648438,
+   "enc_relu": 919.0233764648438,
+   "dec_preact": 995.77734375,
+   "output": 995.77734375,
+   "diff": 137.4301300048828,
+   "sq": 18887.041015625,
+   "sse": 49349.7734375
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 2676.969970703125,
+   "enc_relu": 2676.969970703125,
+   "dec_preact": 1269.1712646484375,
+   "output": 1256.9359130859375,
+   "diff": 610.8444213867188,
+   "sq": 373130.90625,
+   "sse": 640189.1875
+  }
+ },
+ "seed8": {
+  "weights": "results/phase7/models/ae_realdata_seed8.npz",
+  "training_s": 37.308247566223145,
+  "epochs_run": 19,
+  "best_val_loss": 31.01191711731396,
+  "latent_active_fraction_val": [
+   0.8837056756019592,
+   0.9998634457588196
+  ],
+  "float_cut_m": 129.73410034179688,
+  "cut_m": 146.87222290039062,
+  "Kp_m_rule_b": 9.944317683097674,
+  "wrap_cap_log2_m": 13,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 1083.2230224609375,
+   "enc_relu": 1083.2230224609375,
+   "dec_preact": 1189.5408935546875,
+   "output": 1001.9878540039062,
+   "diff": 139.16127014160156,
+   "sq": 19365.859375,
+   "sse": 34241.4921875
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 1736.6851806640625,
+   "enc_relu": 1736.6851806640625,
+   "dec_preact": 1288.774169921875,
+   "output": 1183.2960205078125,
+   "diff": 586.055419921875,
+   "sq": 343460.96875,
+   "sse": 633984.375
+  }
+ },
+ "seed9": {
+  "weights": "results/phase7/models/ae_realdata_seed9.npz",
+  "training_s": 83.13189125061035,
+  "epochs_run": 41,
+  "best_val_loss": 75.3186053604268,
+  "latent_active_fraction_val": [
+   0.927077054977417,
+   0.993053674697876
+  ],
+  "float_cut_m": 390.443359375,
+  "cut_m": 442.90899658203125,
+  "Kp_m_rule_b": 29.98816031878841,
+  "wrap_cap_log2_m": 15,
+  "max_abs_train": {
+   "input": 1023.5,
+   "enc_preact": 512.53759765625,
+   "enc_relu": 512.53759765625,
+   "dec_preact": 348.8040466308594,
+   "output": 308.38751220703125,
+   "diff": 1023.5,
+   "sq": 1047552.25,
+   "sse": 1049956.0
+  },
+  "max_abs_eval": {
+   "input": 1023.5,
+   "enc_preact": 2153.004638671875,
+   "enc_relu": 2153.004638671875,
+   "dec_preact": 1280.8297119140625,
+   "output": 1188.3291015625,
+   "diff": 1156.8726806640625,
+   "sq": 1338354.375,
+   "sse": 3958930.75
+  }
+ }
+}

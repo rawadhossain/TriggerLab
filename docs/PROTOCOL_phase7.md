@@ -114,4 +114,42 @@ H1 is accepted for the recipe only if this holds for every model on the pre-spec
 
 ## Amendments
 
-(none)
+### Amendment 1 (2026-11-29, before any new model is trained)
+
+Reason: results/phase7/step1_checks.json showed (2a) that the Phase 1B-6 integer bits were
+profiled on the evaluation events, signal samples included (src/l1trig/ae/ranges.py:68-77), and
+(2d) that the ap_fixed<32,16> wide network overflows for seed1 on evaluation events (decoder
+pre-activation 34060.9 > 32768).
+
+a. The main tested recipe is **DP_cal**: DP_main's fractional bits and AP_RND; integer bits
+   profiled per model on the full training file only (data_Run_2016_283876, all events) with the
+   Phase 1B rule + 1 guard bit; overflow mode AP_SAT on every network type (inputs, weights,
+   biases, accumulators, layer results, ReLU outputs) and every score type. **DP_TRN_cal** and
+   **DP_narrow_cal**: same sizing and AP_SAT, with DP_main_TRN's and DP_narrow's own fractional
+   bits and rounding. The guard bit is fixed at 1 and is not changed after seeing evaluation
+   data.
+b. DP_main as in Phases 1B-6 (integer bits from the evaluation events, Phase 1B overflow modes)
+   is kept as the secondary variant **DP_main_oracle**, for continuity with the baseline; it is
+   not the H1 recipe. For the new models its integer bits are profiled the same way (that
+   model's evaluation events).
+c. H1 now refers to DP_cal. DP_TRN_cal and DP_narrow_cal are reported the same way, but H1 is
+   about DP_cal.
+d. The wide null control becomes **wide40**: ap_fixed<40,24> on every network type (same 16
+   fractional bits) with the Phase 1B wide score stage. Validation: for the reference model its
+   outputs must equal the Phase 1B ap_fixed<32,16> wide outputs exactly; if not, stop.
+e. Rate metric: sigma_cal(rate) = SD over background resamples of the float background rate at
+   the fixed float cut; dQuant(rate) = variant rate minus float rate at the float cut, paired.
+f. New descriptive metric: per model, variant and array (bkg, TT, AA), the number of events where
+   any tensor saturates (DP_*_cal) or exceeds its type range (DP_main_oracle, wide40).
+g. Definitions needed to apply (a): weights and biases are sized from the model's own weights
+   (Phase 1B weight_ranges) + 1 guard; accumulator = layer result + 1 integer bit (Phase 1B
+   rule); score stage: diff with the signed rule floor(log2 max|x|) + 2, sq and SSE with the
+   unsigned rule floor(log2 max) + 1 (equal to the Phase 1B ceil(log2 max) except at exact
+   powers of 2), each + 1 guard, all from the training file; score fractional bits F = 4 as in
+   the DP_main recipe.
+h. The SSE wrap negative controls use the wide40 network, the Phase 1B wide diff and sq types,
+   and sse_t = ap_ufixed<cap + 4, cap, AP_TRN, AP_WRAP> with cap = 14 (fixed) or the per-model
+   cap of Section 3.
+i. The saturation / range counts of (f) are computed from the float forward pass against each
+   tensor's type range: approximate within one rounding step of a boundary, and partial
+   accumulator sums are not checked (only the final layer sums).

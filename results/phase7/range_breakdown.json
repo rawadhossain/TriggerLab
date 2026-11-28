@@ -1,0 +1,557 @@
+{
+ "note": "float32 forward pass; max |value| per tensor; 'largest_source' = dataset with the largest value; 'exceeds_train' = datasets whose max exceeds the training max",
+ "n_events": {
+  "train": 549206,
+  "bkg_stream": 1662241,
+  "tt": 2233999,
+  "aa": 1102412
+ },
+ "models": {
+  "ref": {
+   "input": {
+    "train": 1023.5,
+    "bkg_stream": 1023.5,
+    "tt": 1023.5,
+    "aa": 1023.5,
+    "largest_source": "train",
+    "exceeds_train": [],
+    "over_wide32_limit": []
+   },
+   "enc_preact": {
+    "train": 974.465576171875,
+    "bkg_stream": 981.27783203125,
+    "tt": 2182.054443359375,
+    "aa": 2171.578857421875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "enc_relu": {
+    "train": 974.465576171875,
+    "bkg_stream": 981.27783203125,
+    "tt": 2182.054443359375,
+    "aa": 2171.578857421875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "dec_preact": {
+    "train": 1025.100830078125,
+    "bkg_stream": 1023.9539794921875,
+    "tt": 1385.6068115234375,
+    "aa": 1362.5443115234375,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "output": {
+    "train": 1025.100830078125,
+    "bkg_stream": 1023.9539794921875,
+    "tt": 1385.6068115234375,
+    "aa": 1362.5443115234375,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "diff": {
+    "train": 308.5,
+    "bkg_stream": 344.5,
+    "tt": 1023.5,
+    "aa": 1023.5,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "sq": {
+    "train": 95172.25,
+    "bkg_stream": 118680.25,
+    "tt": 1047552.25,
+    "aa": 1047552.25,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   },
+   "sse": {
+    "train": 99860.4921875,
+    "bkg_stream": 130142.671875,
+    "tt": 2355312.25,
+    "aa": 2354326.0,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   }
+  },
+  "seed1": {
+   "input": {
+    "train": 1023.5,
+    "bkg_stream": 1023.5,
+    "tt": 1023.5,
+    "aa": 1023.5,
+    "largest_source": "train",
+    "exceeds_train": [],
+    "over_wide32_limit": []
+   },
+   "enc_preact": {
+    "train": 534.9042358398438,
+    "bkg_stream": 547.7088623046875,
+    "tt": 4272.18994140625,
+    "aa": 4260.9169921875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "enc_relu": {
+    "train": 534.9042358398438,
+    "bkg_stream": 547.7088623046875,
+    "tt": 4272.18994140625,
+    "aa": 4260.9169921875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "dec_preact": {
+    "train": 4179.04248046875,
+    "bkg_stream": 4103.0751953125,
+    "tt": 34060.93359375,
+    "aa": 33920.65234375,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "tt",
+     "aa"
+    ]
+   },
+   "output": {
+    "train": 119.49954223632812,
+    "bkg_stream": 178.08909606933594,
+    "tt": 1145.54296875,
+    "aa": 1096.65625,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "diff": {
+    "train": 1023.5,
+    "bkg_stream": 1023.5,
+    "tt": 1082.3543701171875,
+    "aa": 1049.15625,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "sq": {
+    "train": 1047552.25,
+    "bkg_stream": 1047552.25,
+    "tt": 1171491.0,
+    "aa": 1100728.875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   },
+   "sse": {
+    "train": 1052344.0,
+    "bkg_stream": 1159903.25,
+    "tt": 3682472.0,
+    "aa": 3608884.75,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   }
+  },
+  "seed2": {
+   "input": {
+    "train": 1023.5,
+    "bkg_stream": 1023.5,
+    "tt": 1023.5,
+    "aa": 1023.5,
+    "largest_source": "train",
+    "exceeds_train": [],
+    "over_wide32_limit": []
+   },
+   "enc_preact": {
+    "train": 939.4458618164062,
+    "bkg_stream": 1111.399169921875,
+    "tt": 2677.0966796875,
+    "aa": 2678.25537109375,
+    "largest_source": "aa",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "enc_relu": {
+    "train": 939.4458618164062,
+    "bkg_stream": 1111.399169921875,
+    "tt": 2677.0966796875,
+    "aa": 2678.25537109375,
+    "largest_source": "aa",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "dec_preact": {
+    "train": 1954.1021728515625,
+    "bkg_stream": 2578.5,
+    "tt": 6353.27392578125,
+    "aa": 6355.4443359375,
+    "largest_source": "aa",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "output": {
+    "train": 1002.180908203125,
+    "bkg_stream": 1020.4977416992188,
+    "tt": 1242.342041015625,
+    "aa": 1113.356201171875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "diff": {
+    "train": 137.45310974121094,
+    "bkg_stream": 173.4250946044922,
+    "tt": 602.9490356445312,
+    "aa": 598.9827270507812,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "sq": {
+    "train": 18893.357421875,
+    "bkg_stream": 30076.263671875,
+    "tt": 363547.53125,
+    "aa": 358780.3125,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "tt",
+     "aa"
+    ]
+   },
+   "sse": {
+    "train": 45756.8828125,
+    "bkg_stream": 50206.31640625,
+    "tt": 740970.8125,
+    "aa": 741919.0,
+    "largest_source": "aa",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   }
+  },
+  "seed3": {
+   "input": {
+    "train": 1023.5,
+    "bkg_stream": 1023.5,
+    "tt": 1023.5,
+    "aa": 1023.5,
+    "largest_source": "train",
+    "exceeds_train": [],
+    "over_wide32_limit": []
+   },
+   "enc_preact": {
+    "train": 1072.67138671875,
+    "bkg_stream": 1082.9268798828125,
+    "tt": 2003.98779296875,
+    "aa": 2002.8074951171875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "enc_relu": {
+    "train": 1072.67138671875,
+    "bkg_stream": 1082.9268798828125,
+    "tt": 2003.98779296875,
+    "aa": 2002.8074951171875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "dec_preact": {
+    "train": 993.1431884765625,
+    "bkg_stream": 1004.8712158203125,
+    "tt": 1351.0316162109375,
+    "aa": 1349.279052734375,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "output": {
+    "train": 993.1431884765625,
+    "bkg_stream": 1004.8712158203125,
+    "tt": 1310.2288818359375,
+    "aa": 1150.454345703125,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "diff": {
+    "train": 148.38156127929688,
+    "bkg_stream": 161.49391174316406,
+    "tt": 611.417724609375,
+    "aa": 611.10791015625,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "sq": {
+    "train": 22017.087890625,
+    "bkg_stream": 26080.283203125,
+    "tt": 373831.625,
+    "aa": 373452.875,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "tt",
+     "aa"
+    ]
+   },
+   "sse": {
+    "train": 41748.5234375,
+    "bkg_stream": 64252.390625,
+    "tt": 1138445.75,
+    "aa": 1138638.0,
+    "largest_source": "aa",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   }
+  },
+  "seed4": {
+   "input": {
+    "train": 1023.5,
+    "bkg_stream": 1023.5,
+    "tt": 1023.5,
+    "aa": 1023.5,
+    "largest_source": "train",
+    "exceeds_train": [],
+    "over_wide32_limit": []
+   },
+   "enc_preact": {
+    "train": 243.91500854492188,
+    "bkg_stream": 279.0948181152344,
+    "tt": 1219.2965087890625,
+    "aa": 1189.5928955078125,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "enc_relu": {
+    "train": 243.91500854492188,
+    "bkg_stream": 279.0948181152344,
+    "tt": 970.0442504882812,
+    "aa": 915.6832885742188,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "dec_preact": {
+    "train": 2127.245361328125,
+    "bkg_stream": 2796.10546875,
+    "tt": 12661.19140625,
+    "aa": 6142.70947265625,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "output": {
+    "train": 299.5007629394531,
+    "bkg_stream": 345.913818359375,
+    "tt": 1257.490234375,
+    "aa": 1185.771240234375,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": []
+   },
+   "diff": {
+    "train": 1023.5,
+    "bkg_stream": 1023.5,
+    "tt": 1023.5,
+    "aa": 1023.5,
+    "largest_source": "train",
+    "exceeds_train": [],
+    "over_wide32_limit": []
+   },
+   "sq": {
+    "train": 1047552.25,
+    "bkg_stream": 1047552.25,
+    "tt": 1047552.25,
+    "aa": 1047552.25,
+    "largest_source": "train",
+    "exceeds_train": [],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   },
+   "sse": {
+    "train": 1049147.875,
+    "bkg_stream": 1052504.875,
+    "tt": 2598083.75,
+    "aa": 2596292.0,
+    "largest_source": "tt",
+    "exceeds_train": [
+     "bkg_stream",
+     "tt",
+     "aa"
+    ],
+    "over_wide32_limit": [
+     "train",
+     "bkg_stream",
+     "tt",
+     "aa"
+    ]
+   }
+  }
+ }
+}

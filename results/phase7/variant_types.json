@@ -1,0 +1,1632 @@
+{
+ "ref": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<15,11,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 156
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<15,13,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<15,11,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 156
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<13,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<15,11,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 156
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 161
+  }
+ },
+ "seed1": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<19,15,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 327
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<17,15,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<11,9,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<13,5,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<16,8,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<18,16,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<11,9,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 169
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<17,15,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<11,9,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<13,5,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<16,8,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<18,16,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<11,9,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 169
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<17,15,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<11,9,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<11,5,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<14,8,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<18,16,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<11,9,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 169
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<20,18,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<13,5,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<18,16,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<16,8,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<21,19,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<17,13,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 181
+  }
+ },
+ "seed2": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 325
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<13,5,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 149
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<13,5,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 149
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<11,5,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 149
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<13,5,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<18,16,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<23,19,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 162
+  }
+ },
+ "seed3": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 325
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<10,2,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 151
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<10,2,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 151
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<8,2,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<13,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 151
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<10,2,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<23,19,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 156
+  }
+ },
+ "seed4": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<19,15,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 327
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<12,10,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<12,10,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<16,8,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<17,15,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 163
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<12,10,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<12,10,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<16,14,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<16,8,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<17,15,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 163
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<12,10,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<12,10,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<14,8,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<13,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<17,15,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 163
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<18,16,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<16,8,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<19,17,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 168
+  }
+ },
+ "seed5": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<19,15,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 327
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<14,12,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 155
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<14,12,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 155
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<13,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<14,12,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 155
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 161
+  }
+ },
+ "seed6": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<13,5,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<15,11,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 155
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<13,5,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<15,11,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 155
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<11,5,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<13,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<15,11,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 155
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<13,5,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 160
+  }
+ },
+ "seed7": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 325
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 146
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 146
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<13,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 146
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<23,19,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 157
+  }
+ },
+ "seed8": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 325
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 150
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 150
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<14,12,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<14,10,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<20,16,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<21,17,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 150
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<23,19,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 153
+  }
+ },
+ "seed9": {
+  "wide40": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 344
+  },
+  "wrap14": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 326
+  },
+  "wrap_m": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<40,24>",
+    "enc.result": "ap_fixed<40,24>",
+    "relu.result": "ap_fixed<40,24>",
+    "dec.result": "ap_fixed<40,24>",
+    "relu_1.result": "ap_fixed<40,24>",
+    "enc.weight": "ap_fixed<40,24>",
+    "enc.bias": "ap_fixed<40,24>",
+    "enc.accum": "ap_fixed<40,24>",
+    "dec.weight": "ap_fixed<40,24>",
+    "dec.bias": "ap_fixed<40,24>",
+    "dec.accum": "ap_fixed<40,24>"
+   },
+   "score": {
+    "input_t": "ap_fixed<40,24>",
+    "xhat_t": "ap_fixed<40,24>",
+    "diff_t": "ap_fixed<32,16>",
+    "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<19,15,AP_TRN,AP_WRAP>"
+   },
+   "total_int_bits": 327
+  },
+  "DP_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<14,12,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 158
+  },
+  "DP_TRN_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_TRN,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_TRN,AP_SAT,0>",
+    "dec.result": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_TRN,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_TRN,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_TRN,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_TRN,AP_SAT,0>",
+    "dec.weight": "ap_fixed<11,3,AP_TRN,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_TRN,AP_SAT,0>",
+    "dec.accum": "ap_fixed<14,12,AP_TRN,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_TRN,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_TRN,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_TRN,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_TRN,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_TRN,AP_SAT>"
+   },
+   "total_int_bits": 158
+  },
+  "DP_narrow_cal": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<13,11,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<10,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<12,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "dec.weight": "ap_fixed<9,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<13,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<14,12,AP_RND,AP_SAT,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<13,11,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<26,22,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 158
+  },
+  "DP_main_oracle": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<17,13,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<25,21,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+   },
+   "total_int_bits": 163
+  }
+ }
+}

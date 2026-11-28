@@ -1,0 +1,9 @@
+{
+ "oracle_bits_equal_ranges_json": true,
+ "oracle_xhat_equal_phase1b_cache": true,
+ "oracle_metrics_mismatches": {},
+ "phase2_replay_mismatches": [],
+ "wide40_xhat_equal_phase1b_wide": true,
+ "wide40_scores_equal_phase1b_wide": true,
+ "pass": true
+}

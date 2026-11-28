@@ -115,6 +115,9 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
 - xcku5p (Kintex UltraScale+) is not a CMS L1 part; CMS uses Virtex UltraScale+.
 - Timing is out-of-context: register-to-register paths only, I/O not constrained.
 - Fmax is 1 / (period - WNS) at one constrained period (5 ns or 2.778 ns).
+- The Phase 1B-6 integer bits were profiled on the evaluation events, signal samples included
+  (`src/l1trig/ae/ranges.py:68-77`), so those results use oracle-sized integer bits. Phase 7
+  tests a recipe whose integer bits are sized on the training background only.
 - HLS LUT estimates are 2.5-3.3x Vivado's post-synthesis LUT count for the DP points
   (about 1.0x for wide); quote the Vivado numbers.
 

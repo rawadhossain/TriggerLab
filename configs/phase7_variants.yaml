@@ -1,0 +1,54 @@
+# Phase 7 Step 2a (D27, D28; docs/PROTOCOL_phase7.md amendment 1): every variant for 10 models
+# through the hls4ml C-sim path, reference validation, point estimates (no resampling).
+phase1a_config: configs/phase1a_float_ae.yaml
+base_config: configs/phase1b_hls.yaml
+design_points_config: configs/phase1b_design_points.yaml
+sweep_config: configs/phase1b_sweep.yaml
+replay_config: configs/phase2_replay.yaml
+model: realdata
+
+models:
+  ref: results/phase1a/ae_realdata.npz
+  seed1: results/phase1a/ae_realdata_seed1.npz
+  seed2: results/phase1a/ae_realdata_seed2.npz
+  seed3: results/phase1a/ae_realdata_seed3.npz
+  seed4: results/phase1a/ae_realdata_seed4.npz
+  seed5: results/phase7/models/ae_realdata_seed5.npz
+  seed6: results/phase7/models/ae_realdata_seed6.npz
+  seed7: results/phase7/models/ae_realdata_seed7.npz
+  seed8: results/phase7/models/ae_realdata_seed8.npz
+  seed9: results/phase7/models/ae_realdata_seed9.npz
+histories:
+  ref: results/phase1a/history_realdata.json
+  seed1: results/phase1a/history_realdata_seed1.json
+  seed2: results/phase1a/history_realdata_seed2.json
+  seed3: results/phase1a/history_realdata_seed3.json
+  seed4: results/phase1a/history_realdata_seed4.json
+  seed5: results/phase7/models/history_realdata_seed5.json
+  seed6: results/phase7/models/history_realdata_seed6.json
+  seed7: results/phase7/models/history_realdata_seed7.json
+  seed8: results/phase7/models/history_realdata_seed8.json
+  seed9: results/phase7/models/history_realdata_seed9.json
+
+# recipes (amendment 1): fractional bits / rounding taken from these Phase 1B design points
+cal_recipes: {DP_cal: DP_main, DP_TRN_cal: DP_main_TRN, DP_narrow_cal: DP_narrow}
+guard_bits: 1
+wide40: "ap_fixed<40,24>"
+wrap_cap_factor: 3.4
+fixed_wrap_cap_log2: 14
+kp_ref: 15
+threshold_percentile: 99.75
+
+reference_checks:             # Phase 1B/2 values the reference model must reproduce exactly
+  phase1b_dp_cache_dir: build/hls/design_points
+  phase1b_sweep_dir: build/hls/sweep
+  sweep_configs: results/phase1b/sweep_configs.json
+  design_points_csv: results/phase1b/design_points.csv
+  replay_chunks: results/phase2/replay_chunks.npz
+  ranges: results/phase1a/ranges.json
+match_indices: build/root/match_indices.npz   # Phase 2 NPV matching (model independent)
+
+build_dir: build/phase7/hls        # hls4ml projects (no network-output cache: disk is tight)
+scores_dir: build/phase7/scores    # per-model scores of every variant (input to Step 2b)
+batch_size: 200000
+results_dir: results/phase7

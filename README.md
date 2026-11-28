@@ -9,8 +9,10 @@ post-training-quantised design point (DP_main: 17-bit inputs, 8-bit weight fract
 saturating 18-bit score) keeps the background rate at the float cut (100.01 kHz, same as float)
 and changes the matched-rate TT/AA efficiency by -0.043 / -0.009 pp. In a replay of upstream's
 PD rate controller it differs from float by -0.028 / -0.005 pp in final cumulative efficiency,
-with event-level decision agreement >= 0.999. These effects are far smaller than the spread
-between training seeds of the same float model. Badly chosen types do matter: a wrapping 14-bit
+with event-level decision agreement >= 0.999; at the float cut, 28 of the 4156 selected
+background events change (0.67 %; Jaccard 0.993 for background, 0.999 for TT, 0.998 for AA).
+These are paired effects within one model: the current results cover one reference model
+(n = 1); a multi-model study is planned in Phase 7. Badly chosen types do matter: a wrapping 14-bit
 score accumulator loses 11.919 pp TT under the PD controller. The full trigger synthesises on
 xcku5p at II=1. In the sequential design the saturating score stage, not the network, dominated
 the latency (14 of 21 cycles at 5 ns); the bit-exact tree form cut it to 3 cycles, so the full

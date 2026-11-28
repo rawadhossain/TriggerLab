@@ -1,0 +1,42 @@
+# Phase 7 Step 1 (D27): read-only checks before any new model is trained. Writes only
+# results/phase7/step1_checks.json (and a scratch hls4ml build under build/phase7/repro).
+phase1a_config: configs/phase1a_float_ae.yaml
+base_config: configs/phase1b_hls.yaml          # event files and hls4ml settings
+design_points_config: configs/phase1b_design_points.yaml
+replay_config: configs/phase2_replay.yaml
+ranges: results/phase1a/ranges.json
+model: realdata
+
+models:                                        # the 5 existing realdata models (Phase 1A)
+  ref: results/phase1a/ae_realdata.npz          # torch seed 20251208 (reference)
+  seed1: results/phase1a/ae_realdata_seed1.npz
+  seed2: results/phase1a/ae_realdata_seed2.npz
+  seed3: results/phase1a/ae_realdata_seed3.npz
+  seed4: results/phase1a/ae_realdata_seed4.npz
+histories:
+  ref: results/phase1a/history_realdata.json
+  seed1: results/phase1a/history_realdata_seed1.json
+  seed2: results/phase1a/history_realdata_seed2.json
+  seed3: results/phase1a/history_realdata_seed3.json
+  seed4: results/phase1a/history_realdata_seed4.json
+
+phase1b_design_points_csv: results/phase1b/design_points.csv
+phase1b_dp_cache_dir: build/hls/design_points    # cached Phase 1B network outputs (read only)
+phase2_replay_chunks: results/phase2/replay_chunks.npz
+phase2_seed_replay: results/phase2/seed_replay.csv
+match_indices: build/root/match_indices.npz       # Phase 2 matching indices (== Phase 3 check)
+repro_dir: build/phase7/repro                     # fresh hls4ml build for check 2e (scratch)
+
+threshold_percentile: 99.75
+kp_ref: 15
+wrap_cap_factor: 3.4        # per-model SSE wrap cap = 2^round(log2(3.4 * 25 * float_cut_m))
+wide_limits: {signed_32_16: 32768.0, unsigned_48_32: 4294967296.0}
+batch_size: 200000
+timing:                     # cost estimate (2g)
+  n_models: 10
+  n_variants: 7             # float, wide, DP_main, DP_main_TRN, DP_narrow, wrap 2^14, wrap per-model
+  reps: 3                   # timed prototype iterations
+  B: 1000
+  budget_hours: 10
+
+out: results/phase7/step1_checks.json

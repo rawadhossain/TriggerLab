@@ -1,0 +1,117 @@
+# Phase 7 protocol: is the DP_main quantisation recipe robust across models?
+
+Fixed on 2026-11-29, before any new model is trained (D27). Changes after this date are added
+as dated amendments below, never edited in place.
+
+## 1. Hypothesis
+
+- **H1.** The DP_main recipe (fixed fractional bits as in configs/phase1b_design_points.yaml;
+  integer bits profiled per model + 1 guard bit; AP_RND; saturating SSE) changes trigger
+  decisions by less than each model's calibration noise, for every model.
+- **H0.** For at least one model and metric, the quantisation effect is not shown to be smaller
+  than that model's calibration noise.
+
+## 2. Models
+
+The 5 existing real-data models (reference torch seed 20251208, seeds 1-4) plus torch seeds 5, 6,
+7, 8, 9, trained with the identical Phase 1A pipeline (configs/phase1a_float_ae.yaml: same
+training file, same data split, only the torch seed changes). Every model is included; none is
+dropped for any reason, including poor float performance.
+
+## 3. Variants per model
+
+| Variant | Role |
+|---|---|
+| float | reference |
+| wide (ap_fixed<32,16> network, Phase 1B wide score stage) | null control: should be equivalent |
+| DP_main, DP_main_TRN, DP_narrow recipes | tested recipes |
+| SSE wrap at 2^14 (fixed) | negative control |
+| SSE wrap at the per-model cap | negative control, scaled to the model |
+
+Definitions (per model m):
+- float_cut_m = p99.75 of model m's float background score (the Phase 1B threshold).
+- cut_m = PD and constant-menu start cut = p99.75 of the float background score in events
+  [200000:240000] of the Trigger_food data stream (Phase 2 const_own).
+- Per-model wrap cap (SSE units) = 2^round(log2(3.4 x 25 x float_cut_m)), i.e. the power of 2
+  nearest in log scale; for the reference model this gives 2^14.
+- Integer bits are profiled per model with the Phase 1B rule (signed, floor(log2 max|x|) + 2) plus
+  1 guard bit; fractional bits, rounding and overflow modes are the recipe's.
+
+## 4. Controllers
+
+- Constant menu at cut_m.
+- PD controller (upstream rule, Kd = 0, target 0.25 %, chunks of 20,000 from event 200,000),
+  started at cut_m, with two gain rules, both fixed in advance:
+  - (a) absolute Kp = 15 for every model (reference rule, upstream's value);
+  - (b) Kp_m = 15 x cut_m / cut_ref (cut_ref = the reference model's cut), because the PD update
+    cut += Kp x (rate % - 0.25) is in absolute score units.
+- No per-model tuning of anything.
+
+## 5. Metrics (paired, within model)
+
+All quantised-minus-float differences are computed on the same events for the same model.
+- Background rate at the float cut (Phase 1B rule: score > float_cut_m, score = SSE/25).
+- ΔTT, ΔAA at matched rate: pass fraction at the variant's own p99.75 cut minus float's.
+- PD: Δ(final cumulative efficiency) TT and AA under rule (a) and rule (b), and for the constant
+  menu (replay rule: score >= cut).
+- Jaccard index of the selected sets (variant vs float at the float cut), compared with the
+  float-vs-float-resampled Jaccard (float selection at the original cut vs at a cut recalibrated
+  on a resampled background).
+- Per-NPV-bin and per-chunk deltas (descriptive).
+
+## 6. Statistics
+
+- **sigma_cal (static), per model and metric:** standard deviation over 1000 background
+  resamples (with replacement, same size) of: float efficiency at the cut recalibrated on the
+  resample minus float efficiency at the original cut, on the original signal events.
+- **dQuant CI (static):** 1000 paired resamples drawn jointly over bkg, TT and AA; in each, both
+  matched cuts (float and variant) are recomputed on the resampled background; 90 % percentile
+  interval of the variant-minus-float difference.
+- **PD:** within-chunk paired resampling in chunk order (each 20,000-event chunk resampled with
+  replacement within itself; bkg, TT, AA jointly; same indices for float and variant); the start
+  cut is recomputed from the resampled 40k calibration window; then the full replay. 1000
+  resamples. sigma_cal(PD) from float-only resampling (SD of float final cumulative efficiency
+  over resamples). This captures within-chunk sampling noise and start-cut noise; it does not
+  capture uncertainty in the temporal evolution of the run (chunk order and run conditions are
+  fixed).
+- If the measured cost (results/phase7/step1_checks.json, 2g) exceeds the budget, a smaller B is
+  set before Step 2 by a dated amendment, with its justification.
+
+## 7. Criterion
+
+TOST-style equivalence: for each model, variant and metric, the recipe is "equivalent within
+calibration uncertainty at the 5 % level" if the 90 % CI of dQuant lies entirely within
+[-sigma_cal, +sigma_cal] of that model and metric. Never write "no effect" or "identical".
+H1 is accepted for the recipe only if this holds for every model on the pre-specified metrics
+(rate at float cut, ΔTT and ΔAA at matched rate, PD Δ under rule (a) and rule (b)).
+
+## 8. Across models
+
+- Report every model individually; then the median and the worst case over models, each with
+  its CI.
+- A sign test over models is supplementary only and is not used for the conclusion.
+- Conclusions are scoped to this recipe, this architecture (25 -> 2 -> 25 autoencoder,
+  post-training quantisation) and these 10 training runs.
+
+## 9. Validation checks (before results are interpreted)
+
+- Step 1 read-only checks (results/phase7/step1_checks.json): integer-bit profiling data,
+  seed differences, PD units and per-model scales, wide-type range, reference reproduction,
+  selected-set overlap, cost.
+- For every model: float scores reproduce through the existing functions; the wide variant must
+  pass the criterion (null control) and the wrap variants are expected to fail it (negative
+  controls). If the wide control fails, or the wrap controls pass, the analysis is reported as
+  failing validation for that model, with the reason.
+- The reference model must reproduce the Phase 1B/2 numbers exactly.
+
+## 10. Outputs (results/phase7/)
+
+- step1_checks.json (this step).
+- Per model: float and variant scores summaries, static and PD resampling results, criterion
+  outcome per variant and metric.
+- One summary table over models (individual, median, worst case with CIs) and one figure of
+  dQuant CIs against ±sigma_cal per model.
+
+## Amendments
+
+(none)

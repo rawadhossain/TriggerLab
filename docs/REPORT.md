@@ -75,12 +75,15 @@ Our replay of upstream's loop reproduces upstream's saved AD results exactly (fi
 efficiencies 84.829 / 11.628 % fixed menu and 87.831 / 13.156 % PD, TT / AA). With our float
 model the PD controller averages 81.80 kHz and reaches 83.836 / 12.541 % cumulative TT / AA.
 DP_main differs from float by -0.028 / -0.005 pp under the PD controller, with event-level
-decision agreement 0.99999 / 0.99935 / 0.99976 (bkg / TT / AA). DP_main_TRN differs by
+decision agreement 0.99999 / 0.99935 / 0.99976 (bkg / TT / AA). Measured on the selected sets at
+the float cut, 28 of the 4156 selected background events change (0.67 %); the Jaccard index of
+the DP_main and float selections is 0.993 / 0.999 / 0.998 (bkg / TT / AA). DP_main_TRN differs by
 -0.254 / -0.050 pp. Failure modes are visible: SSE_wrap14 (wrapping 14-bit SSE) loses
 11.919 pp TT under PD, and A_wF4 (4 weight fraction bits) run at the float cut reaches 166.0 kHz
-in a chunk. A Kp scan (15-50) keeps DP_main within 0.034 pp TT of float at every Kp. The
-training-seed spread under the same PD controller (cumulative TT 50.04 % to 83.84 %) dwarfs all
-fixed-point effects of the design points.
+in a chunk. A Kp scan (15-50) keeps DP_main within 0.034 pp TT of float at every Kp. These quantisation
+effects are measured paired within one model; the results cover one reference model (n = 1).
+A multi-model study with a within-model calibration-noise yardstick is planned in Phase 7
+(docs/PROTOCOL_phase7.md).
 
 ![rates](../results/phase2/rate_vs_chunk.png)
 ![cumulative efficiency](../results/phase2/cum_eff.png)
@@ -155,8 +158,8 @@ background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3
 ## 4. Limitations
 
 - One model architecture (25 -> 2 -> 25 autoencoder), post-training quantisation only.
-- The spread between training seeds of the float model is far larger than any design-point
-  fixed-point effect; conclusions are about this reference model.
+- Quantisation effects are measured paired within one model, and all results cover one
+  reference model (n = 1); the multi-model study is Phase 7.
 - Timing is out-of-context (register-to-register, I/O unconstrained); Fmax comes from WNS at one
   constrained period.
 - xcku5p is not a CMS L1 part, and nothing ran on hardware.
@@ -178,7 +181,7 @@ background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3
 | Upstream final cum. eff. 84.829/11.628, 87.831/13.156 | results/phase2/sanity_check.json |
 | PD mean 81.80 kHz, cum. 83.836/12.541, Δ -0.028/-0.005, -0.254/-0.050, agreement, SSE_wrap14 -11.919, A_wF4 166.0 kHz | results/phase2/replay_summary.csv |
 | Kp scan, DP_main within 0.034 pp TT | results/phase2/kp_scan.csv |
-| Seed PD cum. TT 50.04-83.84 % | results/phase2/seed_replay.csv |
+| Selected-set overlap at the float cut: 28 of 4156, 0.67 %, Jaccard 0.993 / 0.999 / 0.998 | results/phase7/step1_checks.json |
 | C++ engine exactness, 3 x 1,662,241 | results/phase3/check_summary.json |
 | 251,388 / 2,337,445 / 99,226 evaluations/s and 83,796 / 779,148 entries/s (1 evaluation = network + score for one event, 3 per stream entry), CPU model, 24 threads | results/phase3/throughput.json |
 | Emulation exactness | results/phase4/check_summary.json |

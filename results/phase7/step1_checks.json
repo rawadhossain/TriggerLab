@@ -1,0 +1,536 @@
+{
+ "a_ranges_profile_data": {
+  "finding": "ranges.py profiles the integer bits on the EVALUATION files (cfg['validation']: the Trigger_food data background stream + TT_1 + HToAATo4B), not on the training file; the Phase 1B-5 integer bits (sweep.profiled_bits reads ranges.json) therefore saw the evaluation stream. Not fixed in Step 1.",
+  "uses_evaluation_data": true,
+  "profiled_files_realdata": [
+   "data/raw/data_Run_2016_283408_longest.h5",
+   "data/raw/TT_1.h5",
+   "data/raw/HToAATo4B.h5"
+  ],
+  "training_file_realdata": "data/raw/data_Run_2016_283876.h5",
+  "refs": [
+   "src/l1trig/ae/ranges.py:68: for bkg, reader in ((\"mc\", read_mc), (\"realdata\", read_data)):",
+   "src/l1trig/ae/ranges.py:69: v = cfg[\"validation\"][bkg]",
+   "src/l1trig/ae/ranges.py:70: files = [v[\"bkg\"], v[\"tt\"], v[\"aa\"]]",
+   "src/l1trig/ae/ranges.py:77: res = profile(X, load_weights(out_dir / f\"ae_{bkg}.npz\"))",
+   "src/l1trig/hls/sweep.py:57: g = json.load(open(ranges_path))[group][\"groups\"]"
+  ]
+ },
+ "b_seed_differences": {
+  "finding": "Models differ only in the torch seed (weight initialisation and batch shuffling). The data split (np seed + split_random_state) is the same for every model.",
+  "same_split_for_all": true,
+  "split_seed": 20251208,
+  "split_random_state": 40,
+  "test_size": 0.2,
+  "extra_torch_seeds_realdata": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "refs": [
+   "src/l1trig/ae/train.py:29: \"\"\"torch_seed only changes init and batch shuffling; the data split always uses cfg['seed'].\"\"\"",
+   "src/l1trig/ae/train.py:33: torch.manual_seed(torch_seed)",
+   "src/l1trig/ae/train.py:41: tr, te = split_indices(len(X), cfg[\"seed\"], cfg[\"split_random_state\"], cfg[\"test_size\"])",
+   "src/l1trig/ae/train.py:47: gen = torch.Generator().manual_seed(torch_seed)",
+   "src/l1trig/ae/train.py:56: perm = torch.randperm(len(X_tr), generator=gen)"
+  ]
+ },
+ "c_pd_units_and_per_model_scales": {
+  "refs": [
+   "src/l1trig/control/replay.py:53: cut = cut + kp * err + kd * (err - pre)",
+   "src/l1trig/control/replay.py:134: own = float(np.percentile(bkg[slice(*cfg[\"calib_window\"])], cfg[\"percentile\"]))",
+   "third_party/Adaptive-ParticlePhysics-Triggers/controllers.py:22: Kp = 15 #SH uses 80 for v2.",
+   "third_party/Adaptive-ParticlePhysics-Triggers/controllers.py:27: newcut_ = cut_ + Kp * error + Kd * delta"
+  ],
+  "finding": "PD update is cut += Kp * (rate% - target%) [+ Kd term, Kd=0], with cut in absolute score units (SSE/25 of the model) and rate in percent: Kp is not scale-free across models.",
+  "definitions": {
+   "float_cut_m": "p99.75 of model m's float background score (Phase 1B threshold)",
+   "cut_m": "PD/const start cut = p99.75 of float bkg[200000:240000] (Phase 2 const_own)",
+   "Kp_m (rule b)": "15 * cut_m / cut_ref",
+   "wrap_cap_m": "2^round(log2(3.4 * 25 * float_cut_m)) in SSE units"
+  },
+  "models": {
+   "ref": {
+    "float_cut_m": 192.8227996826172,
+    "cut_m": 221.54193115234375,
+    "cut_m_equals_phase2_seed_replay": true,
+    "Kp_m_rule_b": 15.0,
+    "wrap_target_sse": 16389.93797302246,
+    "wrap_cap_log2": 14,
+    "wrap_cap_sse": 16384,
+    "linear_nearest_log2_differs": false
+   },
+   "seed1": {
+    "float_cut_m": 471.387451171875,
+    "cut_m": 542.4420776367188,
+    "cut_m_equals_phase2_seed_replay": true,
+    "Kp_m_rule_b": 36.727273804233526,
+    "wrap_target_sse": 40067.933349609375,
+    "wrap_cap_log2": 15,
+    "wrap_cap_sse": 32768,
+    "linear_nearest_log2_differs": false
+   },
+   "seed2": {
+    "float_cut_m": 126.18827056884766,
+    "cut_m": 142.19105529785156,
+    "cut_m_equals_phase2_seed_replay": true,
+    "Kp_m_rule_b": 9.627368590558616,
+    "wrap_target_sse": 10726.00299835205,
+    "wrap_cap_log2": 13,
+    "wrap_cap_sse": 8192,
+    "linear_nearest_log2_differs": false
+   },
+   "seed3": {
+    "float_cut_m": 131.51486206054688,
+    "cut_m": 152.69979858398438,
+    "cut_m_equals_phase2_seed_replay": true,
+    "Kp_m_rule_b": 10.338886940480359,
+    "wrap_target_sse": 11178.763275146484,
+    "wrap_cap_log2": 13,
+    "wrap_cap_sse": 8192,
+    "linear_nearest_log2_differs": false
+   },
+   "seed4": {
+    "float_cut_m": 352.8889465332031,
+    "cut_m": 394.2495422363281,
+    "cut_m_equals_phase2_seed_replay": true,
+    "Kp_m_rule_b": 26.693561362333366,
+    "wrap_target_sse": 29995.560455322266,
+    "wrap_cap_log2": 15,
+    "wrap_cap_sse": 32768,
+    "linear_nearest_log2_differs": false
+   }
+  },
+  "cut_ref": 221.54193115234375
+ },
+ "d_wide_range": {
+  "limits": {
+   "ap_fixed<32,16> (network, diff)": 32768.0,
+   "ap_ufixed<48,32> (sq, SSE)": 4294967296.0
+  },
+  "note": "float32 forward pass on the full training file and on all evaluation events (bkg + TT + AA); flag = max |value| >= limit / 2",
+  "n_train": 549206,
+  "n_eval": 4998652,
+  "models": {
+   "ref": {
+    "train": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 974.465576171875,
+      "fraction_of_limit": 0.029738329350948334
+     },
+     "enc_relu": {
+      "max_abs": 974.465576171875,
+      "fraction_of_limit": 0.029738329350948334
+     },
+     "dec_preact": {
+      "max_abs": 1025.100830078125,
+      "fraction_of_limit": 0.03128359466791153
+     },
+     "output": {
+      "max_abs": 1025.100830078125,
+      "fraction_of_limit": 0.03128359466791153
+     },
+     "diff": {
+      "max_abs": 308.5,
+      "fraction_of_limit": 0.0094146728515625
+     },
+     "sq": {
+      "max_abs": 95172.25,
+      "fraction_of_limit": 2.2159016225486994e-05
+     },
+     "sse": {
+      "max_abs": 99860.4921875,
+      "fraction_of_limit": 2.3250582671607845e-05
+     }
+    },
+    "eval": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 2182.054443359375,
+      "fraction_of_limit": 0.06659101694822311
+     },
+     "enc_relu": {
+      "max_abs": 2182.054443359375,
+      "fraction_of_limit": 0.06659101694822311
+     },
+     "dec_preact": {
+      "max_abs": 1385.6068115234375,
+      "fraction_of_limit": 0.042285364121198654
+     },
+     "output": {
+      "max_abs": 1385.6068115234375,
+      "fraction_of_limit": 0.042285364121198654
+     },
+     "diff": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "sq": {
+      "max_abs": 1047552.25,
+      "fraction_of_limit": 0.00024390226462855935
+     },
+     "sse": {
+      "max_abs": 2355312.25,
+      "fraction_of_limit": 0.0005483888671733439
+     }
+    }
+   },
+   "seed1": {
+    "train": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 534.9042358398438,
+      "fraction_of_limit": 0.016323981806635857
+     },
+     "enc_relu": {
+      "max_abs": 534.9042358398438,
+      "fraction_of_limit": 0.016323981806635857
+     },
+     "dec_preact": {
+      "max_abs": 4179.04248046875,
+      "fraction_of_limit": 0.12753425538539886
+     },
+     "output": {
+      "max_abs": 119.49954223632812,
+      "fraction_of_limit": 0.0036468366160988808
+     },
+     "diff": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "sq": {
+      "max_abs": 1047552.25,
+      "fraction_of_limit": 0.00024390226462855935
+     },
+     "sse": {
+      "max_abs": 1052344.0,
+      "fraction_of_limit": 0.0002450179308652878
+     }
+    },
+    "eval": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 4272.18994140625,
+      "fraction_of_limit": 0.1303768903017044
+     },
+     "enc_relu": {
+      "max_abs": 4272.18994140625,
+      "fraction_of_limit": 0.1303768903017044
+     },
+     "dec_preact": {
+      "max_abs": 34060.93359375,
+      "fraction_of_limit": 1.0394572019577026
+     },
+     "output": {
+      "max_abs": 1145.54296875,
+      "fraction_of_limit": 0.03495919704437256
+     },
+     "diff": {
+      "max_abs": 1082.3543701171875,
+      "fraction_of_limit": 0.033030834048986435
+     },
+     "sq": {
+      "max_abs": 1171491.0,
+      "fraction_of_limit": 0.0002727590035647154
+     },
+     "sse": {
+      "max_abs": 3682472.0,
+      "fraction_of_limit": 0.0008573923259973526
+     }
+    }
+   },
+   "seed2": {
+    "train": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 939.4458618164062,
+      "fraction_of_limit": 0.028669612482190132
+     },
+     "enc_relu": {
+      "max_abs": 939.4458618164062,
+      "fraction_of_limit": 0.028669612482190132
+     },
+     "dec_preact": {
+      "max_abs": 1954.1021728515625,
+      "fraction_of_limit": 0.05963446572422981
+     },
+     "output": {
+      "max_abs": 1002.180908203125,
+      "fraction_of_limit": 0.03058413416147232
+     },
+     "diff": {
+      "max_abs": 137.45310974121094,
+      "fraction_of_limit": 0.004194736015051603
+     },
+     "sq": {
+      "max_abs": 18893.357421875,
+      "fraction_of_limit": 4.398952569317771e-06
+     },
+     "sse": {
+      "max_abs": 45756.8828125,
+      "fraction_of_limit": 1.065360447682906e-05
+     }
+    },
+    "eval": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 2678.25537109375,
+      "fraction_of_limit": 0.08173386752605438
+     },
+     "enc_relu": {
+      "max_abs": 2678.25537109375,
+      "fraction_of_limit": 0.08173386752605438
+     },
+     "dec_preact": {
+      "max_abs": 6355.4443359375,
+      "fraction_of_limit": 0.1939527690410614
+     },
+     "output": {
+      "max_abs": 1242.342041015625,
+      "fraction_of_limit": 0.03791327029466629
+     },
+     "diff": {
+      "max_abs": 602.9490356445312,
+      "fraction_of_limit": 0.018400544300675392
+     },
+     "sq": {
+      "max_abs": 363547.53125,
+      "fraction_of_limit": 8.464500569971278e-05
+     },
+     "sse": {
+      "max_abs": 741919.0,
+      "fraction_of_limit": 0.0001727414783090353
+     }
+    }
+   },
+   "seed3": {
+    "train": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 1072.67138671875,
+      "fraction_of_limit": 0.03273533284664154
+     },
+     "enc_relu": {
+      "max_abs": 1072.67138671875,
+      "fraction_of_limit": 0.03273533284664154
+     },
+     "dec_preact": {
+      "max_abs": 993.1431884765625,
+      "fraction_of_limit": 0.030308324843645096
+     },
+     "output": {
+      "max_abs": 993.1431884765625,
+      "fraction_of_limit": 0.030308324843645096
+     },
+     "diff": {
+      "max_abs": 148.38156127929688,
+      "fraction_of_limit": 0.004528245888650417
+     },
+     "sq": {
+      "max_abs": 22017.087890625,
+      "fraction_of_limit": 5.1262527449580375e-06
+     },
+     "sse": {
+      "max_abs": 41748.5234375,
+      "fraction_of_limit": 9.720335583551787e-06
+     }
+    },
+    "eval": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 2003.98779296875,
+      "fraction_of_limit": 0.061156854033470154
+     },
+     "enc_relu": {
+      "max_abs": 2003.98779296875,
+      "fraction_of_limit": 0.061156854033470154
+     },
+     "dec_preact": {
+      "max_abs": 1351.0316162109375,
+      "fraction_of_limit": 0.0412302128970623
+     },
+     "output": {
+      "max_abs": 1310.2288818359375,
+      "fraction_of_limit": 0.039985012263059616
+     },
+     "diff": {
+      "max_abs": 611.417724609375,
+      "fraction_of_limit": 0.018658988177776337
+     },
+     "sq": {
+      "max_abs": 373831.625,
+      "fraction_of_limit": 8.703945786692202e-05
+     },
+     "sse": {
+      "max_abs": 1138638.0,
+      "fraction_of_limit": 0.0002651098184287548
+     }
+    }
+   },
+   "seed4": {
+    "train": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 243.91500854492188,
+      "fraction_of_limit": 0.007443695329129696
+     },
+     "enc_relu": {
+      "max_abs": 243.91500854492188,
+      "fraction_of_limit": 0.007443695329129696
+     },
+     "dec_preact": {
+      "max_abs": 2127.245361328125,
+      "fraction_of_limit": 0.06491837650537491
+     },
+     "output": {
+      "max_abs": 299.5007629394531,
+      "fraction_of_limit": 0.009140037931501865
+     },
+     "diff": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "sq": {
+      "max_abs": 1047552.25,
+      "fraction_of_limit": 0.00024390226462855935
+     },
+     "sse": {
+      "max_abs": 1049147.875,
+      "fraction_of_limit": 0.00024427377502433956
+     }
+    },
+    "eval": {
+     "input": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "enc_preact": {
+      "max_abs": 1219.2965087890625,
+      "fraction_of_limit": 0.037209976464509964
+     },
+     "enc_relu": {
+      "max_abs": 970.0442504882812,
+      "fraction_of_limit": 0.029603401198983192
+     },
+     "dec_preact": {
+      "max_abs": 12661.19140625,
+      "fraction_of_limit": 0.386388897895813
+     },
+     "output": {
+      "max_abs": 1257.490234375,
+      "fraction_of_limit": 0.03837555646896362
+     },
+     "diff": {
+      "max_abs": 1023.5,
+      "fraction_of_limit": 0.0312347412109375
+     },
+     "sq": {
+      "max_abs": 1047552.25,
+      "fraction_of_limit": 0.00024390226462855935
+     },
+     "sse": {
+      "max_abs": 2598083.75,
+      "fraction_of_limit": 0.0006049135117791593
+     }
+    }
+   }
+  },
+  "flags": [
+   "seed1 eval dec_preact: 34060.9 >= half of 32768"
+  ]
+ },
+ "e_reference_reproduction": {
+  "network_output_fresh_vs_phase1b_cache_equal": true,
+  "float_threshold": 192.8227996826172,
+  "float_threshold_equals_design_points_csv": true,
+  "dp_main_metrics_row_mismatches": {},
+  "phase2_replay_arrays_mismatching": [],
+  "dp_main_scores_equal_phase3_engine": true,
+  "fresh_hls4ml_build_s": 44.8,
+  "all_equal": true
+ },
+ "f_selected_set_overlap": {
+  "rule": "score > float_cut (Phase 1B, strict); score = SSE/25",
+  "float_cut": 192.8227996826172,
+  "bkg": {
+   "n_events": 1662241,
+   "n_selected_float": 4156,
+   "n_selected_dp_main": 4156,
+   "flips": 28,
+   "lost": 14,
+   "gained": 14,
+   "fraction_of_float_selected_changed": 0.006737247353224254,
+   "jaccard": 0.9932853717026379
+  },
+  "tt": {
+   "n_events": 2233999,
+   "n_selected_float": 1893208,
+   "n_selected_dp_main": 1892232,
+   "flips": 1526,
+   "lost": 1251,
+   "gained": 275,
+   "fraction_of_float_selected_changed": 0.0008060392730222987,
+   "jaccard": 0.99919407779209
+  },
+  "aa": {
+   "n_events": 1102412,
+   "n_selected_float": 143014,
+   "n_selected_dp_main": 142911,
+   "flips": 255,
+   "lost": 179,
+   "gained": 76,
+   "fraction_of_float_selected_changed": 0.0017830422196428322,
+   "jaccard": 0.9982179048151513
+  }
+ },
+ "g_cost": {
+  "training_seconds_per_model_phase1a": {
+   "ref": 77.14788007736206,
+   "seed1": 226.01050233840942,
+   "seed2": 72.82098126411438,
+   "seed3": 128.6363742351532,
+   "seed4": 103.72386813163757
+  },
+  "phase1b_seconds_per_network_variant": 52.95,
+  "network_variants_per_model": 4,
+  "timed_one_static_resample_all_variants_s": 0.10928304990132649,
+  "timed_one_pd_resample_all_variants_both_rules_s": 0.11808363596598308,
+  "B": 1000,
+  "n_models": 10,
+  "n_variants": 7,
+  "resampling_hours_per_model": 0.06315741274091932,
+  "resampling_hours_total": 0.6315741274091933,
+  "training_hours_new_models_estimate": 0.16898322390185463,
+  "phase1b_hours_all_models_estimate": 0.5883333333333334,
+  "within_budget": true
+ }
+}

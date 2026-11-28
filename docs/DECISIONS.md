@@ -121,6 +121,17 @@ RTL simulation, not CMS hardware (OOC: register-to-register timing only, I/O not
 ROOT's default 128 MiB gave 2), so ImplicitMT on the 24-thread pool gets enough tasks. Phase 3
 exactness is unchanged (0 mismatches); throughput in results/phase3/throughput.json.
 
+**D27.** (2026-11-29) Phase 7 tests whether the DP_main recipe (fixed fractional bits, integer
+bits profiled per model + 1 guard bit, AP_RND, saturating SSE) changes trigger decisions by less
+than each model's calibration noise, for every model; protocol fixed in docs/PROTOCOL_phase7.md
+before any new model is trained. 10 models (5 existing + torch seeds 5-9, identical Phase 1A
+pipeline, none dropped); variants float, wide (null control), DP_main/DP_main_TRN/DP_narrow
+recipes, SSE wrap at 2^14 and at a per-model cap (negative controls); constant menu and PD with
+Kp = 15 and Kp_m = 15 cut_m/cut_ref. Yardstick: within-model calibration noise sigma_cal from
+1000 background resamples, replacing the seed-spread yardstick of D17 for Phase 7; criterion:
+90 % paired-resampling CI of the quantisation effect within +-sigma_cal (TOST style), per model
+and metric. Step 1 read-only checks: results/phase7/step1_checks.json.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

@@ -70,7 +70,8 @@ float final cumulative efficiency differs by -0.028 / -0.005 pp (TT / AA) under 
 event-level decision agreement >= 0.999; SSE_wrap14 loses 11.919 pp TT under pd_own; A_wF4
 with the float cut (const_float) reaches a max chunk rate of 166.0 kHz.
 
-**D21.** Phase 5 synthesis uses AMD Vitis/Vivado 2025.2.1 (free ML Standard Edition; installer
+**D21.** Phase 5 synthesis uses AMD Vitis/Vivado 2025.2.1 (free no-licence device tier (the installer offers only the 'Vitis Unified Software
+Platform' edition; xcku5p needs no licence); installer
 FPGAs_AdaptiveSoCs_Unified_SDI_2025.2.1_0320_0604_Lin64.bin) in a separate WSL distro
 Ubuntu-24.04 on F: (Ubuntu 24.04.5 (24.04 LTS; AMD lists 24.04 to 24.04.2 for 2025.2; point
 releases share the same base system, glibc 2.39; not verified by AMD)); the main Ubuntu 26.04
@@ -85,6 +86,14 @@ code does.
 **D23.** Phase 4 CUDA emulates ap_fixed with integer arithmetic (values stored as integers scaled
 by 2^F, explicit rounding/overflow). Checked bit-exact against hls4ml C-sim; the same emulation
 also runs on CPU so tests need no GPU.
+
+**D24.** Phase 5A synthesises the full trigger as one HLS top, trigger_top: the hls4ml network
+(kept as its own module with set_directive_inline -off; inlined, hls4ml's per-layer multiplier
+limits forced II=2) plus the score stage (score.cpp arithmetic, own module score_sse). The output
+is the SSE in the design point's sse_t; the pass decision SSE > 25*thr is one compare outside.
+Points: DP_main, DP_inF2, DP_narrow, DP_main_TRN and the Phase 1B wide types at 5 ns, plus DP_main
+at 2.778 ns (360 MHz); SSE_wrap14 is C-simulated only. Part xcku5p-ffvb676-2-e. All numbers are
+HLS C-synthesis estimates on xcku5p, not CMS hardware (no Vivado synthesis or co-simulation yet).
 
 ## Open questions
 

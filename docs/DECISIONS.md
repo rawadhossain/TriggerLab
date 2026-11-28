@@ -59,6 +59,12 @@ compiled with g++; decision is SSE > 25*threshold with a saturating SSE accumula
 **D17.** Primary model is ae_realdata.npz (reference seed, lowest val MSE); ae_mc.npz secondary.
 Seed spread (results/phase1a/seed_spread_*.json) is the yardstick for quantization effects.
 
+**D18.** 0C deferred: Phase 2 core uses upstream's constant + PD controller (replayable
+exactly); GFPO PID/RL baselines are optional Phase 2b.
+
+**D19.** Phase 2 keeps upstream's AD Kp=15 although our score scale is ~0.76x upstream's; float
+and fixed use the same controller, so the comparison is fair.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

@@ -163,4 +163,4 @@ Final cumulative signal efficiency (%):
 
 Plots (12 PDFs) are copied to `results/phase0/upstream/`.
 
-Not yet done: comparison with the paper's reported PD gain on real data.
+Paper comparison done: see DECISIONS.md D14.

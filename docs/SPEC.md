@@ -71,7 +71,7 @@ Record the exact commit SHA used for each in `docs/DECISIONS.md`.
 | Phase | Goal | Runs on |
 |---|---|---|
 | 0 | Verify data, environment and upstream code | Laptop |
-| 1 | Quantization-aware AD model, hls4ml conversion, C-sim scoring | Laptop |
+| 1 | Float AE retrain, hls4ml PTQ bit-width sweep, C-sim scoring (QAT only if needed) | Laptop |
 | 2 | Feed fixed-point scores to upstream controllers, compare to float | Laptop |
 | 3 | ROOT RDataFrame C++ stream engine with the fixed-point model | Laptop |
 | 4 | CUDA bit-exact re-scoring engine | Laptop GPU, Colab for comparison |
@@ -121,10 +121,10 @@ Tasks:
    how the anomaly score is computed, how thresholds are set, how events are batched in time.
 
 Done when:
-- [ ] Upstream PD controller runs on real data without changes to upstream code
-- [ ] Plots and numbers saved
-- [ ] Numbers compared with the paper's reported gain for PD on real data
-- [ ] `upstream_notes.md` answers every point above, with file and line references
+- [x] Upstream PD controller runs on real data without changes to upstream code
+- [x] Plots and numbers saved
+- [x] Numbers compared with the paper's reported gain for PD on real data (D14)
+- [x] `upstream_notes.md` answers every point above, with file and line references
 
 ### 0C. Smoke-test the RL baselines
 
@@ -138,3 +138,6 @@ Tasks:
 Done when:
 - [ ] `constant` and `pid` baselines run and produce output
 - [ ] The score field the controllers consume is identified exactly
+
+Deferred: Phase 2 core uses upstream's constant + PD controller (replayable exactly); GFPO PID/RL
+baselines are optional Phase 2b.

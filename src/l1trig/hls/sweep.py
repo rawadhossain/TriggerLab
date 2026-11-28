@@ -16,7 +16,7 @@ import h5py
 import numpy as np
 import yaml
 
-from l1trig.ae.inputs import read_data, to_X
+from l1trig.ae.inputs import read_data, read_mc, to_X
 from l1trig.ae.model import load_weights, score_numpy
 from l1trig.hls import score
 from l1trig.hls.convert import build_hls_model
@@ -52,8 +52,9 @@ def weight_ranges(weights_path):
     return out
 
 
-def profiled_bits(ranges_path, wr):
-    g = json.load(open(ranges_path))["realdata"]["groups"]
+def profiled_bits(ranges_path, wr, group):
+    """Integer bits per tensor from ranges.json group ("realdata" or "mc") and weight ranges wr."""
+    g = json.load(open(ranges_path))[group]["groups"]
     b = {
         "x": g["input"]["int_bits"], "enc": g["layer1_preact"]["int_bits"], "relu": g["layer1_relu"]["int_bits"],
         "dec": g["layer2_preact"]["int_bits"], "relu_1": g["output"]["int_bits"],
@@ -66,8 +67,8 @@ def profiled_bits(ranges_path, wr):
     return b
 
 
-def network(wide, bits, weight_f=None, act_f=None, rnd="AP_TRN"):
-    """Per-layer precisions; None means wide for that group."""
+def network(wide, bits, weight_f=None, act_f=None, rnd="AP_TRN", input_f=None):
+    """Per-layer precisions; None means wide for that group. input_f defaults to act_f."""
     def w(key, f):
         return wide if f is None else fx(bits[key], f, rnd)
 
@@ -75,7 +76,7 @@ def network(wide, bits, weight_f=None, act_f=None, rnd="AP_TRN"):
         return wide if f is None else fx(i, f, rnd)
 
     return {
-        "x": {"result": a(bits["x"], act_f)},
+        "x": {"result": a(bits["x"], act_f if input_f is None else input_f)},
         "enc": {"weight": w("enc_w", weight_f), "bias": w("enc_b", weight_f),
                 "accum": a(bits["enc"] + 1, act_f), "result": a(bits["enc"], act_f)},
         "relu": {"result": a(bits["relu"], act_f)},
@@ -119,12 +120,13 @@ def grid(cfg, bits):
     return rows
 
 
-def load_events(base):
-    """Same events as check_wide: Trigger_food_Data bkg (aligned) + unmatched TT_1, HToAATo4B."""
-    v = yaml.safe_load(open(base["ae_config"]))["validation"]["realdata"]
+def load_events(base, group="realdata"):
+    """Trigger_food bkg of the group (aligned) + unmatched TT_1, HToAATo4B, read with the group's reader."""
+    v = yaml.safe_load(open(base["ae_config"]))["validation"][group]
+    reader = read_mc if group == "mc" else read_data
     arrays, lead_pt, n_sat = {}, {}, {}
     for p in ("bkg", "tt", "aa"):
-        jets, ht, npv = read_data(v[p])
+        jets, ht, npv = reader(v[p])
         if p == "bkg":
             with h5py.File(v["trigger_food"], "r") as f:
                 assert np.array_equal(f["bkg_ht"][:], ht) and np.array_equal(f["bkg_Npv"][:], npv.astype(np.float32))
@@ -182,12 +184,26 @@ def metrics(fscore, fixed, thr, q):
         if p == "bkg":
             row["bkg_rate_khz_fixed"] = 400 * 100 * float(xp.mean())
             row["bkg_rate_khz_float"] = 400 * 100 * float(fp.mean())
+            row["bkg_rate_khz_matched"] = 400 * 100 * float((fixed[p] > thr_fixed).mean())
         else:
             matched = 100 * float((fixed[p] > thr_fixed).mean())
             ref = 100 * float(fp.mean())
             row[f"{p}_pass_matched"] = matched
             row[f"{p}_delta_pp"] = matched - ref
     return row
+
+
+def worst_events(fscore, fixed, lead_pt, n_sat, n=10):
+    """Top n events over all arrays by |float - fixed| score, plus counts of fixed > 2 x float."""
+    cand = []
+    for p in fscore:
+        d = np.abs(fscore[p] - fixed[p])
+        for i in np.argsort(d)[::-1][:n]:
+            cand.append((float(d[i]), p, int(i)))
+    cand.sort(reverse=True)
+    top = [{"array": p, "row": i, "float_score": float(fscore[p][i]), "fixed_score": float(fixed[p][i]),
+            "leading_jet_pt": float(lead_pt[p][i]), "n_saturated_jets": int(n_sat[p][i])} for _, p, i in cand[:n]]
+    return {"top_abs_diff": top, "n_fixed_gt_2x_float": {p: int((fixed[p] > 2 * fscore[p]).sum()) for p in fscore}}
 
 
 def main():
@@ -201,7 +217,7 @@ def main():
     wr = weight_ranges(base["weights"])
     (OUT_DIR / "weight_ranges.json").write_text(json.dumps(wr, indent=1))
     print("weight ranges:", wr, flush=True)
-    bits = profiled_bits(cfg["ranges"], wr)
+    bits = profiled_bits(cfg["ranges"], wr, "realdata")
     print("profiled integer bits:", bits, flush=True)
     rows = grid(cfg, bits)
     (OUT_DIR / "sweep_configs.json").write_text(json.dumps(
@@ -234,16 +250,8 @@ def main():
         print(f"{name:20s} flips {row['bkg_flips']}/{row['tt_flips']}/{row['aa_flips']}  "
               f"bkg {row['bkg_rate_khz_fixed']:.2f} kHz  dTT {row['tt_delta_pp']:+.3f}  dAA {row['aa_delta_pp']:+.3f}  "
               f"collapse {row['bkg_collapse']}/{row['tt_collapse']}/{row['aa_collapse']}  {row['total_s']}s", flush=True)
-        if axis == "E" and name.endswith("WRAP"):
-            cand = []
-            for p in arrays:
-                d = fscore[p] - fixed[p]
-                for i in np.argsort(d)[::-1][:10]:
-                    cand.append((float(d[i]), p, int(i)))
-            cand.sort(reverse=True)
-            worst[name] = [{"array": p, "row": i, "float_score": float(fscore[p][i]), "fixed_score": float(fixed[p][i]),
-                            "leading_jet_pt": float(lead_pt[p][i]), "n_saturated_jets": int(n_sat[p][i])}
-                           for _, p, i in cand[:10]]
+        if axis == "E":
+            worst[name] = worst_events(fscore, fixed, lead_pt, n_sat)
 
     with open(OUT_DIR / "sweep.csv", "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(results[0].keys()))

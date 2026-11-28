@@ -1,0 +1,112 @@
+{
+ "realdata_DP_main": {
+  "network_defines_h": {
+   "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+   "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+   "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+   "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+   "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+   "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+   "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+   "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+   "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+  },
+  "score_stage": {
+   "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+   "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+   "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+   "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+   "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+  }
+ },
+ "realdata_DP_inF2": {
+  "network_defines_h": {
+   "x.result": "ap_fixed<14,12,AP_RND,AP_WRAP,0>",
+   "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+   "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+   "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+   "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+   "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+   "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+   "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+   "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+  },
+  "score_stage": {
+   "input_t": "ap_fixed<14,12,AP_RND,AP_WRAP>",
+   "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+   "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+   "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+   "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+  }
+ },
+ "realdata_DP_narrow": {
+  "network_defines_h": {
+   "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+   "enc.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+   "relu.result": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+   "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "enc.weight": "ap_fixed<10,4,AP_RND,AP_WRAP,0>",
+   "enc.bias": "ap_fixed<12,6,AP_RND,AP_WRAP,0>",
+   "enc.accum": "ap_fixed<17,15,AP_RND,AP_WRAP,0>",
+   "dec.weight": "ap_fixed<9,3,AP_RND,AP_WRAP,0>",
+   "dec.bias": "ap_fixed<13,7,AP_RND,AP_WRAP,0>",
+   "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+  },
+  "score_stage": {
+   "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+   "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+   "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+   "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+   "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+  }
+ },
+ "realdata_DP_main_TRN": {
+  "network_defines_h": {
+   "x.result": "ap_fixed<17,12>",
+   "enc.result": "ap_fixed<16,14>",
+   "relu.result": "ap_fixed<16,14>",
+   "dec.result": "ap_fixed<15,13>",
+   "relu_1.result": "ap_fixed<15,13>",
+   "enc.weight": "ap_fixed<12,4>",
+   "enc.bias": "ap_fixed<14,6>",
+   "enc.accum": "ap_fixed<17,15>",
+   "dec.weight": "ap_fixed<11,3>",
+   "dec.bias": "ap_fixed<15,7>",
+   "dec.accum": "ap_fixed<16,14>"
+  },
+  "score_stage": {
+   "input_t": "ap_fixed<17,12,AP_TRN,AP_WRAP>",
+   "xhat_t": "ap_fixed<15,13,AP_TRN,AP_WRAP>",
+   "diff_t": "ap_fixed<16,12,AP_TRN,AP_SAT>",
+   "sq_t": "ap_ufixed<24,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<18,14,AP_TRN,AP_SAT>"
+  }
+ },
+ "mc_DP_main": {
+  "network_defines_h": {
+   "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+   "enc.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "relu.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+   "enc.weight": "ap_fixed<10,2,AP_RND,AP_WRAP,0>",
+   "enc.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+   "enc.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>",
+   "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+   "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+   "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+  },
+  "score_stage": {
+   "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+   "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+   "diff_t": "ap_fixed<16,12,AP_RND,AP_SAT>",
+   "sq_t": "ap_ufixed<24,20,AP_RND,AP_SAT>",
+   "sse_t": "ap_ufixed<18,14,AP_RND,AP_SAT>"
+  }
+ }
+}

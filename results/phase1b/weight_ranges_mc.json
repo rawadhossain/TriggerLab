@@ -1,0 +1,14 @@
+{
+ "enc": {
+  "max_abs_weight": 0.8363563418388367,
+  "weight_int_bits": 1,
+  "max_abs_bias": 17.222476959228516,
+  "bias_int_bits": 6
+ },
+ "dec": {
+  "max_abs_weight": 1.2514854669570923,
+  "weight_int_bits": 2,
+  "max_abs_bias": 17.140117645263672,
+  "bias_int_bits": 6
+ }
+}

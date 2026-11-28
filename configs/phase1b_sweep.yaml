@@ -1,0 +1,34 @@
+# Phase 1B bit-width sweep for the reference real-data AE (ae_realdata.npz).
+# Integer bits come from the profiled maxima (signed, floor(log2 max|x|) + 2); only fractional
+# bits F are swept. Accum integer bits = result integer bits + 1. Default AP_TRN / AP_WRAP.
+base_config: configs/phase1b_hls.yaml   # weights, hls4ml settings, event files
+ranges: results/phase1a/ranges.json     # activation maxima (realdata model)
+seed_spread: results/phase1a/seed_spread_realdata.json
+sweep_dir: build/hls/sweep              # hls4ml projects + cached network outputs
+batch_size: 200000
+threshold_percentile: 99.75
+
+wide: "ap_fixed<32,16>"
+score_wide:
+  diff_t: "ap_fixed<32,16>"
+  sq_t: "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  sse_t: "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+
+axes:
+  A:   # weights + biases F; activations, accum and score stage wide
+    weight_F: [2, 3, 4, 6, 8, 10, 12]
+  B:   # input + layer results + accum F; weights and score stage wide
+    act_F: [0, 1, 2, 3, 4, 6, 8]
+  C:   # joint; score stage wide
+    weight_F: [4, 6, 8, 10]
+    act_F: [1, 2, 4, 6]
+    rounding_variant: {weight_F: 8, act_F: 2, rounding: AP_RND}
+  D:   # network wide; score stage: diff and sq F, and SSE cap (SSE int bits = log2(cap))
+    F: [0, 1, 2, 4, 8]
+    cap_log2: [12, 13, 14, 16]   # plus the wide cap (32 integer bits)
+    F_for_caps: 4
+    wide_cap_log2: 32
+  E:   # network wide except enc result + relu result integer bits reduced
+    int_bits_minus: [1, 2]
+    overflow: [AP_WRAP, AP_SAT]
+    frac_bits: 16

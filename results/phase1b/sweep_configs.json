@@ -1,0 +1,1520 @@
+[
+ {
+  "axis": "base",
+  "name": "wide",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "A",
+  "name": "A_wF2",
+  "x": 2,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<5,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<7,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<4,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<8,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "A",
+  "name": "A_wF3",
+  "x": 3,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<6,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<8,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<5,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<9,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "A",
+  "name": "A_wF4",
+  "x": 4,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<7,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<9,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<6,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<10,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "A",
+  "name": "A_wF6",
+  "x": 6,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<9,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<11,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<8,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<12,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "A",
+  "name": "A_wF8",
+  "x": 8,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<11,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<13,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<10,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<14,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "A",
+  "name": "A_wF10",
+  "x": 10,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<13,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<15,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<12,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<16,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "A",
+  "name": "A_wF12",
+  "x": 12,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<15,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<17,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<14,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<18,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "B",
+  "name": "B_aF0",
+  "x": 0,
+  "network": {
+   "x": {
+    "result": "ap_fixed<11,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<14,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<13,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<13,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<13,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<12,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<12,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "B",
+  "name": "B_aF1",
+  "x": 1,
+  "network": {
+   "x": {
+    "result": "ap_fixed<12,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<15,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<14,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "B",
+  "name": "B_aF2",
+  "x": 2,
+  "network": {
+   "x": {
+    "result": "ap_fixed<13,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<16,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<15,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "B",
+  "name": "B_aF3",
+  "x": 3,
+  "network": {
+   "x": {
+    "result": "ap_fixed<14,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<17,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<16,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<16,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<16,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<15,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<15,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "B",
+  "name": "B_aF4",
+  "x": 4,
+  "network": {
+   "x": {
+    "result": "ap_fixed<15,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<18,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<17,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "B",
+  "name": "B_aF6",
+  "x": 6,
+  "network": {
+   "x": {
+    "result": "ap_fixed<17,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<20,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<19,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "B",
+  "name": "B_aF8",
+  "x": 8,
+  "network": {
+   "x": {
+    "result": "ap_fixed<19,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<22,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<21,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<21,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<21,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<20,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<20,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF4_aF1",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<12,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<7,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<9,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<6,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<10,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<14,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF4_aF2",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<13,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<7,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<9,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<16,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<6,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<10,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF4_aF4",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<15,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<7,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<9,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<18,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<6,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<10,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<17,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF4_aF6",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<17,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<7,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<9,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<20,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<6,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<10,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<19,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF6_aF1",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<12,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<9,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<11,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<8,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<12,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<14,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF6_aF2",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<13,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<9,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<11,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<16,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<8,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<12,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF6_aF4",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<15,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<9,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<11,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<18,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<8,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<12,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<17,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF6_aF6",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<17,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<9,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<11,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<20,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<8,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<12,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<19,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF8_aF1",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<12,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<11,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<13,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<10,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<14,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<14,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF8_aF2",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<13,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<11,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<13,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<16,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<10,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<14,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF8_aF4",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<15,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<11,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<13,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<18,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<10,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<14,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<17,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF8_aF6",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<17,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<11,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<13,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<20,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<10,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<14,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<19,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF10_aF1",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<12,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<13,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<15,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<14,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<12,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<16,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<14,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<13,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF10_aF2",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<13,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<13,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<15,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<16,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<15,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<12,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<16,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<15,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<14,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF10_aF4",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<15,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<13,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<15,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<18,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<17,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<12,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<16,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<17,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<16,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF10_aF6",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<17,11,AP_TRN,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<13,3,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<15,5,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<20,14,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<19,13,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<12,2,AP_TRN,AP_WRAP>",
+    "bias": "ap_fixed<16,6,AP_TRN,AP_WRAP>",
+    "accum": "ap_fixed<19,13,AP_TRN,AP_WRAP>",
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<18,12,AP_TRN,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "C",
+  "name": "C_wF8_aF2_RND",
+  "x": null,
+  "network": {
+   "x": {
+    "result": "ap_fixed<13,11,AP_RND,AP_WRAP>"
+   },
+   "enc": {
+    "weight": "ap_fixed<11,3,AP_RND,AP_WRAP>",
+    "bias": "ap_fixed<13,5,AP_RND,AP_WRAP>",
+    "accum": "ap_fixed<16,14,AP_RND,AP_WRAP>",
+    "result": "ap_fixed<15,13,AP_RND,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<15,13,AP_RND,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<10,2,AP_RND,AP_WRAP>",
+    "bias": "ap_fixed<14,6,AP_RND,AP_WRAP>",
+    "accum": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "result": "ap_fixed<14,12,AP_RND,AP_WRAP>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<14,12,AP_RND,AP_WRAP>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D",
+  "name": "D_F0",
+  "x": 0,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<11,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<20,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<32,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D",
+  "name": "D_F1",
+  "x": 1,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<12,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<21,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<33,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D",
+  "name": "D_F2",
+  "x": 2,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<13,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<22,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<34,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D",
+  "name": "D_F4",
+  "x": 4,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<15,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<24,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<36,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D",
+  "name": "D_F8",
+  "x": 8,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<19,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<28,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<40,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D_cap",
+  "name": "D_cap2^12",
+  "x": 12,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<15,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<24,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<16,12,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D_cap",
+  "name": "D_cap2^13",
+  "x": 13,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<15,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<24,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<17,13,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D_cap",
+  "name": "D_cap2^14",
+  "x": 14,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<15,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<24,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<18,14,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D_cap",
+  "name": "D_cap2^16",
+  "x": 16,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<15,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<24,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<20,16,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "D_cap",
+  "name": "D_cap2^32",
+  "x": 32,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu": {
+    "result": "ap_fixed<32,16>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<15,11,AP_TRN,AP_WRAP>",
+   "sq_t": "ap_ufixed<24,20,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<36,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "E",
+  "name": "E_minus1_WRAP",
+  "x": 1,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<28,12,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<28,12,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "E",
+  "name": "E_minus1_SAT",
+  "x": 1,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<28,12,AP_TRN,AP_SAT>"
+   },
+   "relu": {
+    "result": "ap_fixed<28,12,AP_TRN,AP_SAT>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "E",
+  "name": "E_minus2_WRAP",
+  "x": 2,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<27,11,AP_TRN,AP_WRAP>"
+   },
+   "relu": {
+    "result": "ap_fixed<27,11,AP_TRN,AP_WRAP>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ },
+ {
+  "axis": "E",
+  "name": "E_minus2_SAT",
+  "x": 2,
+  "network": {
+   "x": {
+    "result": "ap_fixed<32,16>"
+   },
+   "enc": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<27,11,AP_TRN,AP_SAT>"
+   },
+   "relu": {
+    "result": "ap_fixed<27,11,AP_TRN,AP_SAT>"
+   },
+   "dec": {
+    "weight": "ap_fixed<32,16>",
+    "bias": "ap_fixed<32,16>",
+    "accum": "ap_fixed<32,16>",
+    "result": "ap_fixed<32,16>"
+   },
+   "relu_1": {
+    "result": "ap_fixed<32,16>"
+   }
+  },
+  "score": {
+   "diff_t": "ap_fixed<32,16>",
+   "sq_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>",
+   "sse_t": "ap_ufixed<48,32,AP_TRN,AP_SAT>"
+  }
+ }
+]

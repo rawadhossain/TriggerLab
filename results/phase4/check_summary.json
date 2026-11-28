@@ -1,0 +1,102 @@
+{
+ "DP_main": {
+  "reference": "Phase 3 C++ engine (hls4ml C-sim firmware)",
+  "gpu_bkg": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "gpu_tt": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "gpu_aa": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_bkg": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_tt": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_aa": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  }
+ },
+ "DP_main_TRN": {
+  "reference": "Python Phase 2 variant_scores",
+  "gpu_bkg": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "gpu_tt": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "gpu_aa": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_bkg": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_tt": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_aa": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  }
+ },
+ "SSE_wrap14": {
+  "reference": "Python Phase 2 variant_scores",
+  "gpu_bkg": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "gpu_tt": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "gpu_aa": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_bkg": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_tt": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  },
+  "cpu_aa": {
+   "n": 1662241,
+   "mismatches": 0,
+   "first": []
+  }
+ },
+ "all_exact": true
+}

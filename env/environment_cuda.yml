@@ -1,0 +1,13 @@
+name: l1cuda
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pyyaml
+  - cuda-version=13.1
+  - cuda-nvcc=13.1.115
+  - cuda-cudart-dev=13.1.80
+  - cmake=4.5.1
+  - make
+  - cxx-compiler
+  - gxx=15.3.0

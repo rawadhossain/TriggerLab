@@ -12,3 +12,4 @@ __pycache__/
 .env
 CLAUDE.local.md
 graphify-out/
+.vscode

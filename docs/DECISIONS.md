@@ -74,6 +74,10 @@ with the float cut (const_float) reaches a max chunk rate of 166.0 kHz.
 torch/hls4ml. Phase 3 input is RNTuple: the C++ engine reads ROOT's own format, as CMS analysis
 code does.
 
+**D23.** Phase 4 CUDA emulates ap_fixed with integer arithmetic (values stored as integers scaled
+by 2^F, explicit rounding/overflow). Checked bit-exact against hls4ml C-sim; the same emulation
+also runs on CPU so tests need no GPU.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

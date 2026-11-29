@@ -9,12 +9,16 @@
   (same as float); matched-rate dTT / dAA -0.043 / -0.009 pp; PD-controller final cumulative
   dTT / dAA -0.028 / -0.005 pp; 28 of 4156 selected background events change at the float cut.
 - **Silent failure.** A wrapping 14-bit score accumulator (SSE_wrap14) loses 11.919 pp TT under the
-  PD controller: high-score events wrap to low scores instead of saturating.
+  PD controller: high-score events wrap to low scores instead of saturating. The PD-controlled
+  background rate stays normal (mean 82.32 kHz against 81.80 kHz for float), so rate monitoring
+  would not reveal the efficiency loss.
 - **Tree score stage.** A bit-exact tree form of the saturating score stage cuts the DP_main trigger
   latency at 5 ns from 21 cycles (105 ns) to 10 cycles (50 ns), II = 1, on xcku5p (estimates, not
   hardware).
 - **Exactness chain.** Python -> ROOT C++ engine -> CUDA/CPU integer emulation -> HLS C-simulation
-  -> RTL co-simulation agree with 0 mismatches at every step (Section 3.7).
+  -> RTL co-simulation agree with 0 mismatches at every step (Section 3.7). The steps up to HLS
+  C-simulation cover all events; RTL co-simulation covers 2,000 selected vectors per run
+  (top-score background, saturated-jet and random events).
 - **Robustness over 10 models (Phase 7).** The training-sized recipe DP_cal is equivalent to float
   within calibration uncertainty in 7 of 10 models; the pre-registered H1 (all 10) is not
   supported (seed2 fails 6 of 7 metrics; seed3 and seed8 fail matched AA narrowly). Training-sized
@@ -30,8 +34,9 @@ anomaly-detection (AD) trigger with an autoencoder score and adapts its threshol
 PD controller; the follow-up (Ding et al., "Learning to Trigger: Reinforcement Learning at the
 Large Hadron Collider", arXiv:2606.23993) learns the controller with reinforcement learning.
 Both use a float autoencoder. A real L1 trigger runs the network in FPGA
-fixed-point arithmetic, and the AD threshold sits far in the tail of the score distribution
-(about 400x background rejection), exactly where low-precision arithmetic is coarsest. This
+fixed-point arithmetic, and the AD threshold sits far in the tail of the score distribution,
+where only about 0.25 % of background events pass (about 400x background rejection), so small
+rounding shifts and any overflow decide which few events survive. This
 project asks whether the trigger keeps its rate and signal efficiency in fixed point, and what
 the full trigger (network + score) costs in latency and resources. Data: CMS 2016 Open Data
 derived L1 jet samples, Zenodo 10.5281/zenodo.17399948.
@@ -207,16 +212,18 @@ models: DP_narrow_cal 6, DP_TRN_cal 2, and DP_main_oracle 7 (the same models as 
 
 Over models (DP_cal; signed = variant minus float):
 
-| Metric | Median of signed effects | Median of absolute effects | Worst case (signed, model) |
+| Metric | Median of signed effects | Median of absolute effects | Worst case: \|effect\| (interval), sign, model |
 |---|---|---|---|
-| Rate at float cut [kHz] | +0.072 (0.048 to 0.168) | 0.084 | +0.794, seed7 (0.553 to 1.108) |
-| Matched dTT [pp] | +0.023 (0.006 to 0.027) | 0.050 | -0.248, seed2 (0.233 to 0.293) |
-| Matched dAA [pp] | -0.000 (-0.004 to 0.004) | 0.009 | -0.036, seed2 (0.031 to 0.045) |
-| PD (a) dTT / dAA [pp] | +0.013 / +0.000 | 0.061 / 0.013 | -0.336 / -0.051, seed2 |
-| PD (b) dTT / dAA [pp] | +0.022 / +0.004 | 0.071 / 0.011 | -0.342 / -0.047, seed2 |
+| Rate at float cut [kHz] | +0.072 (0.048 to 0.168) | 0.084 | 0.794 (0.553 to 1.108), positive, seed7 |
+| Matched dTT [pp] | +0.023 (0.006 to 0.027) | 0.050 | 0.248 (0.233 to 0.293), negative, seed2 |
+| Matched dAA [pp] | -0.000 (-0.004 to 0.004) | 0.009 | 0.036 (0.031 to 0.045), negative, seed2 |
+| PD (a) dTT [pp] | +0.013 (-0.006 to 0.030) | 0.061 | 0.336 (0.254 to 0.401), negative, seed2 |
+| PD (a) dAA [pp] | +0.000 (-0.008 to 0.004) | 0.013 | 0.051 (0.033 to 0.067), negative, seed2 |
+| PD (b) dTT [pp] | +0.022 (-0.006 to 0.031) | 0.071 | 0.342 (0.219 to 0.403), negative, seed2 |
+| PD (b) dAA [pp] | +0.004 (-0.009 to 0.005) | 0.011 | 0.047 (0.030 to 0.063), negative, seed2 |
 
-Intervals in brackets are 90 % intervals of the median and of the largest absolute effect over
-the 10 models; they are event-resampling only, conditional on these 10 training runs (does not
+Intervals in brackets are 90 % intervals of the median (signed) and of the largest absolute effect
+over the 10 models (positive, since it is an absolute value); they are event-resampling only, conditional on these 10 training runs (does not
 include run-to-run variation).
 
 Interpretation. (i) H1 required all 70 model-metric checks to pass. seed2 fails clearly: 6 of 7

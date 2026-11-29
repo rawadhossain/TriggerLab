@@ -4,27 +4,30 @@ Does a CMS-style anomaly-detection (AD) Level-1 trigger keep its background rate
 efficiency when its autoencoder runs in FPGA fixed-point arithmetic instead of float? And what
 does the full trigger (network + score) cost in latency and resources when synthesised?
 
-**Answer.** On the CMS 2016 open-data stream used by the self-driving-trigger work, a
-post-training-quantised design point (DP_main: 17-bit inputs, 8-bit weight fractions, rounding,
-saturating 18-bit score) keeps the background rate at the float cut (100.01 kHz, same as float)
-and changes the matched-rate TT/AA efficiency by -0.043 / -0.009 pp. In a replay of upstream's
-PD rate controller it differs from float by -0.028 / -0.005 pp in final cumulative efficiency,
-with event-level decision agreement >= 0.999; at the float cut, 28 of the 4156 selected
-background events change (0.67 %; Jaccard 0.993 for background, 0.999 for TT, 0.998 for AA).
-Across 10 independently trained models (Phase 7), the same recipe with integer bits sized on the
-training background only (DP_cal) is equivalent to float within calibration uncertainty (TOST-style
-equivalence assessment, 5 % level) in 7 of 10 models, so the pre-registered hypothesis that this
-holds in every model (all 70 model-metric checks) is not supported: seed2 fails clearly (6 of 7
-metrics), while seed3 and seed8 fail only the matched AA efficiency, narrowly, against margins of
-about 0.025 pp. The absolute effects stay small (worst case -0.248 pp matched TT, seed2; every rate
-shift below the rate calibration noise), and DP_cal makes the same trigger decisions as the
-evaluation-sized types in all 10 models. Badly chosen types do matter: a wrapping 14-bit
-score accumulator loses 11.919 pp TT under the PD controller. The full trigger synthesises on
-xcku5p at II=1. In the sequential design the saturating score stage, not the network, dominated
-the latency (14 of 21 cycles at 5 ns); the bit-exact tree form cut it to 3 cycles, so the full
-trigger takes 10 cycles (50 ns) at 5 ns, uses
-4454 LUT / 3722 FF / 80 DSP after Vivado synthesis, and routes with 0.982 ns slack (248.9 MHz).
-All hardware numbers are synthesis/implementation/RTL-simulation estimates, not hardware.
+**Answer.**
+
+- **Reference model, DP_main (paired against float).** Background rate at the float cut 100.01 kHz
+  (same as float); matched-rate dTT / dAA -0.043 / -0.009 pp; PD-controller final cumulative
+  dTT / dAA -0.028 / -0.005 pp; 28 of 4156 selected background events change at the float cut.
+- **Silent failure.** A wrapping 14-bit score accumulator (SSE_wrap14) loses 11.919 pp TT under the
+  PD controller: high-score events wrap to low scores instead of saturating. The PD-controlled
+  background rate stays normal (mean 82.32 kHz against 81.80 kHz for float), so rate monitoring
+  would not reveal the efficiency loss.
+- **Tree score stage.** A bit-exact tree form of the saturating score stage cuts the DP_main trigger
+  latency at 5 ns from 21 cycles (105 ns) to 10 cycles (50 ns), II = 1, on xcku5p (estimates, not
+  hardware).
+- **Exactness chain.** Python -> ROOT C++ engine -> CUDA/CPU integer emulation -> HLS C-simulation
+  -> RTL co-simulation agree with 0 mismatches at every step. The steps up to HLS C-simulation
+  cover all events; RTL co-simulation covers 2,000 selected vectors per run (top-score background,
+  saturated-jet and random events).
+- **Robustness over 10 models (Phase 7).** The training-sized recipe DP_cal is equivalent to float
+  within calibration uncertainty in 7 of 10 models; the pre-registered H1 (all 10) is not
+  supported (seed2 fails 6 of 7 metrics; seed3 and seed8 fail matched AA narrowly). Training-sized
+  (DP_cal) and oracle-sized (DP_main_oracle) types make identical decisions at every threshold
+  checked, although their scores differ at and above 655.36. The pattern that lower-score-scale
+  models show larger effects is exploratory and confounded with latent usage.
+
+Full write-up, interpretation and the source of every number: [docs/REPORT.md](docs/REPORT.md).
 
 ## Headline numbers
 
@@ -118,7 +121,8 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
 
 - Hardware results are HLS C synthesis, Vivado synthesis and implementation, and RTL
   co-simulation on xcku5p only. Nothing ran on FPGA hardware.
-- xcku5p (Kintex UltraScale+) is not a CMS L1 part; CMS uses Virtex UltraScale+.
+- xcku5p (Kintex UltraScale+) is not a CMS L1 part; CMS L1 trigger hardware uses Virtex-family
+  FPGAs (not Kintex).
 - Timing is out-of-context: register-to-register paths only, I/O not constrained.
 - Fmax is 1 / (period - WNS) at one constrained period (5 ns or 2.778 ns).
 - The Phase 1B-6 integer bits were profiled on the evaluation events, signal samples included

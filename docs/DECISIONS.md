@@ -164,6 +164,27 @@ DP_cal scores on all 4,998,652 events; RTL co-simulation on the same 2,000 Phase
 mismatches. Results in results/phase7/dpcal_hw.csv. Type widths differ per model, so this is not a
 cross-model hardware claim.
 
+**D32.** (2026-11-29, written before any run) Bounded accumulators for DP_cal, reference model only.
+Hypothesis: saturating accumulator-path arithmetic in DP_cal (bias cast, product casts, partial
+sums, all AP_SAT) prevents parallel accumulation and causes the extra network latency (19 HLS
+cycles against 5 for DP_main, D31); statically bounded wrapping accumulators (DP_cal_boundacc:
+DP_cal's fractional bits and rounding, AP_WRAP, signed integer bits floor(log2 B) + 2 from a
+data-free worst-case bound B) remove it while staying provably overflow-free. Alternatives:
+saturation at the layer results / ReLU outputs, or HLS scheduling changes due to the widths.
+Gates: exact saturation counts reproduce DP_cal bit for bit; DP_cal_boundacc score differences
+only on events with accumulator-path saturation in DP_cal; RTL co-simulation 0 mismatches.
+Ablation DP_cal_wrapall (every network type AP_WRAP, DP_cal widths) is not a safe design.
+Outcome: supported. Bound B = 22005.7 (enc) and 3939.5 (dec) gives ap_fixed<18,16> and
+ap_fixed<15,13> AP_RND AP_WRAP accumulators (results/phase7/boundacc_bound.md). The instrumented
+emulation reproduces DP_cal exactly and finds 0 accumulator-path saturations on all 4,998,652 events
+(S empty; 5 enc result-cast saturations, score already at the SSE maximum;
+results/phase7/dpcal_saturation.csv). DP_cal_boundacc equals DP_cal on every event (D empty, 0
+decision mismatches at every threshold; results/phase7/boundacc_vs_dpcal.csv); RTL cosim 0
+mismatches. Network 19 -> 6 HLS cycles (DP_main 5, DP_cal_wrapall 5), trigger 24 -> 11 cycles at 5 ns,
+4643 LUT / 3565 FF / 80 DSP, WNS 0.757 ns (results/phase7/dpcal_hw.csv). The HLS schedule shows a
+26-add serial chain through the saturation selects in DP_cal's enc layer against 7-8 for the others.
+Reference model only.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

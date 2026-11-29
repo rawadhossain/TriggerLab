@@ -1,0 +1,4 @@
+model,array,n_events,D_score_diff,S_acc_path_saturation,D_and_S,D_outside_S,max_abs_score_diff,mismatch_float_cut,mismatch_own_matched_cut,mismatch_const_chunks,const_cuts_identical,mismatch_pd_a_chunks,pd_a_cuts_identical,mismatch_pd_b_chunks,pd_b_cuts_identical
+ref,bkg,1662241,0,0,0,0,0.0,0,0,0,True,0,True,0,True
+ref,tt,2233999,0,0,0,0,0.0,0,0,0,True,0,True,0,True
+ref,aa,1102412,0,0,0,0,0.0,0,0,0,True,0,True,0,True

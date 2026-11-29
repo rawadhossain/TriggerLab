@@ -159,7 +159,9 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
   (sigma_cal) is estimated from data and treated as fixed.
 - The hardware numbers above are for DP_main. DP_cal was synthesised for the reference model only
   (`results/phase7/dpcal_hw.csv`: 24 cycles / 120 ns at 5 ns, 7013 LUT / 5631 FF / 80 DSP); type
-  widths differ per model, so this is not a cross-model hardware claim.
+  widths differ per model, so this is not a cross-model hardware claim. With statically bounded
+  wrapping accumulators (DP_cal_boundacc, data-free bound) the reference model's DP_cal takes 11
+  cycles / 55 ns with scores bit-identical to DP_cal on all events (`results/phase7/boundacc_vs_dpcal.csv`).
 - HLS LUT estimates are 2.5-3.3x Vivado's post-synthesis LUT count for the DP points
   (about 1.0x for wide); quote the Vivado numbers.
 

@@ -1,3 +1,5 @@
-run,point,score_stage,clock_ns,latency_cycles,latency_ns,ii,synth_LUT,synth_FF,synth_DSP,route_WNS_ns,route_fmax_mhz,route_no_errors,csim_mismatches,cosim_vectors,cosim_rtl_vs_csim_mismatches,cosim_latency,cosim_ii
-p5_DP_cal_ref_tree_5ns,DP_cal_ref,tree,5,24,120.0,1,7013,5631,80,1.254,267.0,True,0,2000,0,24,1
-p5_DP_main_tree_5ns,DP_main,tree,5,10,50.0,1,4454,3722,80,0.982,248.9,True,0,2000,0,10,1
+run,point,score_stage,clock_ns,latency_cycles,latency_ns,ii,synth_LUT,synth_FF,synth_DSP,route_WNS_ns,route_fmax_mhz,route_no_errors,csim_mismatches,cosim_vectors,cosim_rtl_vs_csim_mismatches,cosim_latency,cosim_ii,network_latency_cycles,note
+p5_DP_cal_ref_tree_5ns,DP_cal_ref,tree,5,24,120.0,1,7013,5631,80,1.254,267.0,True,0,2000,0,24,1,19,
+p5_DP_main_tree_5ns,DP_main,tree,5,10,50.0,1,4454,3722,80,0.982,248.9,True,0,2000,0,10,1,5,
+p5_DP_cal_boundacc_tree_5ns,DP_cal_boundacc,tree,5,11,55.0,1,4643,3565,80,0.757,235.7,True,0,2000,0,11,1,6,csim_mismatches = score differences vs DP_cal (results/phase7/boundacc_vs_dpcal.csv)
+p5_DP_cal_wrapall_tree_5ns,DP_cal_wrapall,tree,5,10,50.0,1,4427,3482,80,,,,0,,,,,5,ablation (not a safe design); synthesis only; csim_mismatches = differences vs DP_cal

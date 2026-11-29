@@ -1,0 +1,106 @@
+{
+ "ref": {
+  "DP_cal_boundacc": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_SAT,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_SAT,0>",
+    "enc.accum": "ap_fixed<18,16,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_SAT,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_SAT,0>",
+    "dec.accum": "ap_fixed<15,13,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_SAT>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_SAT>",
+    "diff_t": "ap_fixed<15,11,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_RND,AP_SAT>"
+   },
+   "bound": {
+    "enc": {
+     "dpcal_accum": "ap_fixed<15,13,AP_RND,AP_SAT,0>",
+     "boundacc_accum": "ap_fixed<18,16,AP_RND,AP_WRAP,0>",
+     "input_type": "ap_fixed<17,12,AP_RND,AP_SAT,0>",
+     "xmax": 2048.0,
+     "lsb_acc": 0.25,
+     "allowance": 3.25,
+     "B": 22005.68359375,
+     "B_per_neuron": [
+      19741.828125,
+      22005.68359375
+     ],
+     "argmax_neuron": 1,
+     "sum_abs_w_argmax": 10.7421875,
+     "abs_b_argmax": 2.43359375
+    },
+    "dec": {
+     "dpcal_accum": "ap_fixed<16,14,AP_RND,AP_SAT,0>",
+     "boundacc_accum": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+     "input_type": "ap_fixed<14,12,AP_RND,AP_SAT,0>",
+     "xmax": 2047.75,
+     "lsb_acc": 0.25,
+     "allowance": 0.375,
+     "B": 3939.4951171875,
+     "B_per_neuron": [
+      872.2685546875,
+      744.2841796875,
+      2708.8984375,
+      97.09765625,
+      121.4189453125,
+      624.298828125,
+      369.564453125,
+      449.828125,
+      1629.4033203125,
+      910.9365234375,
+      1128.39453125,
+      3939.4951171875,
+      728.3916015625,
+      832.2890625,
+      1128.2373046875,
+      168.6162109375,
+      40.7919921875,
+      355.60546875,
+      1000.5107421875,
+      464.376953125,
+      840.6943359375,
+      592.794921875,
+      504.7587890625,
+      1008.513671875,
+      77.1728515625
+     ],
+     "argmax_neuron": 11,
+     "sum_abs_w_argmax": 1.91015625,
+     "abs_b_argmax": 27.59765625
+    }
+   }
+  },
+  "DP_cal_wrapall": {
+   "network_defines_h": {
+    "x.result": "ap_fixed<17,12,AP_RND,AP_WRAP,0>",
+    "enc.result": "ap_fixed<14,12,AP_RND,AP_WRAP,0>",
+    "relu.result": "ap_fixed<14,12,AP_RND,AP_WRAP,0>",
+    "dec.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "relu_1.result": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "enc.weight": "ap_fixed<12,4,AP_RND,AP_WRAP,0>",
+    "enc.bias": "ap_fixed<14,6,AP_RND,AP_WRAP,0>",
+    "enc.accum": "ap_fixed<15,13,AP_RND,AP_WRAP,0>",
+    "dec.weight": "ap_fixed<11,3,AP_RND,AP_WRAP,0>",
+    "dec.bias": "ap_fixed<15,7,AP_RND,AP_WRAP,0>",
+    "dec.accum": "ap_fixed<16,14,AP_RND,AP_WRAP,0>"
+   },
+   "score": {
+    "input_t": "ap_fixed<17,12,AP_RND,AP_WRAP>",
+    "xhat_t": "ap_fixed<15,13,AP_RND,AP_WRAP>",
+    "diff_t": "ap_fixed<15,11,AP_RND,AP_SAT>",
+    "sq_t": "ap_ufixed<22,18,AP_RND,AP_SAT>",
+    "sse_t": "ap_ufixed<22,18,AP_RND,AP_SAT>"
+   },
+   "note": "ablation, not a safe design: every network type AP_WRAP at DP_cal widths"
+  }
+ }
+}

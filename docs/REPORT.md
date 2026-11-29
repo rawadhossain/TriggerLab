@@ -256,9 +256,54 @@ co-simulation on the same 2,000 Phase 5 vectors gave 0 mismatches.
 The extra latency is in the network module: 19 HLS cycles against 5 for DP_main, and 4361 against
 2080 post-synthesis LUTs (score stage 3 cycles in both). The network types of DP_cal are as wide
 as DP_main's or up to 2 bits narrower, but saturate (AP_SAT, amendment 1) where DP_main's wrap,
-so the extra cost is attributable to the saturation logic rather than to wider types (inferred
-from the type comparison; no separate wrap-only DP_cal build was run). Type widths differ per model,
-so this is not a cross-model hardware claim.
+so the extra cost points to the saturation logic rather than to wider types; the next paragraph
+tests this. Type widths differ per model, so this is not a cross-model hardware claim.
+
+Bounded accumulators (D32, reference model only). In the generated firmware, hls4ml's dense_latency
+casts the bias and every full-precision product to accum_t (AP_RND: floor(v + LSB/2), ties toward
++inf), adds on accum_t's grid (exact before overflow handling, here AP_SAT) in input order, and casts
+the sum to the result type (nnet_dense_latency.h:42-66, nnet_mult.h:70-73, ap_fixed_base.h:367-380 and
+657-765). A data-free worst-case bound, B = max over neurons of sum |w| Xmax + |b| + (n_in + 1) LSB/2
+from the quantised weights and the input types, bounds every partial sum: 22005.7 for enc and 3939.5
+for dec, giving wrapping accumulators ap_fixed<18,16> and ap_fixed<15,13> (AP_RND, AP_WRAP;
+DP_cal: <15,13> and <16,14>, AP_SAT) that cannot overflow (results/phase7/boundacc_bound.md). This is
+DP_cal_boundacc; all other types stay as in DP_cal. An instrumented copy of the Phase 4 integer
+emulation, which reproduces the DP_cal scores bit for bit on all 4,998,652 events, counts 0
+saturations on the accumulator path (bias, product and partial-sum casts) in every sample, so the
+set S of events with accumulator-path saturation is empty; the only saturations are 5 enc result casts
+(4 TT and 1 AA events, all with the score already at the SSE maximum 10485.7575; ReLU casts 0;
+results/phase7/dpcal_saturation.csv). DP_cal_boundacc's trigger_top C-simulation equals DP_cal on
+every event (D, events with any score difference, is empty, so D is a subset of S), with 0 decision
+mismatches at the float cut, the matched cut and every per-chunk cut of the constant menu and both PD
+rules (results/phase7/boundacc_vs_dpcal.csv). RTL co-simulation on the same 2,000 vectors: 0
+mismatches.
+
+| Tree, 5 ns | Network HLS cycles | Total latency | Post-synth LUT / FF / DSP | Network LUT (Vivado) | Post-route WNS / Fmax |
+|---|---|---|---|---|---|
+| DP_main | 5 | 10 cyc / 50 ns | 4454 / 3722 / 80 | 2080 | 0.982 ns / 248.9 MHz |
+| DP_cal | 19 | 24 cyc / 120 ns | 7013 / 5631 / 80 | 4361 | 1.254 ns / 267.0 MHz |
+| DP_cal_boundacc | 6 | 11 cyc / 55 ns | 4643 / 3565 / 80 | 2147 | 0.757 ns / 235.7 MHz |
+| DP_cal_wrapall (ablation, not a safe design) | 5 | 10 cyc / 50 ns | 4427 / 3482 / 80 | 1932 | synthesis only |
+
+Schedule evidence (HLS verbose schedule reports of the enc dense module,
+dense_latency_..._config2_s.verbose.sched.rpt, copied to /mnt/f/triggerlab_hls/<run>/sched/).
+Direct: the pipeline depth (line 73) is 2 for DP_main, 14 for DP_cal, 3 for DP_cal_boundacc and 2 for
+DP_cal_wrapall. Direct: in DP_cal, each accumulation add (e.g. line 284, add_ln58) is followed by the
+saturation selects on its result (lines 295-297) and the next add takes the selected value as an
+operand (line 315, add_ln58_50 = add %select_ln58_2, ...). Derived from the same reports (longest
+dependency path of add operations, counted by a one-off script over the operation operands): 26
+adds for DP_cal (25 products plus the bias, a serial chain) against 7 (DP_main), 8 (DP_cal_boundacc)
+and 7 (DP_cal_wrapall), which include the adds inside the constant multiplications. That these short
+paths are tree-like reassociations is inference: the reports show reordered operands (e.g.
+DP_cal_boundacc lines 426-428) but no explicit tree structure. The dec layer has 2 inputs and a short
+path (depth 4) in all four. Inference: the one remaining network cycle of DP_cal_boundacc over
+DP_main and DP_cal_wrapall comes from the saturating casts it keeps (inputs, layer results).
+
+Verdict: the accumulator-path hypothesis is supported. With statically bounded wrapping accumulators
+the network returns to 6 HLS cycles (DP_main 5) and the trigger to 11 cycles (55 ns), with scores and
+decisions bit-identical to DP_cal on all events. Sizing accumulators by worst-case bit growth is a
+standard technique; the result here is the measured cost of saturating accumulators in this trigger
+(14 extra cycles) and a bit-exact, data-free alternative, for the reference model only.
 
 Selected sets (descriptive). The DP_cal-versus-float background Jaccard (0.984 to 0.9995) lies
 inside the float-versus-float-resampled range in every model (5th-95th percentile about 0.97 to
@@ -347,8 +392,9 @@ and passes.
   confound (for example by reporting latent activity per model, or by adding models with
   controlled latent use).
 - Separating score scale from latent usage.
-- Hardware cost of DP_cal beyond the reference model, where saturating every network type cost
-  14 extra network cycles (24 against 10 cycles in total).
+- Bounded wrapping accumulators (DP_cal_boundacc) for the other nine models: the bound and the
+  saturation and equality checks are per model; only the reference model was built (11 cycles
+  against 24 for DP_cal, Section 3.8).
 - RL / GFPO controllers (Ding et al.) driven by fixed-point scores.
 - Quantisation-aware training (QAT) for narrower types.
 - Synthesis on a Virtex UltraScale+ part as used by CMS, with I/O-constrained implementation.
@@ -379,6 +425,11 @@ and passes.
 | DP_cal vs DP_main_oracle: 0 decision mismatches, differences at >= 655.36 | results/phase7/dpcal_vs_oracle.csv |
 | DP_cal (ref) hardware next to DP_main tree 5 ns | results/phase7/dpcal_hw.csv |
 | DP_cal (ref) C-sim equality, network / score module split | build/phase7/dpcal_hw/csim_summary.json, synth_summary.csv, vivado_hierarchy.csv |
+| DP_cal_boundacc bound and types | results/phase7/boundacc_bound.md, results/phase7/boundacc_types.json |
+| DP_cal saturation counts (S) | results/phase7/dpcal_saturation.csv |
+| DP_cal_boundacc vs DP_cal (D, decision mismatches) | results/phase7/boundacc_vs_dpcal.csv |
+| DP_cal_boundacc / wrapall hardware, network cycles | results/phase7/dpcal_hw.csv; network LUT: build/phase7/boundacc/vivado_hierarchy.csv |
+| Schedule evidence (pipeline depth, chain) | /mnt/f/triggerlab_hls/<run>/sched/*.verbose.sched.rpt |
 | Jaccard vs float-vs-float resampled | results/phase7/jaccard.csv |
 | Spearman correlations, latent activity | results/phase7/exploratory_scale.json |
 | Group diagnostic (seed7, seed1, seed2) | results/phase7/exploratory_groups.csv |

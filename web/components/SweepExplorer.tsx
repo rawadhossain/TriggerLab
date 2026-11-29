@@ -5,6 +5,8 @@ import { useId, useState } from "react";
 import { scaleLinear, scaleLog } from "d3-scale";
 import { line } from "d3-shape";
 import sweep from "@/public/data/sweep.json";
+import { exp10, px, rounded } from "@/lib/svg";
+import { AXIS_NAMES } from "@/lib/names";
 
 type Metric = "bkg_flips" | "tt_flips" | "aa_flips";
 type Config = (typeof sweep.configs)[number] & { wF?: number; aF?: number; rounding?: string };
@@ -12,7 +14,7 @@ const CONFIGS = sweep.configs as Config[];
 const METRICS: { key: Metric; label: string }[] = [
   { key: "bkg_flips", label: "Background flips" },
   { key: "tt_flips", label: "TT flips" },
-  { key: "aa_flips", label: "HToAATo4B flips" },
+  { key: "aa_flips", label: "AA flips" },
 ];
 const WIDE = CONFIGS.find((c) => c.name === "wide");
 if (!WIDE) throw new Error("sweep.json: no wide config");
@@ -29,7 +31,7 @@ function Heatmap({ metric }: { metric: Metric }) {
   const lo = Math.log(Math.min(...vals));
   const hi = Math.log(Math.max(...vals));
   // 8 % to 60 % of the accent over the surface keeps --text readable on every cell in both themes.
-  const mix = (v: number) => 8 + 52 * ((Math.log(v) - lo) / (hi - lo || 1));
+  const mix = (v: number) => px(8 + 52 * ((Math.log(v) - lo) / (hi - lo || 1)));
   const activeCell = cells.find((c) => c.name === selected) ?? cells[0];
 
   const cell = (c: Config | undefined) => {
@@ -56,11 +58,11 @@ function Heatmap({ metric }: { metric: Metric }) {
   };
   return (
     <div>
-      <table className="w-full table-fixed border-collapse" aria-label={`Joint weight and activation precision grid (Axis C): ${METRICS.find((m) => m.key === metric)!.label}, truncation`}>
+      <table className="w-full table-fixed border-collapse" aria-label={`Joint weight and activation precision grid: ${METRICS.find((m) => m.key === metric)!.label}, truncation`}>
         <thead>
           <tr>
             <th scope="col" className="w-[78px] pb-2 text-left text-[12px] font-normal text-muted md:w-[104px]">
-              <span className="mono">wF \ aF</span>
+              <span>weight \ activation bits</span>
             </th>
             {aFs.map((a) => (
               <th key={a} scope="col" className="mono pb-2 text-[12px] font-normal text-muted">
@@ -83,18 +85,17 @@ function Heatmap({ metric }: { metric: Metric }) {
       {activeCell && (
         <div className="mt-4 rounded-lg border border-rule bg-bg px-4 py-3 text-[13px] leading-5 text-text-2" aria-live="polite">
           <span className="font-medium text-text">
-            Weight precision {activeCell.wF} fractional bits × Activation precision {activeCell.aF} fractional bits
+            Weights {activeCell.wF} and activations {activeCell.aF} fractional bits
           </span>{" "}
           (<span className="mono text-[12px] text-muted">{activeCell.name}</span>):{" "}
           <span className="mono text-text">{n(activeCell[metric])}</span> decision flips (against{" "}
-          <span className="mono text-text">{n(WIDE![metric])}</span> in the high-precision reference); background rate{" "}
+          <span className="mono text-text">{n(WIDE![metric])}</span> for the wide control); background rate{" "}
           <span className="mono text-text">{activeCell.bkg_rate_khz_fixed.toFixed(2)} kHz</span>.
         </div>
       )}
       {rnd && (
         <p className="mt-3 text-[13px] leading-5 text-text-2">
-          Switching from truncation (<span className="mono">AP_TRN</span>) to round-to-nearest (<span className="mono">AP_RND</span>) at{" "}
-          <span className="mono">wF = {rnd.wF}</span>, <span className="mono">aF = {rnd.aF}</span> changes flips from{" "}
+          Switching from truncation to rounding to nearest at {rnd.wF} weight and {rnd.aF} activation fractional bits changes flips from{" "}
           <span className="mono text-text">{n(cells.find((c) => c.wF === rnd.wF && c.aF === rnd.aF)![metric])}</span> to{" "}
           <span className="mono text-text">{n(rnd[metric])}</span>.
         </p>
@@ -104,56 +105,57 @@ function Heatmap({ metric }: { metric: Metric }) {
 }
 
 const AXES: { axis: string; title: string; xLabel: string }[] = [
-  { axis: "A", title: "Axis A — Weight and bias precision (fractional bits)", xLabel: "weight fractional bits (wF)" },
-  { axis: "B", title: "Axis B — Activation precision (fractional bits)", xLabel: "activation fractional bits (aF)" },
-  { axis: "D", title: "Axis D — Score-stage precision (fractional bits)", xLabel: "score fractional bits (F)" },
-  { axis: "D_cap", title: "Axis D_cap — Saturating SSE ceiling (integer bits)", xLabel: "SSE integer bits (cap = 2^bits)" },
+  { axis: "A", title: `${AXIS_NAMES.A} · fractional bits`, xLabel: "weight and bias fractional bits" },
+  { axis: "B", title: `${AXIS_NAMES.B} · fractional bits`, xLabel: "activation fractional bits" },
+  { axis: "D", title: `${AXIS_NAMES.D} · fractional bits`, xLabel: "score-stage fractional bits" },
+  { axis: "D_cap", title: `${AXIS_NAMES.D_cap} · integer bits`, xLabel: "accumulator integer bits (ceiling 2^bits)" },
 ];
 
 function SmallChart({ axis, metric, w }: { axis: string; metric: Metric; w: number }) {
   const pts = CONFIGS.filter((c) => c.axis === axis).map((c) => ({ x: Number(c.x), y: c[metric] }));
-  const ml = 44;
+  const ml = 48;
   const mr = 12;
-  const top = 12;
+  const top = 20;
   const ph = 120;
-  const h = top + ph + 34;
-  const x = scaleLinear().domain([Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))]).range([ml, w - mr]);
+  const h = top + ph + 40;
+  // The ceiling axis has settings 12, 13, 14, 16, 32: equal spacing keeps their labels apart.
+  const xs = pts.map((p) => p.x);
+  const lin = rounded(scaleLinear().domain([Math.min(...xs), Math.max(...xs)]).range([ml, w - mr]));
+  const step = (w - mr - ml) / Math.max(1, xs.length - 1);
+  const x = axis === "D_cap" ? (v: number) => px(ml + xs.indexOf(v) * step) : lin;
   const all = [...pts.map((p) => p.y), WIDE![metric]];
-  const y = scaleLog().domain([Math.min(...all), Math.max(...all)]).nice().range([top + ph, top]);
+  const y = rounded(scaleLog().domain([Math.min(...all), Math.max(...all)]).nice().range([top + ph, top]));
   const d = line<{ x: number; y: number }>().x((p) => x(p.x)).y((p) => y(p.y))(pts) ?? "";
-  const yTicks = y.ticks().filter((t) => Number.isInteger(Math.log10(t)));
+  const yTicks = y.ticks().filter((t) => Math.abs(Math.log10(t) - exp10(t)) < 1e-9);
   const wy = y(WIDE![metric]);
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" aria-hidden className="block overflow-visible">
       {yTicks.map((t) => (
         <g key={t}>
           <line x1={ml} x2={w - mr} y1={y(t)} y2={y(t)} stroke="var(--rule)" />
-          <text x={ml - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted font-mono text-[10px]">
-            {t >= 1000 ? `1e${Math.log10(t)}` : t}
+          <text x={ml - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted font-mono text-[12px]">
+            {t >= 1000 ? `1e${exp10(t)}` : t}
           </text>
         </g>
       ))}
       <line x1={ml} x2={w - mr} y1={wy} y2={wy} stroke="var(--float)" strokeDasharray="4 3" />
-      <text x={ml + 4} y={wy - 5} className="fill-text-2 font-mono text-[10px]">
-        wide
-      </text>
       <path d={d} fill="none" stroke="var(--fixed)" strokeWidth={1.75} strokeDasharray="5 3" />
       {pts.map((p) => (
         <rect key={p.x} x={x(p.x) - 3} y={y(p.y) - 3} width={6} height={6} fill="var(--fixed)" />
       ))}
       {pts.map((p) => (
-        <text key={`t${p.x}`} x={x(p.x)} y={top + ph + 16} textAnchor="middle" className="fill-muted font-mono text-[10px]">
+        <text key={`t${p.x}`} x={x(p.x)} y={top + ph + 18} textAnchor="middle" className="fill-muted font-mono text-[12px]">
           {p.x}
         </text>
       ))}
-      <text x={w - mr} y={top + ph + 30} textAnchor="end" className="fill-muted font-mono text-[10px]">
+      <text x={w - mr} y={top + ph + 36} textAnchor="end" className="fill-muted text-[12px]">
         {AXES.find((a) => a.axis === axis)!.xLabel}
       </text>
     </svg>
   );
 }
 
-export function SweepExplorer({ part }: { part: "heatmap" | "axes" }) {
+export function SweepExplorer({ part, axes }: { part: "heatmap" | "axes"; axes?: string[] }) {
   const [metric, setMetric] = useState<Metric>("bkg_flips");
   const id = useId();
   const selector = (
@@ -180,9 +182,10 @@ export function SweepExplorer({ part }: { part: "heatmap" | "axes" }) {
     <div>
       {selector}
       <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
-        {AXES.map((a) => (
+        {AXES.filter((a) => !axes || axes.includes(a.axis)).map((a) => (
           <div key={a.axis}>
-            <p className="mb-2 text-[14px] leading-5 text-text">{a.title}</p>
+            <h4 className="text-[16px] leading-6 font-medium text-text">{a.title}</h4>
+            <p className="mb-2 text-[13px] leading-5 text-muted">Dashed line: wide control</p>
             <SmallChart axis={a.axis} metric={metric} w={400} />
             <div className="sr-only">
               <table>

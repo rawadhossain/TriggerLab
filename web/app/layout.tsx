@@ -10,7 +10,19 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--f
 export const metadata: Metadata = {
   title: "TriggerLab",
   description:
-    "Does an anomaly-detection Level-1 trigger keep its rate and signal efficiency when its autoencoder runs in FPGA fixed-point arithmetic? An interactive write-up of one study.",
+    "An anomaly-detection trigger on CMS open data, moved from floating point into FPGA fixed-point arithmetic and checked bit by bit.",
+  openGraph: {
+    title: "What changes when a particle-physics trigger computes with fewer bits",
+    description:
+      "An open-data study of an LHC anomaly-detection trigger moved into FPGA fixed-point arithmetic, with every implementation checked bit by bit and the hardware latency estimated.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "What changes when a particle-physics trigger computes with fewer bits",
+    description:
+      "An open-data study of an LHC anomaly-detection trigger moved into FPGA fixed-point arithmetic, with every implementation checked bit by bit and the hardware latency estimated.",
+  },
 };
 
 export const viewport: Viewport = {

@@ -4,6 +4,7 @@ import { line } from "d3-shape";
 import { scaleLinear } from "d3-scale";
 import replay from "@/public/data/replay.json";
 import { h, minus } from "@/lib/data";
+import { rounded } from "@/lib/svg";
 
 type Key = "float" | "SSE_wrap14" | "DP_main";
 type Series = (typeof replay.series)["float"];
@@ -12,8 +13,8 @@ export const N_CHUNKS = S.float.rate_khz.length;
 
 const STYLE: Record<Key, { stroke: string; width: number; dash?: string; label: string }> = {
   float: { stroke: "var(--float)", width: 1, label: "float" },
-  DP_main: { stroke: "var(--fixed)", width: 2, dash: "5 3", label: "DP_main" },
-  SSE_wrap14: { stroke: "var(--warn)", width: 2.25, dash: "0.5 4", label: "SSE_wrap14, wraps" },
+  DP_main: { stroke: "var(--fixed)", width: 2, dash: "5 3", label: "reference design" },
+  SSE_wrap14: { stroke: "var(--warn)", width: 2.25, dash: "0.5 4", label: "wrapping" },
 };
 
 function Marker({ k, x, y }: { k: Key; x: number; y: number }) {
@@ -65,17 +66,21 @@ export function ReplayChart({
   const height = top2 + panelH + 36;
   const n = Math.max(1, Math.min(count, N_CHUNKS));
 
-  const x = scaleLinear().domain([0, N_CHUNKS - 1]).range([ml, width - mr]);
+  const x = rounded(scaleLinear().domain([0, N_CHUNKS - 1]).range([ml, width - mr]));
   const allRates = keys.flatMap((k) => S[k].rate_khz);
   const allTT = keys.flatMap((k) => S[k].cum_tt);
-  const yRate = scaleLinear()
-    .domain([Math.min(...allRates), Math.max(...allRates)])
-    .nice(4)
-    .range([top1 + panelH, top1]);
-  const yTT = scaleLinear()
-    .domain([Math.min(...allTT), Math.max(...allTT)])
-    .nice(4)
-    .range([top2 + panelH, top2]);
+  const yRate = rounded(
+    scaleLinear()
+      .domain([Math.min(...allRates), Math.max(...allRates)])
+      .nice(4)
+      .range([top1 + panelH, top1]),
+  );
+  const yTT = rounded(
+    scaleLinear()
+      .domain([Math.min(...allTT), Math.max(...allTT)])
+      .nice(4)
+      .range([top2 + panelH, top2]),
+  );
 
   const path = (vals: number[], y: (v: number) => number) =>
     line<number>()
@@ -96,7 +101,7 @@ export function ReplayChart({
         {yScale.ticks(4).map((t) => (
           <g key={t}>
             <line x1={ml} x2={width - mr + 8} y1={yScale(t)} y2={yScale(t)} stroke="var(--rule)" />
-            <text x={ml - 8} y={yScale(t)} dy="0.32em" textAnchor="end" className="fill-muted font-mono text-[11px]">
+            <text x={ml - 8} y={yScale(t)} dy="0.32em" textAnchor="end" className="fill-muted font-mono text-[12px]">
               {t}
             </text>
           </g>
@@ -121,10 +126,10 @@ export function ReplayChart({
               x={x(last) + 10}
               y={labelY[i]}
               dy="0.32em"
-              className="font-mono text-[11px]"
+              className="font-mono text-[12px]"
               fill={k === "float" ? "var(--text-2)" : STYLE[k].stroke}
             >
-              {narrow && k === "SSE_wrap14" ? "wrap14" : STYLE[k].label}
+              {STYLE[k].label}
             </text>
           </g>
         ))}
@@ -164,11 +169,11 @@ export function ReplayChart({
         </g>
       )}
       {xTicks.map((t) => (
-        <text key={t} x={x(t - 1)} y={top2 + panelH + 20} textAnchor="middle" className="fill-muted font-mono text-[11px]">
+        <text key={t} x={x(t - 1)} y={top2 + panelH + 20} textAnchor="middle" className="fill-muted font-mono text-[12px]">
           {t}
         </text>
       ))}
-      <text x={width - mr + 8} y={top2 + panelH + 20} textAnchor="end" className="fill-muted font-mono text-[11px]">
+      <text x={width - mr + 8} y={top2 + panelH + 20} textAnchor="end" className="fill-muted font-mono text-[12px]">
         chunk
       </text>
     </svg>

@@ -4,22 +4,24 @@ import { useId, useState } from "react";
 import { scaleLinear } from "d3-scale";
 import forest from "@/public/data/robustness_forest.json";
 import { minus } from "@/lib/data";
+import { rounded } from "@/lib/svg";
+import { modelName } from "@/lib/names";
 
 type Row = (typeof forest.rows)[number];
 const VARIANTS = [
-  { key: "DP_cal", label: "DP_cal", note: "calibrated, training-sized (H1)" },
-  { key: "wide40", label: "wide40", note: "high-precision control, expected to pass" },
-  { key: "wrap14", label: "wrap14", note: "14-bit wrapping control, expected to fail" },
+  { key: "DP_cal", label: "Calibrated design", note: "the tested recipe" },
+  { key: "wide40", label: "Wide control, 40 bits", note: "expected to pass" },
+  { key: "wrap14", label: "14-bit wrapping control", note: "expected to fail" },
 ] as const;
 
 const METRIC_LABEL: Record<string, string> = {
-  rate: "Rate at float threshold",
-  tt_matched: "Matched-rate dTT",
-  aa_matched: "Matched-rate dAA",
-  pd_a_tt: "Fixed-gain PD (PD(a)) dTT",
-  pd_a_aa: "Fixed-gain PD (PD(a)) dAA",
-  pd_b_tt: "Scale-adjusted PD (PD(b)) dTT",
-  pd_b_aa: "Scale-adjusted PD (PD(b)) dAA",
+  rate: "Rate at the float threshold",
+  tt_matched: "TT efficiency at matched rate",
+  aa_matched: "AA efficiency at matched rate",
+  pd_a_tt: "TT, controller with fixed gain",
+  pd_a_aa: "AA, controller with fixed gain",
+  pd_b_tt: "TT, controller with scaled gain",
+  pd_b_aa: "AA, controller with scaled gain",
 };
 
 function rowsFor(variant: string, metric: string): Row[] {
@@ -62,13 +64,13 @@ function Chart({
   onSelectModel: (m: string) => void;
 }) {
   const narrow = width < 480;
-  const labelW = narrow ? 50 : 72;
+  const labelW = narrow ? 64 : 80;
   const verdictW = narrow ? 40 : 48;
   const rowH = narrow ? 28 : 32;
   const top = 8;
   const rows = rowsFor(variant, metric);
   const d = domainFor(metric);
-  const x = scaleLinear().domain([-d, d]).range([labelW, width - verdictW - 12]);
+  const x = rounded(scaleLinear().domain([-d, d]).range([labelW, width - verdictW - 12]));
   const [lo, hi] = x.domain();
   const height = top + rows.length * rowH + 40;
   const clip = (v: number) => Math.min(hi, Math.max(lo, v));
@@ -80,13 +82,13 @@ function Chart({
       {ticks.map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={top} y2={top + rows.length * rowH} stroke={t === 0 ? "var(--rule-strong)" : "var(--rule)"} />
-          <text x={x(t)} y={top + rows.length * rowH + 18} textAnchor="middle" className="fill-muted font-mono text-[11px]">
+          <text x={x(t)} y={top + rows.length * rowH + 18} textAnchor="middle" className="fill-muted font-mono text-[12px]">
             {minus(String(t))}
           </text>
         </g>
       ))}
-      <text x={x(0)} y={top + rows.length * rowH + 36} textAnchor="middle" className="fill-muted font-mono text-[11px]">
-        {`${variant} − float [${unit}]`}
+      <text x={x(0)} y={top + rows.length * rowH + 36} textAnchor="middle" className="fill-muted font-mono text-[12px]">
+        {`fixed point minus float [${unit}]`}
       </text>
       {rows.map((r, i) => {
         const cy = top + i * rowH + rowH / 2;
@@ -109,8 +111,8 @@ function Chart({
             {[-r.sigma_cal, r.sigma_cal].filter((v) => v >= lo && v <= hi).map((v) => (
               <line key={v} x1={x(v)} x2={x(v)} y1={cy - 9} y2={cy + 9} stroke="var(--muted)" strokeWidth={1} />
             ))}
-            <text x={4} y={cy} dy="0.32em" className={`font-mono text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
-              {r.model}
+            <text x={4} y={cy} dy="0.32em" className={`text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
+              {r.model === "ref" ? "Ref." : `Model ${r.model.slice(4)}`}
             </text>
             <line x1={x(clip(r.ci_lo))} x2={x(clip(r.ci_hi))} y1={cy} y2={cy} stroke={color} strokeWidth={2} />
             {!outLo && <line x1={x(r.ci_lo)} x2={x(r.ci_lo)} y1={cy - 4} y2={cy + 4} stroke={color} strokeWidth={1.5} />}
@@ -129,7 +131,7 @@ function Chart({
                 x={r.estimate < lo ? x(lo) + 12 : x(hi) - 12}
                 y={cy - 8}
                 textAnchor={r.estimate < lo ? "start" : "end"}
-                className="fill-text-2 font-mono text-[10px]"
+                className="fill-text-2 font-mono text-[12px]"
               >
                 {minus(r.estimate.toFixed(decimals))}
               </text>
@@ -176,13 +178,13 @@ export function ForestPlot() {
         </label>
         <div className="flex flex-col gap-1">
           <span id={`${id}-variant-label`} className="text-[13px] text-text-2">
-            Variant
+            Design
           </span>
-          <div role="radiogroup" aria-labelledby={`${id}-variant-label`} className="flex h-11 items-center rounded-lg border border-rule p-[3px] md:h-9">
+          <div role="radiogroup" aria-labelledby={`${id}-variant-label`} className="flex flex-wrap items-center gap-1 rounded-lg border border-rule p-[3px]">
             {VARIANTS.map((x) => (
               <label
                 key={x.key}
-                className={`mono cursor-pointer rounded-[6px] px-3 py-[10px] text-[13px] md:py-[4px] transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fixed)] ${
+                className={`cursor-pointer rounded-[6px] px-3 py-[10px] text-[13px] whitespace-nowrap md:py-[4px] transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fixed)] ${
                   variant === x.key ? "bg-[var(--band)] text-text" : "text-text-2 hover:text-text"
                 }`}
               >
@@ -193,12 +195,10 @@ export function ForestPlot() {
           </div>
         </div>
       </div>
-      <p className="mb-4 text-[14px] leading-5 text-text-2">
-        <span className="mono text-text">{v.label}</span> ({v.note}): passes all seven metrics in{" "}
-        <span className="mono text-text">
-          {passing} of {forest.models.length}
-        </span>{" "}
-        models.
+      <p className="mb-4 text-[14px] leading-[22px] text-text" aria-live="polite">
+        <span className="mr-1.5 text-muted">Notice</span>
+        {METRIC_LABEL[metric]}, {v.label.toLowerCase()} ({v.note}): {rows.filter((r) => r.pass).length} of {forest.models.length} models pass. Across all
+        seven measures it passes in {passing} of {forest.models.length}.
       </p>
       <div className="md:hidden">
         <Chart width={340} variant={variant} metric={metric} unit={m.unit} activeModel={activeModel} onSelectModel={setActiveModel} />
@@ -208,22 +208,22 @@ export function ForestPlot() {
       </div>
       {activeRow && (
         <p className="mt-3 rounded-lg border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
-          <span className="mono font-medium text-text">{activeRow.model}</span>: paired shift{" "}
+          <span className="font-medium text-text">{modelName(activeRow.model)}</span>
+          <span className="mono ml-1 text-[12px] text-muted">{activeRow.model}</span>: paired shift{" "}
           <span className="mono text-text">{minus(activeRow.estimate.toFixed(3))} {m.unit}</span>, 90 % CI{" "}
           <span className="mono text-text">
             [{minus(activeRow.ci_lo.toFixed(3))}, {minus(activeRow.ci_hi.toFixed(3))}]
           </span>{" "}
-          against margin <span className="mono text-text">±{activeRow.sigma_cal.toFixed(3)} {m.unit}</span> —{" "}
-          <span className={activeRow.pass ? "mono text-fixed" : "mono text-warn"}>{activeRow.pass ? "pass" : "fails"}</span>.{" "}
-          <span className="text-muted">(Hover or tap any row to inspect.)</span>
+          against a band of <span className="mono text-text">±{activeRow.sigma_cal.toFixed(3)} {m.unit}</span>, so it{" "}
+          <span className={activeRow.pass ? "font-medium text-fixed" : "font-medium text-warn"}>{activeRow.pass ? "passes" : "fails"}</span>.
         </p>
       )}
       <div className="mono mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12px] leading-4 text-muted">
         <span className="flex items-center gap-2">
-          <span aria-hidden className="block h-3 w-6 border-x border-muted bg-[var(--band)]" /> ±sigma_cal of that model
+          <span aria-hidden className="block h-3 w-6 border-x border-muted bg-[var(--band)]" /> calibration band of that model
         </span>
         <span className="flex items-center gap-2">
-          <span aria-hidden className="block h-[2px] w-6 bg-text-2" /> 90 % CI
+          <span aria-hidden className="block h-[2px] w-6 bg-text-2" /> 90 % confidence interval
         </span>
         <span className="flex items-center gap-2">
           <span aria-hidden className="block h-2 w-2 bg-fixed" /> pass
@@ -235,7 +235,7 @@ export function ForestPlot() {
       <div className="sr-only">
         <table>
         <caption>
-          {v.label}, {m.label} [{m.unit}]: estimate, 90 % CI and sigma_cal per model
+          {v.label}, {m.label} [{m.unit}]: estimate, 90 % confidence interval and calibration band per model
         </caption>
         <thead>
           <tr>
@@ -243,7 +243,7 @@ export function ForestPlot() {
             <th>estimate</th>
             <th>CI low</th>
             <th>CI high</th>
-            <th>sigma_cal</th>
+            <th>calibration band</th>
             <th>verdict</th>
           </tr>
         </thead>

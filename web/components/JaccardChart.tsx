@@ -3,27 +3,29 @@
 import { useState } from "react";
 import { scaleLinear } from "d3-scale";
 import explore from "@/public/data/robustness_explore.json";
+import { rounded } from "@/lib/svg";
+import { modelName } from "@/lib/names";
 
 /** /robustness: DP_cal-versus-float background Jaccard against the float-versus-float-resampled 5th-95th percentile range. */
 function Chart({ w, active, onSelect }: { w: number; active: string; onSelect: (m: string) => void }) {
   const rows = explore.jaccard_dpcal;
-  const labelW = 56;
+  const labelW = 80;
   const rowH = 28;
   const top = 8;
   const h = top + rows.length * rowH + 36;
   const lo = Math.min(...rows.map((r) => Math.min(r.jff_bkg_p5, r.jaccard_bkg)));
-  const x = scaleLinear().domain([lo, 1]).nice().range([labelW, w - 12]);
+  const x = rounded(scaleLinear().domain([lo, 1]).nice().range([labelW, w - 12]));
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" aria-hidden className="block overflow-visible">
       {x.ticks(5).map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={top} y2={top + rows.length * rowH} stroke="var(--rule)" />
-          <text x={x(t)} y={top + rows.length * rowH + 16} textAnchor="middle" className="fill-muted font-mono text-[10px]">
+          <text x={x(t)} y={top + rows.length * rowH + 16} textAnchor="middle" className="fill-muted font-mono text-[12px]">
             {t}
           </text>
         </g>
       ))}
-      <text x={w - 12} y={top + rows.length * rowH + 32} textAnchor="end" className="fill-muted font-mono text-[10px]">
+      <text x={w - 12} y={top + rows.length * rowH + 32} textAnchor="end" className="fill-muted font-mono text-[12px]">
         Jaccard index, selected background events
       </text>
       {rows.map((r, i) => {
@@ -32,8 +34,8 @@ function Chart({ w, active, onSelect }: { w: number; active: string; onSelect: (
         return (
           <g key={r.model} className="cursor-pointer" onMouseEnter={() => onSelect(r.model)} onClick={() => onSelect(r.model)}>
             {isSel && <rect x={0} y={cy - rowH / 2 + 1} width={w} height={rowH - 2} rx={4} fill="var(--bg)" opacity={0.75} />}
-            <text x={4} y={cy} dy="0.32em" className={`font-mono text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
-              {r.model}
+            <text x={4} y={cy} dy="0.32em" className={`text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
+              {r.model === "ref" ? "Reference" : modelName(r.model)}
             </text>
             <rect x={x(r.jff_bkg_p5)} y={cy - 7} width={x(r.jff_bkg_p95) - x(r.jff_bkg_p5)} height={14} fill="var(--band)" />
             <line x1={x(r.jff_bkg_p5)} x2={x(r.jff_bkg_p5)} y1={cy - 7} y2={cy + 7} stroke="var(--muted)" />
@@ -59,10 +61,10 @@ export function JaccardChart() {
       </div>
       {cur && (
         <p className="mt-3 rounded-lg border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
-          <span className="mono font-medium text-text">{cur.model}</span>: <span className="mono text-text">DP_cal</span> vs float background
-          Jaccard overlap <span className="mono text-text">{cur.jaccard_bkg.toFixed(4)}</span> (float-vs-resampled 5th–95th percentile range{" "}
+          <span className="font-medium text-text">{modelName(cur.model)}</span> <span className="mono text-[12px] text-muted">{cur.model}</span>: calibrated design vs float background
+          Jaccard overlap <span className="mono text-text">{cur.jaccard_bkg.toFixed(4)}</span> (float-vs-resampled 5th to 95th percentile range{" "}
           <span className="mono text-text">
-            {cur.jff_bkg_p5.toFixed(4)} – {cur.jff_bkg_p95.toFixed(4)}
+            {cur.jff_bkg_p5.toFixed(4)} to {cur.jff_bkg_p95.toFixed(4)}
           </span>
           ). <span className="text-muted">(Hover or tap any row to inspect.)</span>
         </p>

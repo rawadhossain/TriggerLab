@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { scaleLog } from "d3-scale";
 import hist from "@/public/data/score_hist.json";
 import { h, minus } from "@/lib/data";
+import { exp10, rounded } from "@/lib/svg";
 
 type Sample = "bkg" | "tt" | "aa";
 const EDGES = hist.edges;
@@ -68,7 +69,7 @@ function useTween(target: number, reduced: boolean): number {
 const SAMPLE_STYLE: Record<Sample, { label: string; stroke: string; dash?: string; fill?: string }> = {
   bkg: { label: "background", stroke: "var(--text-2)", fill: "var(--text-2)" },
   tt: { label: "TT", stroke: "var(--text)" },
-  aa: { label: "HToAATo4B", stroke: "var(--text)", dash: "5 3" },
+  aa: { label: "AA", stroke: "var(--text)", dash: "5 3" },
 };
 
 function Histogram({ width, index }: { width: number; index: number }) {
@@ -78,10 +79,10 @@ function Histogram({ width, index }: { width: number; index: number }) {
   const top = 24;
   const ph = narrow ? 170 : 220;
   const height = top + ph + 40;
-  const x = scaleLog().domain([1, 1e5]).range([ml, width - mr]);
+  const x = rounded(scaleLog().domain([1, 1e5]).range([ml, width - mr]));
   const frac = (k: Sample) => hist.hist[k as keyof typeof hist.hist].map((c) => c / N[k]);
   const allPos = (["bkg", "tt", "aa"] as Sample[]).flatMap((k) => frac(k)).filter((v) => v > 0);
-  const y = scaleLog().domain([Math.min(...allPos), 1]).range([top + ph, top]).clamp(true);
+  const y = rounded(scaleLog().domain([Math.min(...allPos), 1]).range([top + ph, top]).clamp(true));
   const bins = hist.hist_bins;
 
   // Step path per sample; empty bins break the line (log scale has no zero).
@@ -123,8 +124,8 @@ function Histogram({ width, index }: { width: number; index: number }) {
       {yTicks.map((t) => (
         <g key={t}>
           <line x1={ml} x2={width - mr} y1={y(t)} y2={y(t)} stroke="var(--rule)" />
-          <text x={ml - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted font-mono text-[10px]">
-            {t === 1 ? "1" : `1e${Math.log10(t)}`.replace("-", "−")}
+          <text x={ml - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted font-mono text-[12px]">
+            {t === 1 ? "1" : `1e${exp10(t)}`.replace("-", "−")}
           </text>
         </g>
       ))}
@@ -134,15 +135,15 @@ function Histogram({ width, index }: { width: number; index: number }) {
         <path key={k} d={stepPath(k)} fill="none" stroke={SAMPLE_STYLE[k].stroke} strokeWidth={k === "bkg" ? 1.25 : 1.5} strokeDasharray={SAMPLE_STYLE[k].dash} />
       ))}
       <line x1={cx} x2={cx} y1={top - 4} y2={top + ph} stroke="var(--fixed)" strokeWidth={2} />
-      <text x={cx + 6} y={top + 10} className="fill-fixed font-mono text-[11px]">
+      <text x={cx + 6} y={top + 10} className="fill-fixed font-mono text-[12px]">
         threshold
       </text>
       {ticks.map((t) => (
-        <text key={t} x={x(t)} y={top + ph + 18} textAnchor="middle" className="fill-muted font-mono text-[11px]">
-          {t >= 1000 ? `1e${Math.log10(t)}` : t}
+        <text key={t} x={x(t)} y={top + ph + 18} textAnchor="middle" className="fill-muted font-mono text-[12px]">
+          {t >= 1000 ? `1e${exp10(t)}` : t}
         </text>
       ))}
-      <text x={width - mr} y={top + ph + 34} textAnchor="end" className="fill-muted font-mono text-[11px]">
+      <text x={width - mr} y={top + ph + 34} textAnchor="end" className="fill-muted font-mono text-[12px]">
         anomaly score (log scale)
       </text>
     </svg>
@@ -181,7 +182,7 @@ export function ThresholdExplorer() {
       <div className="hidden md:block">
         <Histogram width={880} index={index} />
       </div>
-      <div className="mono mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[12px] leading-4 text-muted" aria-hidden>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] leading-5 text-text-2" aria-hidden>
         <span className="flex items-center gap-2">
           <span className="block h-3 w-5 bg-text-2/20 outline outline-1 outline-text-2/60" /> background
         </span>
@@ -189,7 +190,7 @@ export function ThresholdExplorer() {
           <span className="block h-[1.5px] w-5 bg-text" /> TT
         </span>
         <span className="flex items-center gap-2">
-          <span className="block h-0 w-5 border-t-[1.5px] border-dashed border-text" /> HToAATo4B
+          <span className="block h-0 w-5 border-t-[1.5px] border-dashed border-text" /> AA
         </span>
       </div>
 
@@ -229,10 +230,15 @@ export function ThresholdExplorer() {
         <span className="sr-only">{valueText}</span>
         {stat("Background rate", rate.toFixed(2), "kHz")}
         {stat("TT pass", tt.toFixed(2), "%")}
-        {stat("HToAATo4B pass", aa.toFixed(2), "%")}
+        {stat("AA pass", aa.toFixed(2), "%")}
       </div>
-      <p className="mono mt-3 text-[12px] leading-4 text-muted">
-        {atAnchor ? "At the float calibration threshold (p99.75 of the reference background score). Home key returns here." : "Home key or Float threshold returns to the p99.75 calibration threshold."}
+      <p className="mt-4 text-[14px] leading-[22px] text-text" aria-live="polite">
+        <span className="mr-1.5 text-muted">Notice</span>
+        {atAnchor
+          ? `At the float model's threshold, ${h("float_cut").display}, ${r.rate.toFixed(2)} kHz of background passes, with ${r.tt.toFixed(2)} % of TT and ${r.aa.toFixed(2)} % of AA.`
+          : index < ANCHOR
+            ? `A lower threshold lets in more signal, and more background with it: ${r.rate.toFixed(2)} kHz.`
+            : `A higher threshold keeps the rate down to ${r.rate.toFixed(2)} kHz but drops signal: ${r.tt.toFixed(2)} % of TT.`}
       </p>
 
       <div className="sr-only">

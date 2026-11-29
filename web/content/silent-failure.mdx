@@ -1,36 +1,50 @@
 import { Figure } from "@/components/Figure";
 import { Details } from "@/components/Details";
+import { Term } from "@/components/Term";
+import { Named } from "@/components/Named";
 import { ChunkPlayer } from "@/components/ChunkPlayer";
-import types from "@/public/data/types.json";
+import { WrappedEvent } from "@/components/WrappedEvent";
+import { Steps } from "@/components/Steps";
 
-<div className="act-grid">
-<div className="act-sticky">
+The study I built on, by Emami et al., proposes a <Term id="pd">PD controller</Term>, a feedback loop that moves the threshold every chunk of <Num k="replay_events_per_chunk" /> collisions to hold the background rate steady. I replayed it over <Num k="replay_chunks" /> chunks with a score <Term id="accumulator">accumulator</Term>, the register that adds up the 25 squared errors, that wraps at 14 bits.
 
-Floating-point numbers are convenient during training, whereas FPGA implementations use fixed-width numbers with a fixed binary point. When an intermediate sum grows larger than its integer bits can hold, hardware must either **saturate** (clamp at the maximum value) or **wrap** (discard the high bits so the value rolls back near zero).
+High-scoring collisions wrapped to low scores and were dropped. The controller lowered the threshold to make up the rate, so the rate looked normal: <Num k="wrap14_pd_rate_mean_khz" /> kHz on average against <Num k="float_pd_rate_mean_khz" /> kHz for float. Over the same chunks, <Num k="wrap14_pd_loss_tt_pp" /> percentage points of TT signal efficiency were lost.
 
-In our 14-bit wrapping control (`SSE_wrap14`), high anomaly scores wrap around into small scores and are rejected. Under adaptive Proportional-Derivative (PD) replay across 74 chunks of 20,000 events, the controller lowers the threshold to keep the background output rate steady—averaging <Num k="wrap14_pd_rate_mean_khz" /> kHz against <Num k="float_pd_rate_mean_khz" /> kHz for float.
+<Figure
+  n={4}
+  width="wide"
+  title="A failure the rate does not show."
+  caption={<>Background rate (top) and cumulative TT efficiency (bottom) over <Num k="replay_chunks" /> chunks of <Num k="replay_events_per_chunk" /> collisions, float against the <Named id="SSE_wrap14" name="14-bit wrapping score control" />.</>}
+  sources={["results/adaptive_replay/replay_chunks.npz", "results/adaptive_replay/replay_summary.csv"]}
+>
+  <ChunkPlayer />
+</Figure>
 
-**Because background rate looks normal, rate monitoring misses the failure.** Meanwhile, cumulative `TT` signal efficiency from `SSE_wrap14` under adaptive PD replay falls <Num k="wrap14_pd_loss_tt_pp" /> percentage points (pp) below float. By contrast, our reference fixed-point design (`DP_main`, with round-to-nearest and a saturating 18-bit score accumulator) tracks float within <Num k="dp_main_pd_dtt_pp" /> / <Num k="dp_main_pd_daa_pp" /> pp (`TT` / `AA`).
+<Steps
+  items={[
+    <>Float alone. Float holds the rate near its target; by the last chunk it has kept <Num k="float_pd_cum_tt_pct" /> % of TT.</>,
+    <>Add the wrapping run, rate panel only. The wrapping run&apos;s rate stays in the same normal range as float&apos;s.</>,
+    <>Reveal the efficiency panel. It shows the gap: the wrapping run ends <Num k="wrap14_pd_loss_tt_pp" /> pp below float.</>,
+    <>Add the reference design. The <Named id="DP_main" name="reference design" /> differs from float by <Num k="dp_main_pd_dtt_pp" /> pp in TT.</>,
+  ]}
+/>
 
-</div>
-<div>
-    <Figure
-      n={2}
-      width="full"
-      sources={["results/adaptive_replay/replay_chunks.npz", "results/adaptive_replay/replay_summary.csv"]}
-      caption={<><strong className="font-medium text-text">Silent efficiency loss under adaptive rate control (PD replay).</strong> Background rate in kHz (top) and cumulative <code>TT</code> signal efficiency in % (bottom) across <Num k="replay_chunks" /> chunks of <Num k="replay_events_per_chunk" /> events, comparing float against the 14-bit wrapping control (<code>SSE_wrap14</code>, dotted crosses, <code>{types.SSE_wrap14_sse_t}</code>) and optionally the reference fixed-point design (<code>DP_main</code>). Notice that the wrapping run&apos;s rate tracks float while its signal efficiency separates over time.</>}
-    >
-      <ChunkPlayer />
-    </Figure>
+<Figure
+  n={5}
+  width="col"
+  title="One collision, two scores."
+  caption="A real collision from the static comparison, with the wide network and the 14-bit wrapping accumulator: its float score is far above the threshold, and the wrapping accumulator stores a much lower score."
+  sources={["results/precision_study/sse_wrap_demo.json"]}
+>
+  <WrappedEvent />
+</Figure>
 
-    <Details summary="Technical details: how the controller masks the failure &amp; reference comparison">
+<Details summary="Why the controller hides it">
 
-      The PD controller holds the target background rate by lowering the threshold: the wrapping run's threshold differs by more than 1 % from float's in <Num k="wrap14_cut_moved_chunks" /> of <Num k="replay_chunks" /> chunks, dropping signal efficiency instead.
+The <Named id="SSE_wrap14" name="wrapping accumulator" /> holds sums up to 2^14 and wraps above that, which corresponds to a score of <Num k="wrap14_score_ceiling" />. Collisions above it roll over to low scores. To keep the rate, the controller moves the threshold by more than 1 % from float's in <Num k="wrap14_cut_moved_chunks" /> of <Num k="replay_chunks" /> chunks.
 
-      The replay reproduces the reference trigger study's saved results exactly: <Num k="upstream_fixed_tt" /> % `TT` efficiency for the fixed menu and <Num k="upstream_pd_tt" /> % under the PD controller.
+My replay of the original study reproduces its saved results exactly: <Num k="upstream_fixed_tt" /> % TT for the fixed threshold and <Num k="upstream_pd_tt" /> % with the controller. With my float model, the controller keeps <Num k="float_pd_cum_tt_pct" /> % of TT and <Num k="float_pd_cum_aa_pct" /> % of AA. The reference design differs from float by <Num k="dp_main_pd_dtt_pp" /> pp (TT) and <Num k="dp_main_pd_daa_pp" /> pp (AA), and stays within <Num k="kp_scan_max_dtt_pp" /> pp of float for TT at every controller gain from 15 to 50.
 
-      On the same PD replay, the reference fixed-point design (`DP_main`) differs from float by <Num k="dp_main_pd_dtt_pp" /> / <Num k="dp_main_pd_daa_pp" /> pp in cumulative `TT` / `AA` efficiency. At the static float threshold, its background rate is <Num k="float_rate_khz_float_cut" /> kHz, matched-rate differences are <Num k="dp_main_matched_dtt_pp" /> / <Num k="dp_main_matched_daa_pp" /> pp, and <Num k="dp_main_bkg_changed" /> of <Num k="float_bkg_selected" /> selected background events change.
+These are paired comparisons within one model. The ten-model study comes later.
 
-    </Details>
-  </div>
-</div>
+</Details>

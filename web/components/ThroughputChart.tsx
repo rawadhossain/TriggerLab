@@ -1,14 +1,9 @@
 import { scaleLog } from "d3-scale";
 import engines from "@/public/data/engines.json";
+import { exp10, rounded } from "@/lib/svg";
+import { ENGINE_NAMES } from "@/lib/names";
 
-const DISPLAY_ENGINE: Record<string, string> = {
-  "Python hls4ml + ctypes": "Python fixed-point evaluation",
-  "ROOT C++ engine, 1 thread": "ROOT C++ engine, single-threaded",
-  "ROOT C++ engine, ImplicitMT 24 threads": "ROOT C++ engine, 24-thread pool",
-  "Integer emulation, 1 CPU thread": "CPU integer emulation",
-  "Integer emulation, GPU incl. copies": "GPU integer emulation, including transfers",
-  "Integer emulation, GPU kernel only": "GPU kernel-only integer emulation",
-};
+const DISPLAY_ENGINE = ENGINE_NAMES;
 
 /** /engines: evaluations per second on a log scale, labelled with REPORT's display strings. */
 function Bars({ w }: { w: number }) {
@@ -19,19 +14,19 @@ function Bars({ w }: { w: number }) {
   const top = 8;
   const h = top + rows.length * rowH + 34;
   const max = Math.max(...rows.map((r) => r.evaluations_per_s));
-  const x = scaleLog().domain([1e4, 10 ** Math.ceil(Math.log10(max))]).range([labelW, w - (narrow ? 8 : 16)]);
-  const ticks = x.ticks().filter((t) => Number.isInteger(Math.log10(t)));
+  const x = rounded(scaleLog().domain([1e4, 10 ** Math.ceil(Math.log10(max))]).range([labelW, w - (narrow ? 8 : 16)]));
+  const ticks = x.ticks().filter((t) => Math.abs(Math.log10(t) - exp10(t)) < 1e-9);
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" aria-hidden className="block overflow-visible">
       {ticks.map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={top} y2={top + rows.length * rowH} stroke="var(--rule)" />
-          <text x={x(t)} y={top + rows.length * rowH + 16} textAnchor="middle" className="fill-muted font-mono text-[10px]">
-            {`1e${Math.log10(t)}`}
+          <text x={x(t)} y={top + rows.length * rowH + 16} textAnchor="middle" className="fill-muted font-mono text-[12px]">
+            {`1e${exp10(t)}`}
           </text>
         </g>
       ))}
-      <text x={w - 8} y={top + rows.length * rowH + 30} textAnchor="end" className="fill-muted font-mono text-[10px]">
+      <text x={w - 8} y={top + rows.length * rowH + 30} textAnchor="end" className="fill-muted font-mono text-[12px]">
         evaluations per second (log scale)
       </text>
       {rows.map((r, i) => {
@@ -46,7 +41,7 @@ function Bars({ w }: { w: number }) {
               {label}
             </text>
             <rect x={x.range()[0]} y={barY} width={bw} height={narrow ? 14 : 18} fill={emu ? "none" : "var(--float)"} stroke={emu ? "var(--fixed)" : "none"} strokeWidth={1.5} strokeDasharray={emu ? "4 2" : undefined} opacity={emu ? 1 : 0.55} />
-            <text x={x.range()[0] + bw + 6} y={barY + (narrow ? 7 : 9)} dy="0.32em" className="fill-text font-mono text-[11px]">
+            <text x={x.range()[0] + bw + 6} y={barY + (narrow ? 7 : 9)} dy="0.32em" className="fill-text font-mono text-[12px]">
               {r.display}
             </text>
           </g>

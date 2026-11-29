@@ -8,11 +8,11 @@
   --surface: #ffffff;
   --text: #1a1a1a;
   --text-2: #4a4a48;
-  --muted: #6b6a66;
-  --float: #8a8984;
+  --muted: #5f5e5a;
+  --float: #6f6e69;
   --fixed: #0067a3;
-  --warn: #b84f00;
-  --ok: #1f7a53;
+  --warn: #a64500;
+  --ok: #1a6b48;
   --band: #e2e9f1;
   --rule: rgb(26 26 26 / 0.1);
   --rule-strong: rgb(26 26 26 / 0.4);
@@ -25,8 +25,8 @@
     --surface: #191a1d;
     --text: #ecebe7;
     --text-2: #b4b2ac;
-    --muted: #8f8d87;
-    --float: #7d7c78;
+    --muted: #a3a19b;
+    --float: #9a9893;
     --fixed: #56b4e9;
     --warn: #f0884a;
     --ok: #52c48c;
@@ -42,8 +42,8 @@
   --surface: #191a1d;
   --text: #ecebe7;
   --text-2: #b4b2ac;
-  --muted: #8f8d87;
-  --float: #7d7c78;
+  --muted: #a3a19b;
+  --float: #9a9893;
   --fixed: #56b4e9;
   --warn: #f0884a;
   --ok: #52c48c;
@@ -120,37 +120,89 @@ a:hover {
 }
 
 /* Layout: a reading column, with figures that break wider (DESIGN.md 5, Spacing and layout). */
+/* Grid (REDESIGN 4.1): content max 1200; reading column about 640 (columns 3 to 9 of 12);
+   wide figures about 1000 (columns 2 to 11); full figures and tables 1200. */
 .col {
-  max-width: 680px;
+  max-width: 640px;
   margin-inline: auto;
 }
 
 .wide {
-  max-width: 960px;
+  max-width: 1000px;
   margin-inline: auto;
 }
 
 .full {
-  max-width: 1120px;
+  max-width: 1200px;
   margin-inline: auto;
 }
 
 /* Editorial two-column act layout: reading column alongside a visual stage on desktop. */
+/* Showpiece layout (REDESIGN 4.3): steps in columns 1 to 4, figure in 5 to 12 at >= 1024 px. */
 .act-grid {
   display: grid;
-  gap: 2.5rem;
+  gap: 40px;
 }
 
 @media (min-width: 1024px) {
   .act-grid {
-    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     align-items: start;
-    gap: 3.5rem;
+    gap: 24px;
   }
 
   .act-sticky {
     position: sticky;
-    top: 3.5rem;
+    top: 96px;
+  }
+}
+
+/* Heading scale (REDESIGN 4.2). Newsreader for h1 and h2 only; Plex Sans 500 below. */
+.h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 40px;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 32px;
+  text-wrap: balance;
+}
+
+.h3 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.h4 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@media (min-width: 768px) {
+  .h1 {
+    font-size: 48px;
+    line-height: 56px;
+  }
+
+  .h2 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  .h3 {
+    font-size: 20px;
+    line-height: 28px;
   }
 }
 
@@ -160,28 +212,27 @@ a:hover {
   font-weight: 400;
   font-size: 26px;
   line-height: 32px;
-  letter-spacing: -0.005em;
   margin-bottom: 24px;
   text-wrap: balance;
 }
 
 .prose h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 26px;
-  margin-top: 32px;
+  margin-top: 40px;
   margin-bottom: 12px;
 }
 
 @media (min-width: 768px) {
   .prose h2 {
     font-size: 32px;
-    line-height: 38px;
+    line-height: 40px;
   }
 
   .prose h3 {
-    font-size: 22px;
+    font-size: 20px;
     line-height: 28px;
   }
 }
@@ -216,9 +267,12 @@ a:hover {
   font-weight: 500;
 }
 
-.prose code {
+/* Plex Mono has a larger x-height than Plex Sans; 0.82 em reads at body size. */
+.prose code,
+figcaption code {
   font-family: var(--font-mono);
-  font-size: 0.88em;
+  font-size: 0.82em;
+  color: var(--text-2);
 }
 
 .prose pre {
@@ -346,6 +400,18 @@ details.details > summary:hover {
 .prose > h3,
 .prose > pre,
 .prose > .katex-display {
-  max-width: 680px;
+  max-width: 640px;
   margin-inline: auto;
+}
+
+/* Popovers fade in and rise 4 px from their trigger (REDESIGN 6). */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.popover {
+  animation: popover-in 120ms var(--ease-out);
 }

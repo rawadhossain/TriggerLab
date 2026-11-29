@@ -19,7 +19,7 @@
   -> RTL co-simulation agree with 0 mismatches at every step (Section 3.7). The steps up to HLS
   C-simulation cover all events; RTL co-simulation covers 2,000 selected vectors per run
   (top-score background, saturated-jet and random events).
-- **Robustness over 10 models (robustness_study, formerly Phase 7).** The training-sized recipe DP_cal is equivalent to float
+- **Robustness over 10 models (the robustness study, formerly Phase 7).** The training-sized recipe DP_cal is equivalent to float
   within calibration uncertainty in 7 of 10 models; the pre-registered H1 (all 10) is not
   supported (seed2 fails 6 of 7 metrics; seed3 and seed8 fail matched AA narrowly). Training-sized
   (DP_cal) and oracle-sized (DP_main_oracle) types make identical decisions at every threshold
@@ -48,29 +48,29 @@ derived L1 jet samples, Zenodo 10.5281/zenodo.17399948.
 
 ## 2. Method
 
-- **float_model (formerly Phase 1A).** Retrain the upstream float autoencoder (25 inputs: 8 jets x (eta, phi, pT) +
+- **The float model (formerly Phase 1A).** Retrain the upstream float autoencoder (25 inputs: 8 jets x (eta, phi, pT) +
   NPV; 25 -> 2 -> 25, ReLU; score = per-event MSE) in PyTorch and validate it against
   upstream's precomputed scores.
-- **precision_study (formerly Phase 1B).** Convert it with hls4ml (post-training quantisation), sweep fractional bits per
+- **The precision study (formerly Phase 1B).** Convert it with hls4ml (post-training quantisation), sweep fractional bits per
   tensor group (46 configs), score in a C++ ap_fixed score stage, and pick design points.
-- **adaptive_replay (formerly Phase 2).** Replay upstream's real-data constant menu and PD controller (74 chunks of 20,000
+- **The adaptive replay (formerly Phase 2).** Replay upstream's real-data constant menu and PD controller (74 chunks of 20,000
   events) with float and fixed-point scores.
-- **cpp_engine (formerly Phase 3).** Stream the inputs as a ROOT RNTuple and run network + score + menus in a C++
+- **The C++ engine (formerly Phase 3).** Stream the inputs as a ROOT RNTuple and run network + score + menus in a C++
   RDataFrame engine compiled with the hls4ml firmware.
-- **integer_emulation (formerly Phase 4).** Emulate ap_fixed with plain int64 arithmetic (CUDA kernel and CPU build).
-- **hardware_flow (formerly Phase 5).** Put network and score stage into one HLS top (`trigger_top`), add a bit-exact
+- **The integer emulation (formerly Phase 4).** Emulate ap_fixed with plain int64 arithmetic (CUDA kernel and CPU build).
+- **The hardware flow (formerly Phase 5).** Put network and score stage into one HLS top (`trigger_top`), add a bit-exact
   tree score stage, C-synthesise every design point, and run Vivado out-of-context synthesis,
   place-and-route and RTL co-simulation on xcku5p-ffvb676-2-e.
 
 Pass rules. Every software stage scores an event as the double value SSE / 25 (the per-event
-MSE). precision_study (sweep and design points) counts a pass as score > threshold (strict) at the float
-cut and at the matched cut. adaptive_replay and cpp_engine (replay and C++ engine) use upstream's rule,
-score >= cut. integer_emulation only computes scores. hardware_flow's trigger_top outputs the SSE and implements
+MSE). The precision study (sweep and design points) counts a pass as score > threshold (strict) at the float
+cut and at the matched cut. The adaptive replay and the C++ engine use upstream's rule,
+score >= cut. The integer emulation only computes scores. The hardware flow's trigger_top outputs the SSE and implements
 no comparison.
 
-Integer bits. In every fixed-point stage before robustness_study (formerly Phases 1B-6) the integer bits of every tensor were profiled on the evaluation
+Integer bits. In every fixed-point stage before the robustness study (formerly Phases 1B-6) the integer bits of every tensor were profiled on the evaluation
 events, signal samples included (src/l1trig/ae/ranges.py:68-77): those results use
-oracle-sized integer bits. robustness_study tested a recipe sized on the training background only
+oracle-sized integer bits. The robustness study tested a recipe sized on the training background only
 (DP_cal); it gives the same decisions as the oracle sizing in all 10 models at every threshold
 checked (Section 3.8), so the oracle sizing did not change any decision.
 
@@ -81,7 +81,7 @@ other activations F=2, weights F=8, AP_RND, one guard integer bit; score diff/sq
 
 ## 3. Results
 
-### 3.1 Float model (float_model)
+### 3.1 Float model
 
 Our float threshold (p99.75 of the real-data background) is 192.823; the Spearman correlation of
 our background scores with upstream's is 0.950. Seed spread is large: across five training seeds
@@ -89,14 +89,14 @@ the NPV-matched TT pass fraction ranges from 41.93 % to 84.89 % and AA from 6.48
 
 ![score distributions](../results/float_model/score_distributions.png)
 
-### 3.2 Bit-width sweep and design points (precision_study)
+### 3.2 Bit-width sweep and design points (precision study)
 
 With a wide (32,16) network the trigger is effectively float: 1 / 11 / 3 decision flips
 (bkg / TT / AA) at the float cut. Weights are the most sensitive group: with 4 fractional bits
 on the weights alone there are 1535 / 79231 / 17797 flips, against 19 / 1564 / 281 with 4 on the
 activations alone. For the score accumulator the overflow mode matters more than its width: a
 saturating SSE with 13 to 32 integer bits gives identical decisions (2 / 216 / 39 flips), while a
-wrapping one silently loses high-score events (adaptive_replay below).
+wrapping one silently loses high-score events (the adaptive replay below).
 
 ![sweep](../results/precision_study/sweep.png)
 
@@ -107,7 +107,7 @@ wrapping one silently loses high-score events (adaptive_replay below).
 | DP_main_TRN | 101.14 | 117 / 8301 / 1416 | -0.313 / -0.072 |
 | wide | 99.99 | 1 / 11 / 3 | -0.000 / +0.000 |
 
-### 3.3 Trigger replay (adaptive_replay)
+### 3.3 Trigger replay (adaptive replay)
 
 Our replay of upstream's loop reproduces upstream's saved AD results exactly (final cumulative
 efficiencies 84.829 / 11.628 % fixed menu and 87.831 / 13.156 % PD, TT / AA). With our float
@@ -124,9 +124,9 @@ effects are measured paired within one model; the multi-model study is Section 3
 ![rates](../results/adaptive_replay/rate_vs_chunk.png)
 ![cumulative efficiency](../results/adaptive_replay/cum_eff.png)
 
-### 3.4 Engines (cpp_engine and integer_emulation)
+### 3.4 Engines (C++ engine and integer emulation)
 
-The ROOT RNTuple + RDataFrame engine reproduces the adaptive_replay DP_main scores and all per-chunk
+The ROOT RNTuple + RDataFrame engine reproduces the adaptive replay's DP_main scores and all per-chunk
 cuts, rates and efficiencies exactly. Throughput is measured on this laptop (Intel Core Ultra 9
 275HX). One evaluation here means network + score stage for one event; each stream entry holds three
 events (background, matched TT, matched AA), so entries/s = evaluations/s / 3. C++ engine:
@@ -137,7 +137,7 @@ compressed clusters (76 clusters) so the pool has enough tasks. Python hls4ml + 
 225,180,851 evaluations/s kernel-only on an RTX 5070 Laptop GPU (67,496,813/s including
 host-device copies) and 1,316,869/s on one CPU thread.
 
-### 3.5 Hardware (hardware_flow)
+### 3.5 Hardware (hardware flow)
 
 `trigger_top` = hls4ml network (kept as its own module) + score stage. It outputs the SSE in
 the design point's sse_t and implements no comparison; the pass decision stays outside the HLS
@@ -179,23 +179,23 @@ sse type (SSE_wrap14), whose result is the sum modulo 2^W.
 | Check | Events | Mismatches |
 |---|---|---|
 | Our Python loop on upstream's score02 vs upstream's saved AD results | 74 chunks | 0 (all 10 arrays equal) |
-| ROOT C++ engine vs Python adaptive_replay (DP_main scores + per-chunk results) | 3 x 1,662,241 | 0 |
+| ROOT C++ engine vs the Python adaptive replay (DP_main scores + per-chunk results) | 3 x 1,662,241 | 0 |
 | CUDA and CPU integer emulation vs C++ engine (DP_main) and Python (DP_main_TRN, SSE_wrap14) | 3 x 1,662,241 per variant | 0 |
 | hls4ml Vitis backend vs Vivado backend network output (DP_main) | 4,998,652 | 0 |
-| HLS trigger_top C-sim vs fixed.h emulation and precision_study Python (all points, incl. tree) | 4,998,652 per point | 0 |
+| HLS trigger_top C-sim vs fixed.h emulation and the precision study's Python (all points, incl. tree) | 4,998,652 per point | 0 |
 | Tree vs sequential trigger_top | 4,998,652 per tree run | 0 |
 | RTL co-simulation vs C-sim (DP_main, DP_main tree, DP_main_TRN, DP_narrow) | 2,000 vectors each | 0 |
 
 Co-simulation measured 21 / 10 / 18 / 20 cycles at II = 1 for these four runs, equal to the HLS
 estimates. The 2,000 vectors are the 500 highest-scoring background events, 500 saturated-jet
-events and 1,000 random events. The hardware_flow event set (4,998,652) is the full unmatched
+events and 1,000 random events. The hardware flow's event set (4,998,652) is the full unmatched
 background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3,600).
 
-### 3.8 Robustness across models (robustness_study)
+### 3.8 Robustness across models (robustness study)
 
 Protocol (docs/PROTOCOL_robustness_study.md, fixed before training; amendments 1-3 dated before the
 relevant steps). Ten models: the 5 existing ones and torch seeds 5-9 trained with the identical
-float_model pipeline, none dropped. Tested recipe DP_cal: DP_main's fractional bits and rounding,
+float model pipeline, none dropped. Tested recipe DP_cal: DP_main's fractional bits and rounding,
 integer bits profiled per model on the training file + 1 guard bit, saturation on every type.
 Controls: wide40 (null) and SSE wrap at 2^14 and at a per-model cap (negative). Seven metrics
 per model, all paired against float: rate at the float cut, matched-rate dTT and dAA, and the
@@ -244,19 +244,19 @@ DP_cal versus oracle sizing. DP_cal and DP_main_oracle give 0 decision mismatche
 cut, at each variant's own matched cut, and at every per-chunk cut of the constant menu and both
 PD rules, in all 10 models and all three samples; their per-chunk cut sequences are equal. Their
 scores differ only for events at or above 655.36, where the oracle's 2^14 SSE saturates, which
-is above every model's float cut. So the evaluation-sized integer bits of the stages before robustness_study did not
+is above every model's float cut. So the evaluation-sized integer bits of the stages before the robustness study did not
 change any decision for this recipe.
 
-DP_cal hardware, reference model only. The hardware_flow stage, unchanged apart from reading the types
+DP_cal hardware, reference model only. The hardware flow, unchanged apart from reading the types
 from results/robustness_study/variant_types.json, was run on the reference model's DP_cal types (tree score
-stage, 5 ns, xcku5p-ffvb676-2-e). First, trigger_top C-simulation reproduced the robustness_study DP_cal
+stage, 5 ns, xcku5p-ffvb676-2-e). First, trigger_top C-simulation reproduced the robustness study's DP_cal
 scores bit for bit on all 4,998,652 events, and the tree equalled the sequential form. RTL
-co-simulation on the same 2,000 hardware_flow vectors gave 0 mismatches.
+co-simulation on the same 2,000 hardware-flow vectors gave 0 mismatches.
 
 | Tree, 5 ns | HLS latency, II | Post-synth LUT / FF / DSP | Post-route WNS / Fmax |
 |---|---|---|---|
 | DP_cal (ref) | 24 cyc / 120 ns, 1 | 7013 / 5631 / 80 | 1.254 ns / 267.0 MHz |
-| DP_main (hardware_flow) | 10 cyc / 50 ns, 1 | 4454 / 3722 / 80 | 0.982 ns / 248.9 MHz |
+| DP_main (hardware flow) | 10 cyc / 50 ns, 1 | 4454 / 3722 / 80 | 0.982 ns / 248.9 MHz |
 
 The extra latency is in the network module: 19 HLS cycles against 5 for DP_main, and 4361 against
 2080 post-synthesis LUTs (score stage 3 cycles in both). The network types of DP_cal are as wide
@@ -272,7 +272,7 @@ the sum to the result type (nnet_dense_latency.h:42-66, nnet_mult.h:70-73, ap_fi
 from the quantised weights and the input types, bounds every partial sum: 22005.7 for enc and 3939.5
 for dec, giving wrapping accumulators ap_fixed<18,16> and ap_fixed<15,13> (AP_RND, AP_WRAP;
 DP_cal: <15,13> and <16,14>, AP_SAT) that cannot overflow (results/robustness_study/boundacc_bound.md). This is
-DP_cal_boundacc; all other types stay as in DP_cal. An instrumented copy of the integer_emulation
+DP_cal_boundacc; all other types stay as in DP_cal. An instrumented copy of the integer emulation
 code, which reproduces the DP_cal scores bit for bit on all 4,998,652 events, counts 0
 saturations on the accumulator path (bias, product and partial-sum casts) in every sample, so the
 set S of events with accumulator-path saturation is empty; the only saturations are 5 enc result casts
@@ -379,17 +379,17 @@ and passes.
 ## 4. Limitations
 
 - One model architecture (25 -> 2 -> 25 autoencoder), post-training quantisation only.
-- The stages before robustness_study use oracle-sized integer bits, profiled on the evaluation events including the
-  signal samples (src/l1trig/ae/ranges.py:68-77); robustness_study showed that sizing on the training
+- The stages before the robustness study use oracle-sized integer bits, profiled on the evaluation events including the
+  signal samples (src/l1trig/ae/ranges.py:68-77); the robustness study showed that sizing on the training
   background only gives the same decisions in all 10 models.
-- robustness_study conclusions are scoped to the DP_cal recipe, this architecture and 10 training runs of
+- The robustness study's conclusions are scoped to the DP_cal recipe, this architecture and 10 training runs of
   one pipeline; the equivalence criterion passed in 7 of 10 models, so H1 is not supported.
-- robustness_study models differ only in torch seed (initialisation and batch order); they share the data
+- The robustness study's models differ only in torch seed (initialisation and batch order); they share the data
   split and the training pipeline.
 - The PD resampling keeps chunk order and run conditions fixed, so it excludes uncertainty from
   changing run conditions.
 - sigma_cal is estimated from data and then treated as a fixed margin.
-- The hardware_flow numbers are for DP_main; DP_cal was synthesised for the reference model
+- The hardware flow numbers are for DP_main; DP_cal was synthesised for the reference model
   only (Section 3.8), and its integer bits, so its cost, differ per model.
 - Timing is out-of-context (register-to-register, I/O unconstrained); Fmax comes from WNS at one
   constrained period.
@@ -398,7 +398,7 @@ and passes.
 ## 5. Next steps
 
 - Proposed follow-up test (not run): a scale-aware precision rule, chosen from the seed2 and seed7
-  diagnostics before any new training, tested with the robustness_study protocol on held-out torch seeds
+  diagnostics before any new training, tested with the robustness study protocol on held-out torch seeds
   10-14 only, never on the 10 models that showed the pattern. The rule's tensor group and form must
   be fixed in a protocol amendment before training, and the test must address the latent-usage
   confound (for example by reporting latent activity per model, or by adding models with
@@ -432,8 +432,8 @@ and passes.
 | Post-synth/post-route LUT/FF/DSP, WNS, Fmax | results/hardware_flow/vivado_summary.csv |
 | Network / score module LUT/FF/DSP | results/hardware_flow/vivado_hierarchy.csv |
 | Cosim 2,000 vectors, 0 mismatches, 21/10/18/20 cycles, II 1 | results/hardware_flow/cosim_summary.json |
-| robustness_study per-model CIs, sigma_cal, pass/fail; models passing per recipe; controls | results/robustness_study/criterion.csv, results/robustness_study/criterion_summary.json |
-| robustness_study signed and absolute medians, signed worst cases, across-model intervals | results/robustness_study/summary_over_models.csv |
+| Robustness study per-model CIs, sigma_cal, pass/fail; models passing per recipe; controls | results/robustness_study/criterion.csv, results/robustness_study/criterion_summary.json |
+| Robustness study signed and absolute medians, signed worst cases, across-model intervals | results/robustness_study/summary_over_models.csv |
 | DP_cal vs DP_main_oracle: 0 decision mismatches, differences at >= 655.36 | results/robustness_study/dpcal_vs_oracle.csv |
 | DP_cal (ref) hardware next to DP_main tree 5 ns | results/robustness_study/dpcal_hw.csv |
 | DP_cal (ref) C-sim equality, network / score module split | build/robustness_study/dpcal_hw/csim_summary.json, synth_summary.csv, vivado_hierarchy.csv |

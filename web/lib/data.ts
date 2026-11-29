@@ -4,14 +4,14 @@ import headlineJson from "@/public/data/headline.json";
 import manifestJson from "@/public/data/manifest.json";
 
 export type Headline = {
-  value: number;
+  value: number | number[];
   display: string;
   unit: string;
   source: string;
   report_phrase: string | null;
 };
 
-export const headline = headlineJson as Record<string, Headline>;
+export const headline = headlineJson as unknown as Record<string, Headline>;
 
 type SourceEntry = { path: string; sha256: string; committed: boolean; url: string | null };
 type Manifest = {
@@ -35,6 +35,11 @@ export function minus(s: string): string {
   return s.replace(/^-/, "−").replace(/([\s(\[,/])-(?=\d)/g, "$1−");
 }
 
+/** GitHub URL of the exported commit. */
+export function commitUrl(): string {
+  return `${manifest.repository}/commit/${commit}`;
+}
+
 /** GitHub URL of a repository path at the exported commit. */
 export function sourceUrl(path: string): string {
   return `${manifest.repository}/blob/${commit}/${path}`;
@@ -42,10 +47,15 @@ export function sourceUrl(path: string): string {
 
 /** Whether git tracks a source path, according to the manifest. */
 export function isCommitted(path: string): boolean {
+  return sourceEntry(path)?.committed ?? true;
+}
+
+/** The manifest's record of a source file (hash, tracked or not), if the export used it. */
+export function sourceEntry(path: string): SourceEntry | undefined {
   for (const f of Object.values(manifest.files)) {
-    for (const s of f.sources) if (s.path === path) return s.committed;
+    for (const s of f.sources) if (s.path === path) return s;
   }
-  return true;
+  return undefined;
 }
 
 export function fmt(x: number, digits: number): string {

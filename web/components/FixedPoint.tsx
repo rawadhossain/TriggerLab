@@ -11,8 +11,8 @@ type Overflow = "AP_WRAP" | "AP_SAT";
 type Cfg = { width: number; intBits: number; signed: boolean; rounding: Rounding; overflow: Overflow };
 
 const PRESETS: { key: string; label: string; type: string }[] = [
-  { key: "dp_main", label: "DP_main score accumulator", type: types.DP_main.score_stage.sse_t },
-  { key: "wrap14", label: "SSE_wrap14 accumulator", type: types.SSE_wrap14_sse_t },
+  { key: "dp_main", label: "Reference score accumulator", type: types.DP_main.score_stage.sse_t },
+  { key: "wrap14", label: "14-bit wrapping accumulator", type: types.SSE_wrap14_sse_t },
 ];
 
 function cfgOf(t: string): Cfg {
@@ -70,11 +70,12 @@ export function BitExplorer() {
   const statusColor = q.status === "wrapped" ? "text-warn" : q.status === "saturated" ? "text-fixed" : "text-text-2";
   const typeName = `${c.signed ? "ap_fixed" : "ap_ufixed"}<${c.width},${c.intBits},${c.rounding},${c.overflow}>`;
 
+  const label = "flex min-w-0 flex-col gap-1 text-[13px] leading-5 text-text-2";
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
-        <label className="col-span-2 flex flex-col gap-1 text-[13px] text-text-2 md:col-span-1">
-          Preset
+      <div className="grid gap-4 md:grid-cols-2 md:items-end">
+        <label className={label}>
+          <span className="whitespace-nowrap">Preset</span>
           <select
             className={ctl}
             value={preset}
@@ -92,79 +93,92 @@ export function BitExplorer() {
             <option value="custom">Custom</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[13px] text-text-2">
-          Width W
+        <label className={label}>
+          <span className="whitespace-nowrap">Value to store</span>
+          <input className={ctl} type="number" step="any" value={value} onChange={(e) => setValue(Math.max(-1e7, Math.min(1e7, Number(e.target.value) || 0)))} />
+        </label>
+      </div>
+
+      <div className="grid grid-cols-2 items-end gap-4 md:grid-cols-4">
+        <label className={label}>
+          <span className="whitespace-nowrap">Total bits</span>
           <input className={ctl} type="number" min={2} max={32} value={c.width} onChange={(e) => set({ width: Math.max(2, Math.min(32, Number(e.target.value) || 2)) })} />
         </label>
-        <label className="flex flex-col gap-1 text-[13px] text-text-2">
-          Integer bits I
+        <label className={label}>
+          <span className="whitespace-nowrap">Integer bits</span>
           <input className={ctl} type="number" min={0} max={c.width} value={c.intBits} onChange={(e) => set({ intBits: Math.max(0, Number(e.target.value) || 0) })} />
         </label>
-        <label className="flex flex-col gap-1 text-[13px] text-text-2">
-          Rounding
+        <label className={label}>
+          <span className="whitespace-nowrap">Rounding</span>
           <select className={ctl} value={c.rounding} onChange={(e) => set({ rounding: e.target.value as Rounding })}>
-            <option value="AP_TRN">TRN</option>
-            <option value="AP_RND">RND</option>
+            <option value="AP_RND">To nearest</option>
+            <option value="AP_TRN">Truncate</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[13px] text-text-2">
-          Overflow
+        <label className={label}>
+          <span className="whitespace-nowrap">Overflow</span>
           <select className={ctl} value={c.overflow} onChange={(e) => set({ overflow: e.target.value as Overflow })}>
-            <option value="AP_SAT">SAT</option>
-            <option value="AP_WRAP">WRAP</option>
+            <option value="AP_SAT">Saturate</option>
+            <option value="AP_WRAP">Wrap</option>
           </select>
         </label>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-end">
-        <label className="flex flex-col gap-1 text-[13px] text-text-2">
-          Value to store
-          <input className={ctl} type="number" step="any" value={value} onChange={(e) => setValue(Math.max(-1e7, Math.min(1e7, Number(e.target.value) || 0)))} />
-        </label>
-        <label className="flex min-h-11 items-center gap-2 text-[13px] text-text-2">
-          <input type="checkbox" checked={c.signed} onChange={(e) => set({ signed: e.target.checked })} className="h-5 w-5 accent-[var(--fixed)]" />
-          Signed (ap_fixed); unchecked is ap_ufixed
-        </label>
-      </div>
+      <label className="flex min-h-11 items-center gap-2 text-[13px] text-text-2">
+        <input type="checkbox" checked={c.signed} onChange={(e) => set({ signed: e.target.checked })} className="h-5 w-5 accent-[var(--fixed)]" />
+        Signed (ap_fixed); unchecked is unsigned (ap_ufixed)
+      </label>
 
       <div className="rounded-lg border border-rule bg-bg p-4">
         <p className="mono mb-3 text-[12px] leading-4 break-all text-muted">{typeName}</p>
         <div className="mb-4 flex flex-wrap items-end gap-px" aria-label={`Stored bits: ${q.bitStr}`} role="img">
           {q.bitStr.split("").map((b, i) => (
-            <span key={i} className="flex flex-col items-center">
-              <span
-                className={`mono flex h-7 w-[18px] items-center justify-center text-[12px] ${
-                  i < c.intBits ? "bg-text-2/15 text-text" : "border border-text-2/40 text-text-2"
-                } ${i === c.intBits ? "ml-[6px]" : ""}`}
-              >
-                {b}
-              </span>
+            <span
+              key={i}
+              className={`mono flex h-[22px] w-4 items-center justify-center text-[12px] ${
+                i < c.intBits ? "bg-[var(--band)] text-text" : "border border-text-2/50 text-text-2"
+              } ${i === c.intBits ? "ml-1" : ""} ${i > 0 && (i < c.intBits ? c.intBits - i : i - c.intBits) % 4 === 0 && i !== c.intBits ? "ml-[3px]" : ""}`}
+            >
+              {b}
             </span>
           ))}
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] leading-5 md:grid-cols-4">
-          <div>
-            <dt className="text-text-2">Stored value</dt>
-            <dd className="mono text-[18px] leading-7 text-text">{fmt(q.value)}</dd>
-          </div>
-          <div>
+        <div className="mb-3">
+          <p className="text-[13px] leading-5 text-text-2">Stored value</p>
+          <p className="num mono text-[22px] leading-8 text-text">{fmt(q.value)}</p>
+        </div>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-[13px] leading-5 sm:grid-cols-3">
+          <div className="min-w-0">
             <dt className="text-text-2">Outcome</dt>
-            <dd className={`mono text-[18px] leading-7 ${statusColor}`}>{q.status}</dd>
+            <dd className={`font-medium ${statusColor}`}>{q.status}</dd>
           </div>
-          <div>
+          <div className="min-w-0">
             <dt className="text-text-2">Step</dt>
-            <dd className="mono text-text">{fmt(q.step)}</dd>
+            <dd className="num mono text-text">{fmt(q.step)}</dd>
           </div>
-          <div>
+          <div className="min-w-0">
             <dt className="text-text-2">Range</dt>
-            <dd className="mono text-text">
+            <dd className="num mono break-words text-text">
               {fmt(q.min)} to {fmt(q.max)}
             </dd>
           </div>
         </dl>
       </div>
+      <p className="text-[14px] leading-[22px] text-text" aria-live="polite">
+        <span className="mr-1.5 text-muted">Notice</span>
+        {notice(value, q, c.rounding)}
+      </p>
     </div>
   );
+}
+
+function notice(v: number, q: ReturnType<typeof quantise>, rounding: Rounding): string {
+  const side = v > q.max ? "above the largest value" : "below the smallest value";
+  if (q.status === "saturated") return `${fmt(v)} is ${side}, so it is stored as ${fmt(q.value)}.`;
+  if (q.status === "wrapped") return `${fmt(v)} is ${side}, so the high bits are dropped and it is stored as ${fmt(q.value)}.`;
+  return rounding === "AP_RND"
+    ? `${fmt(v)} is stored as ${fmt(q.value)}, the nearest step of ${fmt(q.step)}.`
+    : `${fmt(v)} is stored as ${fmt(q.value)}, the step of ${fmt(q.step)} at or below it.`;
 }
 
 const START = 0.6;

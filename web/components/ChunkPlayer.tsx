@@ -79,13 +79,14 @@ export function ChunkPlayer() {
         </label>
         <label className="flex min-h-11 items-center gap-2 text-[13px] text-text-2 md:min-h-9">
           <input type="checkbox" checked={showDp} onChange={(e) => setShowDp(e.target.checked)} className="accent-[var(--fixed)]" />
-          Show DP_main
+          Show reference design
         </label>
       </div>
       <ResponsiveReplay count={count} showDpMain={showDp} idPrefix="player" />
-      <p className="mono mt-3 text-[12px] leading-[18px] text-muted" aria-live={playing ? "off" : "polite"}>
-        chunk {count}: rate {S.float.rate_khz[i].toFixed(1)} (float) and {S.SSE_wrap14.rate_khz[i].toFixed(1)} (wrap14) kHz;
-        cumulative TT {S.float.cum_tt[i].toFixed(2)} and {S.SSE_wrap14.cum_tt[i].toFixed(2)} %
+      <p className="mt-3 text-[14px] leading-[22px] text-text" aria-live={playing ? "off" : "polite"}>
+        <span className="mr-1.5 text-muted">Notice</span>
+        Chunk {count}: rate {S.float.rate_khz[i].toFixed(1)} kHz for float and {S.SSE_wrap14.rate_khz[i].toFixed(1)} kHz for the wrapping run;
+        cumulative TT {S.float.cum_tt[i].toFixed(2)} % and {S.SSE_wrap14.cum_tt[i].toFixed(2)} %.
       </p>
       <div className="sr-only">
         <table>

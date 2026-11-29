@@ -1,0 +1,39 @@
+import { Figure } from "@/components/Figure";
+import { Details } from "@/components/Details";
+import { Term } from "@/components/Term";
+import { ExactnessList } from "@/components/ExactnessList";
+
+Any one implementation could hide its own bug, so I computed the same fixed-point scores in four ways and compared them bit by bit, then checked the generated circuit against them.
+
+Every comparison gives 0 mismatches. The software paths and the <Term id="hls">HLS</Term> C-simulation cover every collision in their test sets; the <Term id="rtl">RTL co-simulation</Term>, which simulates the generated circuit cycle by cycle, covers <Num k="cosim_vectors" /> selected test vectors per run.
+
+<div className="wide my-10">
+<ol className="grid gap-x-6 gap-y-5 md:grid-cols-4">
+  <li className="border-t border-rule pt-3"><span className="h4 block text-text">1. Train</span><span className="text-[15px] leading-6 text-text-2">I retrained the original study's float autoencoder on CMS 2016 open data and checked it against the study's saved scores.</span></li>
+  <li className="border-t border-rule pt-3"><span className="h4 block text-text">2. Convert</span><span className="text-[15px] leading-6 text-text-2">hls4ml turned the trained network into fixed-point C++, and I chose designs from a sweep of <Num k="sweep_configs" /> bit-width settings.</span></li>
+  <li className="border-t border-rule pt-3"><span className="h4 block text-text">3. Run four ways</span><span className="text-[15px] leading-6 text-text-2">The same fixed-point scores come from Python, a ROOT C++ streaming engine, integer emulation on CPU and GPU, and an HLS C-simulation of the whole trigger.</span></li>
+  <li className="border-t border-rule pt-3"><span className="h4 block text-text">4. Compare bit by bit</span><span className="text-[15px] leading-6 text-text-2">Every pair of paths must agree on every score, and the generated circuit is then checked against them in RTL co-simulation.</span></li>
+</ol>
+</div>
+
+The hardware design outputs only the summed squared error; the threshold comparison and the controller stay in software.
+
+<Figure
+  n={6}
+  width="wide"
+  bare
+  title="The eight checks."
+  caption="Each row is one comparison: what I asked, what was compared, on how many collisions, and the result."
+  notice="Checks 1 to 6 cover whole datasets; checks 7 and 8 cover selected vectors, because simulating the circuit cycle by cycle is slow."
+  sources={["results/adaptive_replay/sanity_check.json", "results/cpp_engine/check_summary.json", "results/integer_emulation/check_summary.json", "results/hardware_flow/csim_summary.json", "results/hardware_flow/cosim_summary.json", "results/robustness_study/dpcal_hw.csv"]}
+>
+  <ExactnessList />
+</Figure>
+
+<Details summary="What each dataset is">
+
+The streaming checks use <Num k="stream_events" /> entries, each holding one background, one TT and one AA collision matched in pileup. The hardware checks use the full unmatched set of <Num k="n_events_all" /> collisions, which contains every collision with a saturated jet (<Num k="sat_jets_bkg" /> background, <Num k="sat_jets_tt" /> TT, <Num k="sat_jets_aa" /> AA).
+
+The co-simulation also measured the latency of the four runs in check 7, and it equalled the HLS estimates. Nothing here ran on a physical FPGA.
+
+</Details>

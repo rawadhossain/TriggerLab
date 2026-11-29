@@ -4,14 +4,14 @@ import { ThemeToggle } from "./ThemeToggle";
 import { manifest, shortCommit, sourceUrl } from "@/lib/data";
 
 const NAV = [
-  { href: "/sweep/", label: "Precision sweep" },
-  { href: "/engines/", label: "Engines" },
-  { href: "/robustness/", label: "Model robustness" },
+  { href: "/precision/", label: "Precision study" },
+  { href: "/speed/", label: "Speed and hardware" },
+  { href: "/robustness/", label: "Ten-model study" },
 ];
 
 /** Header, contents, footer and theme switch shared by every page. */
 export function SiteShell({ toc, current, children }: { toc: TocItem[]; current?: string; children: ReactNode }) {
-  const link = "mono inline-flex min-h-11 items-center px-2 text-[12px] no-underline md:min-h-8";
+  const link = "inline-flex min-h-11 items-center px-2 text-[14px] no-underline md:min-h-8";
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:bg-surface focus:px-3 focus:py-2">
@@ -37,30 +37,27 @@ export function SiteShell({ toc, current, children }: { toc: TocItem[]; current?
       </header>
       <Toc items={toc} />
       <main id="main">{children}</main>
-      <footer className="full mt-24 border-t border-rule px-4 py-10 text-[13px] leading-5 text-muted md:px-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span className="font-medium text-text">TriggerLab</span>
-            <a href={manifest.repository} className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
-              Source code
-            </a>
-            <a href={sourceUrl("docs/REPORT.md")} className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
-              Research report
-            </a>
-            <a href="https://doi.org/10.5281/zenodo.17399948" className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
-              Dataset &amp; references
-            </a>
-            <a href="/#reproduce" className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
-              Reproduction
-            </a>
-          </div>
-          <span className="mono inline-flex min-h-11 items-center gap-1 text-[12px] md:min-h-0">
+      <footer className="full mt-32 border-t border-rule px-4 py-10 text-[13px] leading-5 text-muted md:px-8">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-medium text-text">TriggerLab</span>
+          <span aria-hidden>·</span>
+          <span>An independent study on CMS 2016 Open Data</span>
+          <span aria-hidden>·</span>
+          <a href={manifest.repository} className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
+            Source code
+          </a>
+          <span aria-hidden>·</span>
+          <a href={sourceUrl("docs/REPORT.md")} className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
+            Report
+          </a>
+          <span aria-hidden>·</span>
+          <span>
             Data exported at{" "}
-            <a href={sourceUrl("web/public/data/manifest.json")} className="inline-flex min-h-11 items-center text-muted hover:text-text md:min-h-0">
+            <a href={sourceUrl("web/public/data/manifest.json")} className="mono text-text-2 hover:text-text">
               {shortCommit}
             </a>
           </span>
-        </div>
+        </p>
       </footer>
     </>
   );
@@ -79,12 +76,23 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 }
 
 /** Title block of a deep-dive page. */
-export function PageIntro({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
+export function PageIntro({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="col px-4 pt-8 md:px-0 md:pt-14">
-      <p className="mono mb-4 text-[12px] leading-4 text-muted">{eyebrow}</p>
-      <h1 className="font-serif text-[34px] leading-[40px] font-normal tracking-[-0.015em] text-balance md:text-[42px] md:leading-[48px]">{title}</h1>
-      <div className="mt-5 text-[18px] leading-[28px] text-text-2 md:text-[19px] md:leading-[30px] [&_p]:mb-3">{children}</div>
+    <div className="col px-4 pt-10 md:px-0 md:pt-16">
+      <h1 className="h1">{title}</h1>
+      <div className="mt-6 text-[17px] leading-[28px] text-text-2 md:text-[18px] md:leading-[30px] [&_p]:mb-4">{children}</div>
     </div>
+  );
+}
+
+/** A chapter of the home page: h2 in the reading column, then its body. */
+export function Chapter({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} className="full px-4 pt-20 md:px-8 md:pt-32" aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`} className="h2 col mb-6">
+        {title}
+      </h2>
+      <div className="prose max-w-none">{children}</div>
+    </section>
   );
 }

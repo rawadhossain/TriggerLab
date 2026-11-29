@@ -1,69 +1,82 @@
 import { Figure } from "@/components/Figure";
 import { Details } from "@/components/Details";
+import { Term } from "@/components/Term";
+import { Named } from "@/components/Named";
 import { ChainTree } from "@/components/ChainTree";
 import { StatStrip } from "@/components/StatStrip";
+import { Steps } from "@/components/Steps";
 import { TreeHardwareTable } from "@/components/HardwareTable";
 
-<div className="act-grid">
-<div className="act-sticky">
+The score adds 25 squared errors. Added one after another, with rounding and saturation at every step, they form a chain of <Num k="seq_score_cycles" /> clock cycles.
 
-The anomaly score sums 25 squared reconstruction errors (`SSE`). Computed sequentially with rounding and saturation at every addition, those 25 steps form a long serial dependency chain that takes <Num k="seq_score_cycles" /> clock cycles on its own.
+Each squared term is non-negative and the running sum is unsigned and saturating, so I could round each term first, add the terms in a tree, and saturate once at the end with exactly the same result. For the reference design at a <Num k="clock_ns" /> ns clock, the estimated trigger <Term id="latency">latency</Term> drops from <Num k="seq_latency_cycles" /> cycles (<Num k="seq_latency_ns" /> ns) to <Num k="tree_latency_cycles" /> cycles (<Num k="tree_latency_ns" /> ns), and the design still accepts a new collision every cycle.
 
-Because every squared term is non-negative and the saturating accumulator grid aligns with itself, rounding each term first, summing in a 5-level parallel binary tree, and saturating once at the end produces the exact same bits. For the reference fixed-point design (`DP_main`) at a <Num k="clock_ns" /> ns clock target on `xcku5p`, trigger datapath latency drops from <Num k="seq_latency_cycles" /> cycles (<Num k="seq_latency_ns" /> ns) to <Num k="tree_latency_cycles" /> cycles (<Num k="tree_latency_ns" /> ns), maintaining an initiation interval of `II = 1`.
+<Figure
+  n={7}
+  width="wide"
+  illustration
+  title="From a chain to a tree."
+  caption="The 25 additions of the score stage, regrouped. Cycle counts are from HLS synthesis of the reference design."
+  sources={["results/hardware_flow/synth_summary.csv"]}
+>
+  <ChainTree
+    chainLabel={<>Chain: 25 dependent additions. Score stage <Num k="seq_score_cycles" /> cycles.</>}
+    treeLabel={<>Tree: parallel sums, saturate once. Score stage <Num k="tree_score_cycles" /> cycles.</>}
+  />
+</Figure>
 
+<Steps
+  items={[
+    <>The chain. Each addition waits for the one before it: <Num k="seq_score_cycles" /> cycles for the score stage.</>,
+    <>Round first. Rounding each term before adding gives the same sum, because the running sum is always on its own grid of steps.</>,
+    <>The tree. Pairs, then pairs of pairs: the score stage takes <Num k="tree_score_cycles" /> cycles.</>,
+    <>Saturate once. The terms only grow, so once the sum hits the ceiling it stays there; saturating once at the end equals saturating at every step.</>,
+    <>The exception. A wrapping accumulator breaks this: its result is the sum modulo 2^W, and regrouping changes it.</>,
+  ]}
+/>
+
+<div className="wide my-10">
+  <StatStrip
+    stats={[
+      { label: "Trigger latency", value: <><Num k="seq_latency_ns" /> to <Num k="tree_latency_ns" /> ns</>, note: <>reference design, <Num k="clock_ns" /> ns clock</> },
+      { label: "Score stage", value: <><Num k="seq_score_cycles" /> to <Num k="tree_score_cycles" /></>, note: "cycles" },
+      { label: "New collision every", value: <Num k="tree_ii" />, note: "cycle" },
+      { label: "Tree against chain", value: <Num k="tree_vs_seq_mismatches" />, note: "mismatches" },
+    ]}
+  />
 </div>
-<div>
-    <Figure
-      n={8}
-      width="full"
-      illustration
-      caption={<><strong className="font-medium text-text">Sequential chain to pairwise grouping to balanced tree.</strong> Step through the three stages to see how 25 serial additions collapse into a 5-level parallel tree without changing the result. The cycle counts beside the diagram come from HLS synthesis of <code>DP_main</code>.</>}
-    >
-      <ChainTree
-        chainLabel={<>Sequential: 25 dependent additions. Score stage <Num k="seq_score_cycles" /> cycles.</>}
-        treeLabel={<>Balanced tree: parallel sums, saturate once. Score stage <Num k="tree_score_cycles" /> cycles.</>}
-      />
-    </Figure>
 
-    <div className="my-8">
-      <StatStrip
-        stats={[
-          { label: "Datapath latency", value: <><Num k="seq_latency_ns" /> → <Num k="tree_latency_ns" /></>, note: "ns, DP_main @ 5 ns" },
-          { label: "Score stage", value: <><Num k="seq_score_cycles" /> → <Num k="tree_score_cycles" /></>, note: "HLS cycles" },
-          { label: "Initiation interval (II)", value: <Num k="tree_ii" />, note: "1 new event / cycle" },
-          { label: "Tree vs sequential", value: <Num k="tree_vs_seq_mismatches" />, note: "C-sim mismatches" },
-        ]}
-      />
-    </div>
+<Figure
+  n={8}
+  width="full"
+  title="Synthesis estimates for the chain and the tree."
+  caption="Out-of-context estimates for the whole trigger on an AMD xcku5p FPGA: HLS latency, logic after synthesis, and timing margin after place and route."
+  notice={<>After synthesis, the tree uses <Num k="tree_lut" /> lookup tables against <Num k="seq_lut" /> for the chain.</>}
+  sources={["results/hardware_flow/synth_summary.csv", "results/hardware_flow/vivado_summary.csv"]}
+>
+  <TreeHardwareTable />
+</Figure>
 
-    <Figure
-      n={9}
-      width="full"
-      sources={["results/hardware_flow/synth_summary.csv", "results/hardware_flow/vivado_summary.csv"]}
-      caption={<><strong className="font-medium text-text">Synthesis latency and resource estimates for sequential and tree score stages.</strong> Out-of-context estimates for <code>trigger_top</code> on <code>xcku5p-ffvb676-2-e</code>: HLS latency, Vivado post-synthesis resources (<code>LUT</code>, <code>FF</code>, <code>DSP</code>), and post-route timing margin (<code>WNS</code>, <code>Fmax</code>). Estimates only; <code>trigger_top</code> outputs <code>SSE</code> and leaves thresholding in software.</>}
-    >
-      <TreeHardwareTable />
-    </Figure>
+<Details summary="Why the tree gives the same bits">
 
-    <Details summary="Mathematical proof (REPORT §3.6): why the tree is bit-exact, and the wrapping exception">
+The score stage computes, for $k = 1, \dots, 25$,
 
-      The score stage computes, for $k = 1, \dots, 25$,
+$$
+\mathrm{sse}_k = Q\left(\mathrm{sse}_{k-1} + \mathrm{sq}_k\right),
+$$
 
-      $$
-      \mathrm{sse}_k = Q\left(\mathrm{sse}_{k-1} + \mathrm{sq}_k\right),
-      $$
+where $Q$ rounds to the grid of the sse type (truncation: $\lfloor v \rfloor$; round to nearest: $\lfloor v + 1/2 \rfloor$) and then saturates to $[0, \max]$. Every $\mathrm{sq}_k$ is at least 0, because the sq type is unsigned, and sse is unsigned and saturating.
 
-      where $Q$ rounds to the grid of the `sse` type (truncation `TRN`: $\lfloor v \rfloor$; round-to-nearest `RND`: $\lfloor v + 1/2 \rfloor$) and then saturates to $[0, \max]$. All $\mathrm{sq}_k \ge 0$ (the `sq` type is unsigned), and `sse` is unsigned and saturating.
+First, $\mathrm{sse}_{k-1}$ is always on its own grid, so for any grid integer $n$, truncation gives $\lfloor n + v \rfloor = n + \lfloor v \rfloor$ and rounding to nearest gives $\lfloor n + v + 1/2 \rfloor = n + \lfloor v + 1/2 \rfloor$. Rounding the sum equals adding the rounded term, so $\mathrm{sse}_k = \mathrm{sat}(\mathrm{sse}_{k-1} + r_k)$ with $r_k = \mathrm{round}(\mathrm{sq}_k) \ge 0$.
 
-      1. **Round-then-add:** Because $\mathrm{sse}_{k-1}$ always lies on its own grid, for any grid integer $n$, `TRN` gives $\lfloor n + v \rfloor = n + \lfloor v \rfloor$ and `RND` gives $\lfloor n + v + 1/2 \rfloor = n + \lfloor v + 1/2 \rfloor$. Rounding the sum equals adding the rounded term, so $\mathrm{sse}_k = \mathrm{sat}(\mathrm{sse}_{k-1} + r_k)$ with $r_k = \mathrm{round}(\mathrm{sq}_k) \ge 0$.
-      2. **Saturate once:** With all $r_k \ge 0$, the unsaturated partial sums only increase. Once a partial sum reaches the ceiling, every later step stays at the ceiling, so saturating at every step equals saturating once at the end:
+Second, with every $r_k$ at least 0, the unsaturated partial sums only grow. Once a partial sum reaches max, every later step stays at max, so saturating at every step equals saturating once at the end:
 
-      $$
-      \mathrm{sse}_{25} = \mathrm{sat}\left(r_1 + \dots + r_{25}\right).
-      $$
+$$
+\mathrm{sse}_{25} = \mathrm{sat}\left(r_1 + \dots + r_{25}\right).
+$$
 
-      The tree computes this right-hand side in an accumulator wide enough never to overflow (5 extra integer bits for 25 terms, plus 1 for a rounding carry). **Wrapping exception:** this equivalence does not hold for a wrapping `sse` type (`SSE_wrap14`), whose result is the sum modulo $2^W$ rather than one final saturation.
+The tree computes this right-hand side in an accumulator wide enough never to overflow (5 extra integer bits for 25 terms, 1 more for a rounding carry). It does not hold for a wrapping sse type such as the <Named id="SSE_wrap14" name="14-bit wrapping score control" />, whose result is the sum modulo $2^W$.
 
-    </Details>
-  </div>
-</div>
+These are estimates from HLS and Vivado out-of-context runs on an AMD xcku5p (a Kintex UltraScale+ part, not a CMS Level-1 part); timing covers register-to-register paths only.
+
+</Details>

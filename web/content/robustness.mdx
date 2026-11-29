@@ -1,37 +1,52 @@
 import { Figure } from "@/components/Figure";
 import { Details } from "@/components/Details";
+import { Term } from "@/components/Term";
+import { Named } from "@/components/Named";
 import { ForestPlot } from "@/components/ForestPlot";
 import { PreregTimeline } from "@/components/PreregTimeline";
+import { Steps } from "@/components/Steps";
 
-To test whether the fixed-point recipe holds beyond one model, we evaluated **ten trained models** built with the identical pipeline and different PyTorch random initialisation seeds (the reference model `ref` plus nine additional seed variants, `seed1`–`seed9`). Before training the five new models (`seed5`–`seed9`), we pre-registered hypothesis `H1`: that the calibrated, training-sized fixed-point design (`DP_cal`) would stay equivalent to float within each model's own background-calibration uncertainty (`±sigma_cal`) on all seven trigger checks.
+One model passing could be luck. Before training five new models, I fixed the test in writing: ten models from the same pipeline, differing only in random seed, with seven trigger measures each, compared with the same model in float.
 
-**H1 is not supported.** `DP_cal` passes all seven checks in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> trained models (`ref`, `seed1`, `seed4`, `seed5`, `seed6`, `seed7`, `seed9`). Because `H1` required every model to pass all seven checks, failures in `seed2` (6 of 7 checks) and narrow failures in `seed3` and `seed8` (matched-rate `AA` only) falsify `H1`.
+A measure passes when its 90 % <Term id="ci">confidence interval</Term> lies inside that model's <Term id="sigma">calibration uncertainty</Term>, the spread float itself shows when recalibrated on resampled background. The <Named id="DP_cal" name="calibrated design" /> is equivalent to float within calibration uncertainty in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> models. My <Term id="prereg">pre-registered</Term> hypothesis, that it passes in all ten, is not supported.
 
 <Figure
-  n={11}
-  width="full"
+  n={10}
+  width="wide"
+  title="Seven measures in ten models."
+  caption="Each row is one model's paired difference against float with its 90 % confidence interval; the band is that model's calibration uncertainty. A measure passes when the whole interval sits inside the band."
   sources={["results/robustness_study/criterion.csv", "results/robustness_study/criterion_summary.json"]}
-  caption={<><strong className="font-medium text-text">Equivalence checks across ten trained models.</strong> Paired difference (<code>variant − float</code> on identical events) with its 90 % bootstrap confidence interval (<code>CI</code>) plotted against each model&apos;s calibration-noise margin (<code>±sigma_cal</code>, shaded band). A check passes when the entire 90 % CI lies inside the band; hover or tap any row for exact numbers. High-precision control <code>wide40</code> passes 10/10 models and wrapping control <code>wrap14</code> fails 10/10.</>}
 >
   <ForestPlot />
 </Figure>
 
-<Details summary="Technical details: the seven checks, PD configurations, and failure breakdown">
-
-- **Seven checks per model (70 checks total):** (1) background rate at the float calibration threshold; (2–3) matched-rate `TT` and `AA` signal efficiency shifts (`dTT`, `dAA`); (4–5) cumulative `TT` and `AA` shifts under the **fixed-gain PD controller** (`PD(a)`, $K_p = 15$); and (6–7) cumulative `TT` and `AA` shifts under the **scale-adjusted-gain PD controller** (`PD(b)`, $K_{p,m} = 15 \times \mathrm{cut}_m / \mathrm{cut}_{\mathrm{ref}}$).
-- **Criterion:** `sigma_cal` is the standard deviation over <Num k="p7_resamples" /> background-only bootstrap resamples (treated as fixed); the 90 % `CI` comes from <Num k="p7_resamples" /> paired resamples across background and signal.
-- **Failures:** `seed2` fails <Num k="p7_seed2_failing_metrics" /> of 7 checks (matched-rate `dTT` is <Num k="p7_seed2_tt_matched_pp" /> pp, 90 % CI [<Num k="p7_seed2_tt_ci_lo" />, <Num k="p7_seed2_tt_ci_hi" />], outside `±`<Num k="p7_seed2_tt_sigma_cal" />). `seed3` and `seed8` fail matched-rate `AA` only (<Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp against margins of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" /> pp).
-- **Controls:** `wide40` passed all checks in all <Num k="p7_wide40_passing" /> models; `wrap14` and `wrap_m` failed in every model.
-
-</Details>
+<Steps
+  items={[
+    <>One model, seven measures. For the reference model all seven intervals sit inside their bands.</>,
+    <>All ten models, one measure. Each model gets its own band, so the same shift can pass in one model and fail in another.</>,
+    <>The controls. The <Named id="wide40" name="wide control, 40 bits" /> passes in all <Num k="p7_wide40_passing" /> models; both wrapping controls fail in all <Num k="p7_wrap_failing" />.</>,
+    <>The failures. Model 2 <span className="mono text-[12px] text-muted">seed2</span> fails <Num k="p7_seed2_failing_metrics" /> of 7 measures: matched TT moves by <Num k="p7_seed2_tt_matched_pp" /> pp, interval <Num k="p7_seed2_tt_ci_lo" /> to <Num k="p7_seed2_tt_ci_hi" />, against a band of plus or minus <Num k="p7_seed2_tt_sigma_cal" />. Models 3 and 8 fail matched AA only, narrowly.</>,
+  ]}
+/>
 
 <Figure
-  n={12}
-  width="full"
-  sources={["docs/PROTOCOL_robustness_study.md", "docs/DECISIONS.md"]}
-  caption={<><strong className="font-medium text-text">Pre-registered protocol timeline.</strong> Order of fixed decisions and dated amendments prior to training the five new models and running bootstrap resampling.</>}
+  n={11}
+  width="wide"
+  title="What was fixed before training."
+  caption="The test, its amendments and the order they were written in."
+  sources={["docs/PROTOCOL_robustness_study.md"]}
 >
   <PreregTimeline />
 </Figure>
 
-Post-hoc exploratory diagnostics (examining why models with lower float thresholds show larger `DP_cal` shifts, and why this is confounded with latent unit activity across ten models) are available on [the model robustness page](/robustness/).
+<Details summary="The seven measures and the failures">
+
+The seven measures are the rate at the float threshold, the TT and AA efficiency at matched rate, and the final cumulative TT and AA efficiency under two controller settings: a fixed gain of 15, and a gain scaled by each model's threshold. The band comes from <Num k="p7_resamples" /> background-only resamples; each interval comes from <Num k="p7_resamples" /> paired resamples of background and signal.
+
+Model 2 fails clearly. Models 3 and 8 fail matched AA (<Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp, against bands of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" /> pp), by margins that a set of 70 checks can produce even for effects near the band. The calibrated narrow design passes in <Num k="p7_narrow_passing" /> models, the calibrated design with truncation in <Num k="p7_trn_passing" />, and the <Named id="DP_main_oracle" name="evaluation-sized design" /> in <Num k="p7_oracle_passing" />, the same models as the calibrated design.
+
+Sizing integer bits on training data changes no decision: the calibrated and evaluation-sized designs make the same decision at every threshold checked, in all ten models. Their scores differ only above <Num k="oracle_diff_threshold" />, which is above every model's float threshold.
+
+Exploratory, post hoc: models with a lower float threshold show larger effects, but threshold and the activity of the smaller latent unit are correlated, and ten models cannot separate the two. Details are on the <a href="/robustness/">ten-model page</a>.
+
+</Details>

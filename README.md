@@ -1,32 +1,42 @@
 # TriggerLab
 
-Does a CMS-style anomaly-detection (AD) Level-1 trigger keep its background rate and signal
-efficiency when its autoencoder runs in FPGA fixed-point arithmetic instead of float? And what
-does the full trigger (network + score) cost in latency and resources when synthesised?
+At the LHC, the first trigger stage runs on FPGAs, which compute with a fixed number of bits instead
+of floating point. This project asks whether a CMS-style anomaly-detection (AD) Level-1 trigger, which
+scores each collision with an autoencoder, keeps its background rate and signal efficiency when the
+network and its score run in FPGA fixed-point arithmetic instead of float. It also asks what the full
+trigger (network + score) costs in latency and resources when synthesised.
 
-**Answer.**
+Website: TODO_SITE_URL
 
-- **Reference model, DP_main (paired against float).** Background rate at the float cut 100.01 kHz
-  (same as float); matched-rate dTT / dAA -0.043 / -0.009 pp; PD-controller final cumulative
-  dTT / dAA -0.028 / -0.005 pp; 28 of 4156 selected background events change at the float cut.
-- **Silent failure.** A wrapping 14-bit score accumulator (SSE_wrap14) loses 11.919 pp TT under the
-  PD controller: high-score events wrap to low scores instead of saturating. The PD-controlled
-  background rate stays normal (mean 82.32 kHz against 81.80 kHz for float), so rate monitoring
-  would not reveal the efficiency loss.
-- **Tree score stage.** A bit-exact tree form of the saturating score stage cuts the DP_main trigger
-  latency at 5 ns from 21 cycles (105 ns) to 10 cycles (50 ns), II = 1, on xcku5p (estimates, not
-  hardware).
-- **Exactness chain.** Python -> ROOT C++ engine -> CUDA/CPU integer emulation -> HLS C-simulation
-  -> RTL co-simulation agree with 0 mismatches at every step. The steps up to HLS C-simulation
-  cover all events; RTL co-simulation covers 2,000 selected vectors per run (top-score background,
-  saturated-jet and random events).
-- **Robustness over 10 models (robustness_study, formerly Phase 7).** The training-sized recipe DP_cal is equivalent to float
-  within calibration uncertainty in 7 of 10 models; the pre-registered H1 (all 10) is not
-  supported (seed2 fails 6 of 7 metrics; seed3 and seed8 fail matched AA narrowly). Training-sized
-  (DP_cal) and oracle-sized (DP_main_oracle) types make identical decisions at every threshold
-  checked, although their scores differ at and above 655.36. The pattern that lower-score-scale
-  models show larger effects is exploratory and confounded with latent usage.
-- **Bounded accumulators (reference model only).** Statically bounded wrapping accumulators bring DP_cal from 24 to 11 cycles (55 ns), bit-identical to DP_cal on all 4,998,652 events.
+**What I built.** I retrained the autoencoder on CMS 2016 Open Data, converted it to fixed point with
+hls4ml, and computed the same scores in Python, a ROOT C++ engine, CUDA/CPU integer emulation and HLS
+C-simulation. These paths agree with 0 mismatches at every step and cover all events; RTL
+co-simulation of the synthesised trigger agrees too, on 2,000 selected vectors per run (top-score
+background, saturated-jet and random events).
+
+For the reference model and its fixed-point design DP_main, paired against float, the background rate
+at the float cut is 100.01 kHz (same as float). Matched-rate dTT / dAA are -0.043 / -0.009 pp, the
+PD-controller final cumulative dTT / dAA are -0.028 / -0.005 pp, and 28 of 4156 selected background
+events change at the float cut.
+
+**Three findings.**
+
+1. **A wrapping score accumulator fails silently.** With a 14-bit wrapping accumulator (SSE_wrap14),
+   high-score events wrap to low scores and TT efficiency under the PD controller drops by 11.919 pp,
+   while the background rate stays normal (mean 82.32 kHz against 81.80 kHz for float), so rate
+   monitoring would not reveal the loss.
+2. **A tree score stage cuts latency with identical bits.** A bit-exact tree form of the saturating
+   score stage cuts the DP_main trigger latency at 5 ns from 21 cycles (105 ns) to 10 cycles (50 ns),
+   II = 1, on xcku5p; these are synthesis estimates, not hardware.
+3. **Ten trained models, three failures.** The training-sized recipe DP_cal is equivalent to float
+   within calibration uncertainty in 7 of 10 models, so the pre-registered H1 (all 10) is not
+   supported: seed2 fails 6 of 7 metrics, and seed3 and seed8 fail matched AA narrowly.
+
+Also: for the reference model only, statically bounded wrapping accumulators bring DP_cal from 24 to
+11 cycles (55 ns), bit-identical to DP_cal on all 4,998,652 events. Training-sized (DP_cal) and
+oracle-sized (DP_main_oracle) types make identical decisions at every threshold checked, although
+their scores differ at and above 655.36. The pattern that lower-score-scale models show larger effects
+is exploratory and confounded with latent usage.
 
 Full write-up, interpretation and the source of every number: [docs/REPORT.md](docs/REPORT.md).
 
@@ -34,17 +44,17 @@ Full write-up, interpretation and the source of every number: [docs/REPORT.md](d
 
 ```mermaid
 flowchart TD
-    D["CMS 2016 open data"] --> A1["float_model: float autoencoder<br/>PyTorch, training only"]
-    A1 --> B1["precision_study: hls4ml fixed-point PTQ<br/>bit-width sweep, design points"]
-    B1 --> P2["adaptive_replay: Python replay with PD controller<br/>float, DP_main, DP_main_TRN, SSE_wrap14, A_wF4"]
-    B1 --> P3["cpp_engine: ROOT RNTuple C++ engine with PD replay<br/>DP_main"]
-    B1 --> P4["integer_emulation: CUDA and CPU integer emulation<br/>emulation, not FPGA<br/>DP_main, DP_main_TRN, SSE_wrap14"]
-    B1 --> P5["hardware_flow: HLS trigger_top, Vivado OOC synthesis and place-and-route, RTL cosim<br/>C-sim: all design points incl. tree<br/>cosim: DP_main, DP_main tree, DP_main_TRN, DP_narrow"]
+    D["CMS 2016 open data"] --> A1["Float model: float autoencoder<br/>PyTorch, training only"]
+    A1 --> B1["Precision study: hls4ml fixed-point PTQ<br/>bit-width sweep, design points"]
+    B1 --> P2["Adaptive replay: Python replay with PD controller<br/>float, DP_main, DP_main_TRN, SSE_wrap14, A_wF4"]
+    B1 --> P3["C++ engine: ROOT RNTuple C++ engine with PD replay<br/>DP_main"]
+    B1 --> P4["Integer emulation: CUDA and CPU integer emulation<br/>emulation, not FPGA<br/>DP_main, DP_main_TRN, SSE_wrap14"]
+    B1 --> P5["Hardware flow: HLS trigger_top, Vivado OOC synthesis and place-and-route, RTL cosim<br/>C-sim: all design points incl. tree<br/>cosim: DP_main, DP_main tree, DP_main_TRN, DP_narrow"]
     P2 --> Z["Zero mismatches across the tested comparisons,<br/>with RTL co-simulation on 2,000 selected vectors per run."]
     P3 --> Z
     P4 --> Z
     P5 --> Z
-    A1 -. "reruns float_model training, the precision_study hls4ml flow and the Python replay;<br/>integer_emulation CPU build as a cross-check on one model" .-> R7["robustness_study<br/>10 retrained models, TOST-style"]
+    A1 -. "reruns float model training, the precision study hls4ml flow and the Python replay;<br/>integer emulation CPU build as a cross-check on one model" .-> R7["Robustness study<br/>10 retrained models, TOST-style"]
     R7 -. "reference-model DP_cal only" .-> P5
 ```
 
@@ -82,13 +92,13 @@ Sources: `results/precision_study/design_points.csv`, `results/precision_study/s
 
 | Stage | Formerly | What | Code |
 |---|---|---|---|
-| data_and_baseline | Phase 0 | Data download/inventory; upstream PD-controller reproduction | `l1trig.data`, `third_party/` |
-| float_model | Phase 1A | Float autoencoder retrained in PyTorch, validated against upstream scores | `l1trig.ae` |
-| precision_study | Phase 1B | hls4ml fixed-point bit-width sweep (46 configs) and design points | `l1trig.hls` |
-| adaptive_replay | Phase 2 | Replay of upstream's constant menu and PD controller with float and fixed scores | `l1trig.control` |
-| cpp_engine | Phase 3 | ROOT RNTuple stream + C++ RDataFrame engine (hls4ml firmware + score stage) | `l1trig.root`, `cpp/engine` |
-| integer_emulation | Phase 4 | ap_fixed emulated with integer arithmetic, CUDA kernel + CPU build | `l1trig.cuda`, `cpp/cuda` |
-| hardware_flow | Phase 5 | HLS `trigger_top` (network + score), tree score stage, Vivado OOC synth/P&R, RTL cosim | `l1trig.synth` |
+| Data and baseline (`data_and_baseline`) | Phase 0 | Data download/inventory; upstream PD-controller reproduction | `l1trig.data`, `third_party/` |
+| Float model (`float_model`) | Phase 1A | Float autoencoder retrained in PyTorch, validated against upstream scores | `l1trig.ae` |
+| Precision study (`precision_study`) | Phase 1B | hls4ml fixed-point bit-width sweep (46 configs) and design points | `l1trig.hls` |
+| Adaptive replay (`adaptive_replay`) | Phase 2 | Replay of upstream's constant menu and PD controller with float and fixed scores | `l1trig.control` |
+| C++ engine (`cpp_engine`) | Phase 3 | ROOT RNTuple stream + C++ RDataFrame engine (hls4ml firmware + score stage) | `l1trig.root`, `cpp/engine` |
+| Integer emulation (`integer_emulation`) | Phase 4 | ap_fixed emulated with integer arithmetic, CUDA kernel + CPU build | `l1trig.cuda`, `cpp/cuda` |
+| Hardware flow (`hardware_flow`) | Phase 5 | HLS `trigger_top` (network + score), tree score stage, Vivado OOC synth/P&R, RTL cosim | `l1trig.synth` |
 
 ## Build and run
 
@@ -148,9 +158,9 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
   FPGAs (not Kintex).
 - Timing is out-of-context: register-to-register paths only, I/O not constrained.
 - Fmax is 1 / (period - WNS) at one constrained period (5 ns or 2.778 ns).
-- In every fixed-point stage before robustness_study (formerly Phases 1B-6) the integer bits were
+- In every fixed-point stage before the robustness study (formerly Phases 1B-6) the integer bits were
   profiled on the evaluation events, signal samples included
-  (`src/l1trig/ae/ranges.py:68-77`). robustness_study tested sizing on the training background only
+  (`src/l1trig/ae/ranges.py:68-77`). The robustness study tested sizing on the training background only
   (DP_cal): it gives the same decisions as the evaluation-sized types in all 10 models at every
   threshold checked (`results/robustness_study/dpcal_vs_oracle.csv`), so the oracle sizing did not change
   any decision.

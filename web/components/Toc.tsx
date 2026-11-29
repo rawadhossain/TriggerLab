@@ -21,8 +21,8 @@ export function Toc({ items }: { items: TocItem[] }) {
   }, [items]);
 
   return (
-    <nav aria-label="Contents" className="fixed top-24 left-6 hidden w-[176px] min-[1400px]:block">
-      <p className="mono mb-3 text-[12px] leading-4 text-muted">Contents</p>
+    <nav aria-label="Contents" className="fixed top-24 left-6 hidden w-[176px] min-[1680px]:block">
+      <p className="mb-3 text-[13px] leading-5 text-muted">Contents</p>
       <ol className="flex flex-col gap-1">
         {items.map((i) => (
           <li key={i.id}>

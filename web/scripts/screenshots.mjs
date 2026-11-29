@@ -26,7 +26,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 await mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch();
 const widths = (process.argv[2] ?? "390,1440").split(",").map(Number);
-const PAGES = { home: "", sweep: "sweep/", engines: "engines/", robustness: "robustness/" };
+const PAGES = { home: "", precision: "precision/", speed: "speed/", robustness: "robustness/", sweep: "sweep/", engines: "engines/" };
 for (const [name, path] of Object.entries(PAGES)) for (const width of widths) {
   for (const scheme of ["light", "dark"]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme });

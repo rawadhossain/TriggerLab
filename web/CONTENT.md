@@ -40,8 +40,7 @@ component computes from exported data and `{key}` for headline keys.
 2. Moving an anomaly-detection trigger from floating point into FPGA arithmetic, and checking every bit
 3. Fixed-point arithmetic in an LHC anomaly trigger: what holds, and what fails without warning
 
-Recommendation: option 1. It is the shortest and states the question a trigger, FPGA or ML person
-already cares about. Option 2 suits a page that leads with verification.
+Chosen: option 3.
 
 ### Subhead
 
@@ -100,7 +99,7 @@ matters" line. The number sits on its own line in tabular figures and never wrap
   {p7_dpcal_passing} of {p7_models} models, so my pre-registered hypothesis that all ten pass is not
   supported.
 - Number: {p7_dpcal_passing} of {p7_models}
-- Why it matters: Passing on one model did not predict the others.
+- Why it matters: A pass on one model does not guarantee the others.
 - Links to: Does it hold in ten retrained models.
 
 ### How this relates to the real CMS system (box)
@@ -246,9 +245,8 @@ change; with 4 on the activations alone, {b_af4_flips_bkg} change."
 
 **Copy.**
 
-> Real triggers move their threshold as running conditions change. The study I built on uses a
-> ^PD controller^, a feedback loop that resets the threshold every {replay_events_per_chunk} collisions
-> to hold the background rate steady. I replayed it over {replay_chunks} chunks with a score
+> The study I built on, by Emami et al., proposes a ^PD controller^, a feedback loop that moves the
+> threshold every chunk of {replay_events_per_chunk} collisions to hold the background rate steady. I replayed it over {replay_chunks} chunks with a score
 > ^accumulator^, the register that adds up the 25 squared errors, that wraps at 14 bits.
 >
 > High-scoring collisions wrapped to low scores and were dropped. The controller lowered the threshold to
@@ -264,8 +262,9 @@ float against the 14-bit wrapping score control [SSE_wrap14]."
 Scroll steps and their "what to notice" lines:
 1. Float alone. "Float holds the rate near its target; by the last chunk it has kept
    {float_pd_cum_tt_pct} % of TT."
-2. Add the wrapping run, rate panel only. "The wrapping run's rate follows float's chunk by chunk."
-3. Reveal the efficiency panel. "Efficiency tells a different story: the wrapping run ends
+2. Add the wrapping run, rate panel only. "The wrapping run's rate stays in the same normal range as
+   float's."
+3. Reveal the efficiency panel. "It shows the gap: the wrapping run ends
    {wrap14_pd_loss_tt_pp} pp below float."
 4. Add the reference design. "The reference design [DP_main] stays within {dp_main_pd_dtt_pp} pp of
    float."
@@ -285,6 +284,7 @@ What to notice: "Float score {state.float}; after wrapping {state.fixed}; float 
 > score of {wrap14_score_ceiling}. Collisions above it roll over to low scores. To keep the rate, the
 > controller moves the threshold by more than 1 % from float's in {wrap14_cut_moved_chunks} of
 > {replay_chunks} chunks.
+
 >
 > My replay of the original study reproduces its saved results exactly: {upstream_fixed_tt} % TT for the
 > fixed threshold and {upstream_pd_tt} % with the controller. With my float model, the controller keeps
@@ -447,8 +447,9 @@ without changing any result?
 > {dpcal_latency_cycles} cycles, and the extra cycles are in the saturating accumulators inside the network.
 >
 > I computed the largest sum each layer can ever reach from its quantised weights and its input types,
-> with no further event data, and gave the accumulators enough bits to hold it. They cannot overflow, so they
-> may wrap, and saturation stays at the layer outputs. On the reference model, the trigger drops to
+> with no further event data, and gave the accumulators enough bits to hold it. Because they can never
+> overflow, they can wrap, which removes the saturation check after each addition; saturation stays at
+> the layer outputs. On the reference model, the trigger drops to
 > {boundacc_latency_cycles} cycles ({boundacc_latency_ns} ns), with scores identical to the calibrated
 > design on all {n_events_all} collisions.
 
@@ -904,13 +905,11 @@ No logos of CERN, CMS or any other organisation appear anywhere on the site.
 
 Placed after Credits, before the footer. Plain block, no photo unless one is supplied.
 
-> **TODO: name**
+> Rawad Hossain. Third-year Computer Science and Engineering student at the Islamic University of
+> Technology, Dhaka. I contributed to Kubernetes SIG projects as an LFX mentee, and I built TriggerLab to
+> learn how ML runs inside real-time hardware.
 >
-> TODO: one-line bio, written by the author.
->
-> GitHub: TODO · LinkedIn: TODO · Email: TODO
-
-Do not fill these in from any other source.
+> GitHub https://github.com/rawadhossain · LinkedIn TODO_LINKEDIN · Email rawad.hossain00@gmail.com
 
 ---
 

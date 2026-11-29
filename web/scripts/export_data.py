@@ -163,9 +163,9 @@ def score_hist():
     hist = {k: [int(v) for v in np.histogram(np.clip(a, 1, 1e5), bins=bins)[0]] for k, a in s.items()}
 
     write("score_hist.json", {
-        "sample": "Phase 1B unmatched evaluation set: real-data background (Run 283408), TT, HToAATo4B",
-        "rule": "pass = score > cut (strict, Phase 1B rule); static cut, not the PD replay",
-        "model": "reference float autoencoder (Phase 1A)",
+        "sample": "precision-study unmatched evaluation set: real-data background (Run 283408), TT, HToAATo4B",
+        "rule": "pass = score > cut (strict, precision-study rule); static cut, not the PD replay",
+        "model": "reference float autoencoder (float model)",
         "n": {k: len(a) for k, a in s.items()},
         "edges": edges, "survival": survival, "anchor_index": i, "float_cut": cut,
         "hist_bins": [float(f"{b:.4g}") for b in bins], "hist": hist,
@@ -233,12 +233,12 @@ def replay():
 
 
 def wrap_examples():
-    """Real events whose score wraps under a 14-bit wrapping SSE (Phase 1B demo, wide network)."""
+    """Real events whose score wraps under a 14-bit wrapping SSE (precision-study demo, wide network)."""
     src = "results/precision_study/sse_wrap_demo.json"
     c = read_json(src)["configs"]["cap2^14_WRAP"]
     expect("sse_wrap_demo cap2^14_WRAP tt_delta_pp (rounded) = -11.907", rnd(c["metrics"]["tt_delta_pp"], 3), -11.907)
     write("wrap_examples.json", {
-        "context": "Phase 1B demo at the matched cut, wide network + 14-bit wrapping SSE; not the PD replay",
+        "context": "precision-study demo at the matched cut, wide network + 14-bit wrapping SSE; not the PD replay",
         "sse_t": c["types"]["sse_t"], "tt_delta_pp_matched": rnd(c["metrics"]["tt_delta_pp"], 4),
         "events": [{"sample": e["array"], "float_score": rnd(e["float_score"], 3), "fixed_score": rnd(e["fixed_score"], 3),
                     "leading_jet_pt": rnd(e["leading_jet_pt"], 2), "n_saturated_jets": e["n_saturated_jets"]}
@@ -389,23 +389,23 @@ def exactness():
     trn, trm = tally({r: t["vs_sequential_trigger_top"] for r, t in tops.items() if "vs_sequential_trigger_top" in t})
     cos = cosim["runs"]
     steps = [
-        {"check": "Python loop on upstream's score02 vs upstream's saved AD results", "events": f"{sanity['n_chunks']} chunks",
+        {"id": "replay", "check": "Replay of the original study's threshold control on its saved scores vs its saved results", "events": f"{sanity['n_chunks']} chunks",
          "mismatches": sum(not v for v in sanity["exact"].values()), "source": "results/adaptive_replay/sanity_check.json"},
-        {"check": "ROOT C++ engine vs Python Phase 2 (DP_main scores + per-chunk results)", "events": "3 x 1,662,241",
+        {"id": "cpp", "check": "ROOT C++ engine vs Python adaptive replay (DP_main scores + per-chunk results)", "events": "3 x 1,662,241",
          "n": p3n, "mismatches": p3m, "source": "results/cpp_engine/check_summary.json"},
-        {"check": "CUDA and CPU integer emulation vs C++ engine / Python (DP_main, DP_main_TRN, SSE_wrap14)",
+        {"id": "emulation", "check": "CUDA and CPU integer emulation vs C++ engine / Python (DP_main, DP_main_TRN, SSE_wrap14)",
          "events": "3 x 1,662,241 per variant", "n": p4n, "mismatches": p4m, "source": "results/integer_emulation/check_summary.json",
          "note": "emulation, not FPGA"},
-        {"check": "hls4ml Vitis vs Vivado backend network output (DP_main)", "events": "4,998,652", "n": nvv, "mismatches": nvm,
+        {"id": "backends", "check": "hls4ml Vitis vs Vivado backend network output (DP_main)", "events": "4,998,652", "n": nvv, "mismatches": nvm,
          "source": "results/hardware_flow/csim_summary.json"},
-        {"check": "HLS trigger_top C-sim vs fixed.h emulation and Phase 1B Python (all points, incl. tree)",
+        {"id": "csim", "check": "HLS trigger_top C-sim vs fixed.h emulation and precision-study Python (all points, incl. tree)",
          "events": "4,998,652 per point", "n": ccn, "mismatches": ccm, "source": "results/hardware_flow/csim_summary.json"},
-        {"check": "Tree vs sequential trigger_top", "events": "4,998,652 per tree run", "n": trn, "mismatches": trm,
+        {"id": "tree", "check": "Tree vs sequential trigger_top", "events": "4,998,652 per tree run", "n": trn, "mismatches": trm,
          "source": "results/hardware_flow/csim_summary.json"},
-        {"check": "RTL co-simulation vs C-sim (DP_main, DP_main tree, DP_main_TRN, DP_narrow)", "events": "2,000 vectors each",
+        {"id": "rtl", "check": "RTL co-simulation vs C-sim (DP_main, DP_main tree, DP_main_TRN, DP_narrow)", "events": "2,000 vectors each",
          "n": sum(c["rtl_values"] for c in cos.values()), "mismatches": sum(c["rtl_vs_csim_mismatches"] for c in cos.values()),
          "source": "results/hardware_flow/cosim_summary.json", "note": "selected vectors, not every event"},
-        {"check": "RTL co-simulation vs C-sim (DP_cal, DP_cal_boundacc; reference model)", "events": "2,000 vectors each",
+        {"id": "rtl_cal", "check": "RTL co-simulation vs C-sim (DP_cal, DP_cal_boundacc; reference model)", "events": "2,000 vectors each",
          "n": sum(r["cosim_vectors"] for r in hw if r["cosim_vectors"] and r["point"] != "DP_main"),
          "mismatches": sum(r["cosim_rtl_vs_csim_mismatches"] for r in hw if r["cosim_vectors"] and r["point"] != "DP_main"),
          "source": "results/robustness_study/dpcal_hw.csv", "note": "selected vectors, not every event"},
@@ -419,12 +419,12 @@ def exactness():
                              "cosim_selection": cosim["selection"]},
           ["results/adaptive_replay/sanity_check.json", "results/cpp_engine/check_summary.json", "results/integer_emulation/check_summary.json",
            "results/hardware_flow/csim_summary.json", "results/hardware_flow/cosim_summary.json", "results/robustness_study/dpcal_hw.csv"])
-    tree_step = next(st for st in steps if st["check"] == "Tree vs sequential trigger_top")
+    tree_step = next(st for st in steps if st["id"] == "tree")
     headline("tree_vs_seq_mismatches", tree_step["mismatches"], str(tree_step["mismatches"]), "", "results/hardware_flow/csim_summary.json")
     headline("stream_events", p3["engine_runs"]["threads_arg_1"]["scores"]["bkg"]["n"], f'{p3["engine_runs"]["threads_arg_1"]["scores"]["bkg"]["n"]:,}', "events", "results/cpp_engine/check_summary.json", "3 x 1,662,241")
 
 
-# ---------- Phase 7 ----------
+# ---------- robustness study ----------
 
 def robustness():
     crit_csv, summ_json, over_csv = "results/robustness_study/criterion.csv", "results/robustness_study/criterion_summary.json", "results/robustness_study/summary_over_models.csv"
@@ -432,7 +432,7 @@ def robustness():
     verdict = summ["verdict_all_metrics_per_model"]
     passing = {v: sum(m.values()) for v, m in verdict.items()}
     failing = sorted(m for m, ok in verdict["DP_cal"].items() if not ok)
-    expect("Phase 7 h1_holds", summ["h1_holds"], False)
+    expect("robustness study h1_holds", summ["h1_holds"], False)
     expect("DP_cal models passing", passing["DP_cal"], 7)
     expect("DP_cal failing models", failing, ["seed2", "seed3", "seed8"])
     expect("wide40 models passing", passing["wide40"], 10)
@@ -519,7 +519,7 @@ def sweep():
             d["wF"], d["aF"], d["rounding"] = int(m[1]), int(m[2]), "RND" if m[3] else "TRN"
         out.append(d)
     expect("sweep configs", len(rows), 46)
-    write("sweep.json", {"configs": out, "rule": "flips at the float cut, score > cut (Phase 1B)"}, [src])
+    write("sweep.json", {"configs": out, "rule": "flips at the float cut, score > cut (precision study)"}, [src])
     headline("sweep_configs", len(rows), str(len(rows)), "configs", src, "46 configs")
 
 
@@ -569,6 +569,114 @@ def upstream():
     headline("upstream_pd_tt", rnd(f["E4"], 4), f"{f['E4']:.3f}", "%", src, f"{f['E4']:.3f} / {f['E6']:.3f} % PD")
 
 
+# ---------- further numbers cited in the site copy (web/CONTENT.md, Appendix A) ----------
+
+def extra_headlines():
+    cfg = "configs/precision_study_design_points.yaml"
+    q = yaml.safe_load((REPO / cfg).read_text())["threshold_percentile"]
+    expect("threshold percentile", q, 99.75)
+    headline("cut_percentile", q, f"{q:g}", "", cfg, f"p{q:g}")
+    tail = round(100 - q, 4)
+    headline("tail_pass_pct", tail, f"{tail:g}", "%", cfg + " (derived: 100 - threshold_percentile)", f"about {tail:g} %")
+
+    vsrc = "results/float_model/validation.json"
+    sp = read_json(vsrc)["realdata"]["arrays"]["bkg"]["spearman"]
+    headline("float_spearman_upstream", rnd(sp, 4), f"{sp:.3f}", "", vsrc, f"upstream's is {sp:.3f}")
+    ssrc = "results/float_model/seed_spread_realdata.json"
+    tts = [s["tt_pass_pct"] for s in read_json(ssrc)["seeds"]]
+    headline("seed_tt_min", rnd(min(tts), 4), f"{min(tts):.2f}", "%", ssrc, f"{min(tts):.2f} % to {max(tts):.2f} %")
+    headline("seed_tt_max", rnd(max(tts), 4), f"{max(tts):.2f}", "%", ssrc)
+
+    src = "results/precision_study/sweep.csv"
+    rows = read_csv(src)
+    w, a4, b4, d14 = (row(rows, name=n) for n in ("wide", "A_wF4", "B_aF4", "D_cap2^14"))
+    headline("wide_flips_bkg", w["bkg_flips"], str(w["bkg_flips"]), "events", src,
+             f"{w['bkg_flips']} / {w['tt_flips']} / {w['aa_flips']} decision flips")
+    headline("wide_flips_tt", w["tt_flips"], str(w["tt_flips"]), "events", src)
+    headline("wide_flips_aa", w["aa_flips"], str(w["aa_flips"]), "events", src)
+    headline("a_wf4_flips_bkg", a4["bkg_flips"], str(a4["bkg_flips"]), "events", src,
+             f"{a4['bkg_flips']} / {a4['tt_flips']} / {a4['aa_flips']} flips")
+    headline("b_af4_flips_bkg", b4["bkg_flips"], str(b4["bkg_flips"]), "events", src,
+             f"{b4['bkg_flips']} / {b4['tt_flips']} / {b4['aa_flips']} with 4 on the")
+    headline("dcap_flips_bkg", d14["bkg_flips"], str(d14["bkg_flips"]), "events", src,
+             f"({d14['bkg_flips']} / {d14['tt_flips']} / {d14['aa_flips']} flips)")
+    headline("dcap_flips_tt", d14["tt_flips"], str(d14["tt_flips"]), "events", src)
+    headline("dcap_flips_aa", d14["aa_flips"], str(d14["aa_flips"]), "events", src)
+
+    ksrc = "results/adaptive_replay/kp_scan.csv"
+    kmax = max(abs(r["d_cum_tt_pp"]) for r in read_csv(ksrc) if r["variant"] == "DP_main" and r["menu"] == "pd_own")
+    # REPORT states this as an upper bound ("within 0.034 pp"): the largest |dTT| rounded up.
+    bound = math.ceil(kmax * 1000) / 1000
+    headline("kp_scan_max_dtt_pp", bound, f"{bound:.3f}", "pp", ksrc + " (largest |dTT| over Kp, rounded up)", f"within {bound:.3f} pp TT of float")
+
+    tsrc = "results/precision_study/sse_wrap_demo.json"
+    wt = parse_fixed(read_json(tsrc)["configs"]["cap2^14_WRAP"]["types"]["sse_t"])
+    expect("SSE_wrap14 sse_t wraps", wt["overflow"], "AP_WRAP")
+    ceil = 2 ** wt["int_bits"] / 25
+    headline("wrap14_score_ceiling", ceil, f"{ceil:g}", "", tsrc + " (derived: 2^integer bits of sse_t / 25)")
+
+    csrc = "results/hardware_flow/csim_summary.json"
+    ev = read_json(csrc)["events"]
+    sat = [ev[k]["with_saturated_jet"] for k in ("bkg", "tt", "aa")]
+    headline("sat_jets_bkg", sat[0], f"{sat[0]:,}", "events", csrc, f"({sat[0]:,} / {sat[1]:,} / {sat[2]:,})")
+    headline("sat_jets_tt", sat[1], f"{sat[1]:,}", "events", csrc)
+    headline("sat_jets_aa", sat[2], f"{sat[2]:,}", "events", csrc)
+    cosrc = "results/hardware_flow/cosim_summary.json"
+    sel = read_json(cosrc)["selection"]
+    headline("cosim_sel_top_bkg", sel["top_bkg_score"], f"{sel['top_bkg_score']:,}", "events", cosrc,
+             f"are the {sel['top_bkg_score']} highest-scoring background events")
+    headline("cosim_sel_saturated", sel["saturated_jet"], f"{sel['saturated_jet']:,}", "events", cosrc, f"{sel['saturated_jet']} saturated-jet")
+    headline("cosim_sel_random", sel["random"], f"{sel['random']:,}", "events", cosrc, f"{sel['random']:,} random events")
+
+    viv_csv, syn_csv = "results/hardware_flow/vivado_summary.csv", "results/hardware_flow/synth_summary.csv"
+    viv = read_csv(viv_csv)
+    seq, tree = row(viv, run="p5_DP_main_5ns"), row(viv, run="p5_DP_main_tree_5ns")
+    headline("seq_lut", seq["synth_LUT"], str(seq["synth_LUT"]), "LUT", viv_csv, f"{seq['synth_LUT']} / {seq['synth_FF']} / {seq['synth_DSP']}")
+    headline("tree_lut", tree["synth_LUT"], str(tree["synth_LUT"]), "LUT", viv_csv, f"{tree['synth_LUT']} / {tree['synth_FF']} / {tree['synth_DSP']}")
+    ratios = [s["LUT"] / row(viv, run=s["run"])["synth_LUT"] for s in read_csv(syn_csv) if s["point"].startswith("DP_")]
+    lo, hi = min(ratios), max(ratios)
+    headline("hls_lut_overstate", [rnd(lo, 3), rnd(hi, 3)], f"{lo:.1f} to {hi:.1f}", "x", f"{syn_csv} and {viv_csv} (HLS LUT / post-synthesis LUT, design points)",
+             f"{lo:.1f}-{hi:.1f}x")
+
+    gsrc = "results/integer_emulation/throughput.json"
+    g = read_json(gsrc)["gpu"]["DP_main"]
+    k, e = g["kernel_evaluations_per_s"], g["end_to_end_evaluations_per_s"]
+    headline("gpu_kernel_evals_per_s", k, f"{round(k):,}", "evaluations/s", gsrc, f"{round(k):,} evaluations/s")
+    # REPORT truncates this one (67,496,813.5 -> 67,496,813), as engines() does.
+    headline("gpu_e2e_evals_per_s", e, f"{int(e):,}", "evaluations/s", gsrc, f"({int(e):,}/s")
+
+    rsrc = "results/robustness_study/criterion_summary.json"
+    v = read_json(rsrc)["verdict_all_metrics_per_model"]
+    wrap_fail = sum(1 for m in v["wrap14"] if not v["wrap14"][m] and not v["wrap_m"][m])
+    headline("p7_wrap_failing", wrap_fail, str(wrap_fail), "models", rsrc, f"wrap_m failed in all {wrap_fail}")
+    passing = {n: sum(v[n].values()) for n in ("DP_narrow_cal", "DP_TRN_cal", "DP_main_oracle")}
+    headline("p7_narrow_passing", passing["DP_narrow_cal"], str(passing["DP_narrow_cal"]), "models", rsrc,
+             f"DP_narrow_cal {passing['DP_narrow_cal']}, DP_TRN_cal {passing['DP_TRN_cal']}, and DP_main_oracle {passing['DP_main_oracle']}")
+    headline("p7_trn_passing", passing["DP_TRN_cal"], str(passing["DP_TRN_cal"]), "models", rsrc)
+    headline("p7_oracle_passing", passing["DP_main_oracle"], str(passing["DP_main_oracle"]), "models", rsrc)
+
+    osrc = "results/robustness_study/dpcal_vs_oracle.csv"
+    orows = read_csv(osrc)
+    ot = parse_fixed(read_json("results/precision_study/design_points_types.json")["realdata_DP_main"]["score_stage"]["sse_t"])
+    oceil = 2 ** ot["int_bits"] / 25
+    expect("DP_main sse_t saturates", ot["overflow"], "AP_SAT")
+    lsb = 2.0 ** -(ot["width"] - ot["int_bits"]) / 25
+    for r in orows:
+        expect(f"oracle decisions {r['model']} {r['array']}", (r["mismatch_float_cut"], r["mismatch_own_matched_cut"]), (0, 0))
+        if r["n_score_diff"]:
+            expect(f"oracle score differences start at the ceiling ({r['model']} {r['array']})",
+                   r["min_score_differing_oracle"] >= oceil - lsb, True)
+    headline("oracle_diff_threshold", oceil, f"{oceil:g}", "", osrc + " (ceiling of the DP_main sse_t / 25)", f"at or above {oceil:g}")
+
+
+def parse_fixed(t):
+    """ap_[u]fixed<W,I,Q,O> -> width, integer bits, overflow mode (default AP_WRAP)."""
+    m = re.match(r"ap_u?fixed<(\d+),\s*(-?\d+)(?:,\s*(AP_\w+))?(?:,\s*(AP_\w+))?", t)
+    if not m:
+        raise ValueError(f"cannot parse type {t!r}")
+    return {"width": int(m[1]), "int_bits": int(m[2]), "overflow": m[4] or "AP_WRAP"}
+
+
 def main():
     dirty = git("status", "--porcelain", "--", "results").stdout.strip()
     if dirty:
@@ -586,6 +694,7 @@ def main():
     engines()
     types()
     upstream()
+    extra_headlines()
     write("headline.json", HEADLINE, sorted({h["source"].split(" ")[0] for h in HEADLINE.values()}))
     manifest = {"git_commit": HEAD, "generator": SCRIPT, "repository": GITHUB, "files": MANIFEST}
     (OUT / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, indent=1) + "\n")

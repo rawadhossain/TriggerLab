@@ -1,7 +1,3 @@
-"use client";
-
-import { useId, useState } from "react";
-
 /** Parse an ap_fixed type string; throws on anything it does not understand. */
 export function parseType(t: string) {
   const m = t.match(/^(ap_u?fixed)<(\d+),\s*(-?\d+)(?:,\s*(AP_\w+))?(?:,\s*(AP_\w+))?/);
@@ -12,58 +8,45 @@ export function parseType(t: string) {
   return { kind, width, intBits, fracBits: width - intBits, rounding, overflow, signed: kind === "ap_fixed" };
 }
 
+/** One run of bit cells; above 20 bits in total the cells group in fours. */
+function Cells({ n, filled, group, fromEnd }: { n: number; filled: boolean; group: boolean; fromEnd: boolean }) {
+  return (
+    <span className="inline-flex flex-wrap gap-[2px]">
+      {Array.from({ length: n }, (_, k) => {
+        // Integer cells group from the binary point leftwards, fraction cells rightwards.
+        const pos = fromEnd ? n - k : k;
+        const gap = group && k > 0 && pos % 4 === 0;
+        return (
+          <span
+            key={k}
+            className={`block h-[22px] w-4 rounded-[2px] ${filled ? "bg-text-2/35" : "border border-text-2/70"} ${gap ? "ml-1" : ""}`}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
 /**
- * Signature detail: an ap_fixed type as a compact integer | fraction bar with its overflow mode.
- * The bit-by-bit cells and a plain description open on hover, keyboard focus or tap.
+ * Signature detail: an ap_fixed type drawn as its bits. Integer bits are filled, fraction bits
+ * outlined, with a gap at the binary point; overflow and rounding modes are written out as words.
  */
 export function TypeChip({ t }: { t: string }) {
   const p = parseType(t);
-  const [open, setOpen] = useState(false);
-  const id = useId();
   const sat = p.overflow === "AP_SAT";
-  const desc = `${p.signed ? "signed" : "unsigned"}, ${p.intBits} integer bits, ${p.fracBits} fraction bits, ${
-    p.rounding === "AP_RND" ? "rounding to nearest" : "truncation"
-  }, ${sat ? "saturating" : "wrapping"} on overflow`;
+  const group = p.width > 20;
+  const desc = `${t}: ${p.signed ? "signed" : "unsigned"}, ${p.intBits} integer bits, ${p.fracBits} fraction bits, ${
+    p.rounding === "AP_RND" ? "rounds to nearest" : "truncates"
+  }, ${sat ? "saturates" : "wraps"} on overflow`;
   return (
-    <span className="relative inline-block align-middle">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-describedby={`${id}-d`}
-        onClick={() => setOpen((o) => !o)}
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md px-1 text-left md:min-h-7"
-      >
-        <span aria-hidden className="inline-flex h-[11px] items-stretch overflow-hidden rounded-[2px] border border-text-2/60">
-          <span className="block bg-text-2/60" style={{ width: Math.max(6, p.intBits * 3) }} />
-          <span className="block w-px bg-text" />
-          <span className="block" style={{ width: Math.max(4, p.fracBits * 3) }} />
-        </span>
-        <span className="mono whitespace-nowrap text-[12px] leading-4 text-text-2">
-          {p.kind}&lt;{p.width},{p.intBits}&gt; <span className="text-muted">{sat ? "S" : "W"}</span>
-        </span>
-      </button>
-      <span
-        id={`${id}-d`}
-        role="tooltip"
-        className={`absolute top-full left-0 z-20 mt-1 w-[260px] rounded-lg border border-rule bg-surface p-3 text-[12px] leading-[18px] text-text-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)] ${
-          open ? "block" : "sr-only"
-        }`}
-      >
-        <span aria-hidden className="mb-2 flex flex-wrap items-center gap-px">
-          {Array.from({ length: p.intBits }, (_, k) => (
-            <span key={`i${k}`} className="block h-[10px] w-[6px] rounded-[1px] bg-text-2/70" />
-          ))}
-          <span className="mx-[2px] block h-[14px] w-px bg-text" />
-          {Array.from({ length: p.fracBits }, (_, k) => (
-            <span key={`f${k}`} className="block h-[10px] w-[6px] rounded-[1px] border border-text-2/70" />
-          ))}
-        </span>
-        <span className="mono block break-all text-text">{t}</span>
-        <span className="block">{desc}</span>
+    <span role="img" aria-label={desc} title={t} className="inline-flex max-w-full flex-col gap-1 align-middle">
+      <span className="inline-flex flex-wrap items-center gap-x-1 gap-y-1">
+        <Cells n={Math.max(0, p.intBits)} filled group={group} fromEnd />
+        <span aria-hidden className="mx-[1px] block h-[26px] w-px bg-text" />
+        <Cells n={Math.max(0, p.fracBits)} filled={false} group={group} fromEnd={false} />
+      </span>
+      <span className="text-[13px] leading-5 text-text-2">
+        {p.intBits} integer, {p.fracBits} fraction bits · {p.rounding === "AP_RND" ? "rounds to nearest" : "truncates"} · {sat ? "saturates" : "wraps"}
       </span>
     </span>
   );

@@ -1,25 +1,44 @@
 import type { ReactNode } from "react";
 
-/** Hero card: one claim, linked to its section. */
-export function FindingCard({ href, label, tone = "fixed", children }: {
-  href: string;
-  label: string;
-  tone?: "fixed" | "warn";
+/**
+ * A finding or a limitation: headline, one sentence, an optional number on its own line, and an
+ * optional "why it matters" line. Findings and limitations share this card so they carry the same
+ * visual weight.
+ */
+export function FindingCard({
+  href,
+  title,
+  number,
+  numberNote,
+  why,
+  children,
+}: {
+  href?: string;
+  title: ReactNode;
+  number?: ReactNode;
+  numberNote?: ReactNode;
+  why?: ReactNode;
   children: ReactNode;
 }) {
-  return (
-    <a
-      href={href}
-      className="group flex flex-col gap-3 rounded-xl border border-rule bg-surface p-5 text-text no-underline transition-colors duration-150 hover:border-[var(--rule-strong)] md:p-6"
-    >
-      <span className="mono flex items-center gap-2 text-[12px] leading-4 text-muted">
-        <span aria-hidden className={`block h-[7px] w-[7px] ${tone === "warn" ? "bg-warn rotate-45" : "bg-fixed"}`} />
-        {label}
-      </span>
-      <span className="text-[16px] leading-[24px]">{children}</span>
-      <span className="mt-auto text-[14px] leading-5 text-fixed">
-        Read the finding <span aria-hidden>→</span>
-      </span>
+  const body = (
+    <>
+      <span className="h4 text-text">{title}</span>
+      {number && (
+        <span className="flex flex-col">
+          <span className="num mono text-[24px] leading-8 whitespace-nowrap text-text">{number}</span>
+          {numberNote && <span className="text-[13px] leading-5 text-muted">{numberNote}</span>}
+        </span>
+      )}
+      <span className="text-[15px] leading-6 text-text-2">{children}</span>
+      {why && <span className="text-[14px] leading-[22px] text-text">{why}</span>}
+    </>
+  );
+  const cls = "flex h-full flex-col gap-3 border-t border-rule pt-4 text-text";
+  return href ? (
+    <a href={href} className={`${cls} no-underline transition-colors duration-150 hover:border-[var(--rule-strong)]`}>
+      {body}
     </a>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }

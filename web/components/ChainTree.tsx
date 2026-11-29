@@ -121,9 +121,9 @@ function Morph({ w, stage }: { w: number; stage: Stage }) {
 }
 
 const STAGE_COPY: { key: Stage; label: string; desc: string }[] = [
-  { key: "chain", label: "1. Sequential", desc: "25 dependent steps: each addition rounds and saturates before the next." },
-  { key: "pairs", label: "2. Pairwise", desc: "Round each non-negative square first, then group terms into independent pairs." },
-  { key: "tree", label: "3. Balanced tree", desc: "5-level adder tree with one final saturation at the end—exact same bits." },
+  { key: "chain", label: "1. Chain", desc: "25 dependent steps: each addition rounds and saturates before the next." },
+  { key: "pairs", label: "2. Pairs", desc: "Round each non-negative square first, then add the terms in independent pairs." },
+  { key: "tree", label: "3. Tree", desc: "Pairs of pairs, then one saturation at the end. The result has the same bits." },
 ];
 
 export function ChainTree({ chainLabel, treeLabel }: { chainLabel: ReactNode; treeLabel: ReactNode }) {

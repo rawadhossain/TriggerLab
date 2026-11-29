@@ -1,4 +1,4 @@
-Everything on this page comes from the repository's committed results through one export script, which checks each number against its source file. The commands below rebuild the core results; the repository README lists every phase.
+Every number on this site is read from the committed result files by one export script, which checks each value against its source file and against the text of the report. These commands rebuild the core results; the README lists every step.
 
 ```bash
 conda env create -f env/environment.yml
@@ -9,9 +9,3 @@ python -m l1trig.hls.design_points configs/precision_study_design_points.yaml
 python -m l1trig.control.replay configs/adaptive_replay.yaml
 python web/scripts/export_data.py
 ```
-
-### Data and references
-
-- Dataset: CMS 2016 Open Data derived L1 jet samples, [Zenodo 10.5281/zenodo.17399948](https://doi.org/10.5281/zenodo.17399948), licensed CC BY 4.0.
-- Reference trigger studies: Emami et al., "Towards a Self-Driving Trigger at the LHC: Adaptive Response in Real Time", [arXiv:2601.08910](https://arxiv.org/abs/2601.08910); Ding et al., "Learning to Trigger: Reinforcement Learning at the Large Hadron Collider", [arXiv:2606.23993](https://arxiv.org/abs/2606.23993).
-- Repository &amp; canonical report: [TriggerLab on GitHub](https://github.com/rawadhossain/TriggerLab) and `docs/REPORT.md`.

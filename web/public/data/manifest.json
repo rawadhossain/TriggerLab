@@ -6,33 +6,33 @@
    "sources": [
     {
      "committed": true,
-     "path": "results/phase7/dpcal_hw.csv",
+     "path": "results/robustness_study/dpcal_hw.csv",
      "sha256": "1a359af0699db630210f48151e772fb3dc3308c881a29c44b1f967cb74561dd2",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/dpcal_hw.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/dpcal_hw.csv"
     },
     {
      "committed": true,
-     "path": "results/phase7/boundacc_vs_dpcal.csv",
+     "path": "results/robustness_study/boundacc_vs_dpcal.csv",
      "sha256": "d6c140f2c0231ecbf068333898e1db6400d21ffec01dcdfd61b25c903deccf5f",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/boundacc_vs_dpcal.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/boundacc_vs_dpcal.csv"
     },
     {
      "committed": true,
-     "path": "results/phase7/dpcal_saturation.csv",
+     "path": "results/robustness_study/dpcal_saturation.csv",
      "sha256": "1a68a993bfee6918047f02010653d41456736d1b6eebec303cf7b6b1d0f033f2",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/dpcal_saturation.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/dpcal_saturation.csv"
     },
     {
      "committed": true,
-     "path": "results/phase7/boundacc_types.json",
+     "path": "results/robustness_study/boundacc_types.json",
      "sha256": "3b06c0c412e04ce586d3bf29f4ff3769d576e157b033b2b8c17fa8600f5b3be5",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/boundacc_types.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/boundacc_types.json"
     },
     {
      "committed": true,
-     "path": "results/phase7/add_depth.txt",
+     "path": "results/robustness_study/add_depth.txt",
      "sha256": "01bf655a77b71e1f52b8353b78fd430a71da339908e227aba275e023dadec51c",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/add_depth.txt"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/add_depth.txt"
     }
    ]
   },
@@ -42,57 +42,57 @@
    "sources": [
     {
      "committed": true,
-     "path": "results/phase3/throughput.json",
+     "path": "results/cpp_engine/throughput.json",
      "sha256": "dda0b79185079759405e467ac08dbde11e0e4ffc247949ca241697090455d265",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase3/throughput.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/cpp_engine/throughput.json"
     },
     {
      "committed": true,
-     "path": "results/phase4/throughput.json",
+     "path": "results/integer_emulation/throughput.json",
      "sha256": "fab8e2ade5cf0b59c92023ed03d6b47d512502ca6c0c74745e21a725ff98505a",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase4/throughput.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/integer_emulation/throughput.json"
     }
    ]
   },
   "exactness.json": {
-   "bytes": 1677,
-   "output_sha256": "c1a67ab88bbfaffb06c8294cd351739e79bcb497bb8e62621a40006114b79746",
+   "bytes": 1887,
+   "output_sha256": "7b0b09ee232334fafac7622b6e3b399872c38b15510fe959a72609a3c31a4941",
    "sources": [
     {
      "committed": true,
-     "path": "results/phase2/sanity_check.json",
+     "path": "results/adaptive_replay/sanity_check.json",
      "sha256": "3ea04592c6216ad8b9996e1323734945bb867cbe48aac24018c44bbbba15f288",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase2/sanity_check.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/adaptive_replay/sanity_check.json"
     },
     {
      "committed": true,
-     "path": "results/phase3/check_summary.json",
+     "path": "results/cpp_engine/check_summary.json",
      "sha256": "b048929e5dcc2dbee5f9a2d77ea514c767c2ec1c2cf5d83ceeed3a6048b3d367",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase3/check_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/cpp_engine/check_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase4/check_summary.json",
+     "path": "results/integer_emulation/check_summary.json",
      "sha256": "6477c623e3dee33218934d9b0feac3b67c73e5759ec96710d2c3a5fb5227c6c8",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase4/check_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/integer_emulation/check_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase5/csim_summary.json",
+     "path": "results/hardware_flow/csim_summary.json",
      "sha256": "d423d9b844db092232b5dfdebd8248d1568ae76ccc4cf0fb7930021214496465",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/csim_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/csim_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase5/cosim_summary.json",
+     "path": "results/hardware_flow/cosim_summary.json",
      "sha256": "f2302a169cd9e39276a3c8dcffaec44f78f6b1b15adfd60bccab57182f1c4d8a",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/cosim_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/cosim_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase7/dpcal_hw.csv",
+     "path": "results/robustness_study/dpcal_hw.csv",
      "sha256": "1a359af0699db630210f48151e772fb3dc3308c881a29c44b1f967cb74561dd2",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/dpcal_hw.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/dpcal_hw.csv"
     }
    ]
   },
@@ -102,195 +102,183 @@
    "sources": [
     {
      "committed": true,
-     "path": "results/phase5/synth_summary.csv",
+     "path": "results/hardware_flow/synth_summary.csv",
      "sha256": "07c21d1864e49998325ed9c6435c1fc25ce67eb2c15044571c25de3373ceab74",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/synth_summary.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/synth_summary.csv"
     },
     {
      "committed": true,
-     "path": "results/phase5/vivado_summary.csv",
+     "path": "results/hardware_flow/vivado_summary.csv",
      "sha256": "aca848edb41e33a1a4076f3720fca3c8b77839e2a3a729ae853489895edf8909",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/vivado_summary.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/vivado_summary.csv"
     },
     {
      "committed": true,
-     "path": "results/phase5/vivado_hierarchy.csv",
+     "path": "results/hardware_flow/vivado_hierarchy.csv",
      "sha256": "74cde959c217ec4c387af6b7d39c49cc5afa57d2ff883e871755a0c549e63b44",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/vivado_hierarchy.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/vivado_hierarchy.csv"
     },
     {
      "committed": true,
-     "path": "results/phase5/cosim_summary.json",
+     "path": "results/hardware_flow/cosim_summary.json",
      "sha256": "f2302a169cd9e39276a3c8dcffaec44f78f6b1b15adfd60bccab57182f1c4d8a",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/cosim_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/cosim_summary.json"
     }
    ]
   },
   "headline.json": {
-   "bytes": 8825,
-   "output_sha256": "2ac5e2a1f628e7e32a9a500b52ddb9fe274aff7a14638793154d650080a3083c",
+   "bytes": 14251,
+   "output_sha256": "83082fbbd3addac0825ace777f07731d9d5f0f6c2a61af844b9d95dc8a42c7ee",
    "sources": [
     {
      "committed": true,
-     "path": "configs/phase2_replay.yaml",
-     "sha256": "704c36393be8d80cd0d44dc938807d5df8dcc16afbbf50263c9e2b22b235b230",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/configs/phase2_replay.yaml"
+     "path": "configs/adaptive_replay.yaml",
+     "sha256": "c7e98eff89fbf5408487b5e86674c60584c101da323c8436cf2e7f8294c7a5dc",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/configs/adaptive_replay.yaml"
     },
     {
      "committed": true,
-     "path": "results/phase1b/design_points.csv",
-     "sha256": "f9fdc854cc7d328d8556b8e0db3fc9a1a6c39276396f4f3f5552249a1c862ff4",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase1b/design_points.csv"
+     "path": "configs/precision_study_design_points.yaml",
+     "sha256": "7331f3a48baaca3a73f65871a50f3d7e333f02d67565ad01b2d6754dbe43369c",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/configs/precision_study_design_points.yaml"
     },
     {
      "committed": true,
-     "path": "results/phase1b/sweep.csv",
-     "sha256": "c3cc3f369a03337967c1006ea3da66146c26cec01b70fbf77a7fc86a2e7ef465",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase1b/sweep.csv"
+     "path": "results/adaptive_replay/kp_scan.csv",
+     "sha256": "dc65f0c757d58041c7189377a2e658f4a21b186522c857edf417da648f40343d",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/adaptive_replay/kp_scan.csv"
     },
     {
      "committed": true,
-     "path": "results/phase2/replay_chunks.npz",
+     "path": "results/adaptive_replay/replay_chunks.npz",
      "sha256": "61c56052015e84e35f3f58a5520735eba0ad85a68fe0ff4bf526a58feeee1ebc",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase2/replay_chunks.npz"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/adaptive_replay/replay_chunks.npz"
     },
     {
      "committed": true,
-     "path": "results/phase2/replay_summary.csv",
+     "path": "results/adaptive_replay/replay_summary.csv",
      "sha256": "204b3bb6a973453ede5ddaea2bb3aeb15465232f5b0452d7a525b00216d347c5",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase2/replay_summary.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/adaptive_replay/replay_summary.csv"
     },
     {
      "committed": true,
-     "path": "results/phase2/sanity_check.json",
+     "path": "results/adaptive_replay/sanity_check.json",
      "sha256": "3ea04592c6216ad8b9996e1323734945bb867cbe48aac24018c44bbbba15f288",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase2/sanity_check.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/adaptive_replay/sanity_check.json"
     },
     {
      "committed": true,
-     "path": "results/phase3/check_summary.json",
+     "path": "results/cpp_engine/check_summary.json",
      "sha256": "b048929e5dcc2dbee5f9a2d77ea514c767c2ec1c2cf5d83ceeed3a6048b3d367",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase3/check_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/cpp_engine/check_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase5/cosim_summary.json",
+     "path": "results/float_model/seed_spread_realdata.json",
+     "sha256": "15ec3b99d6f7e81aea5cfb6cf83342c07eeb54cc2ac3ff2af55ea125c740ba26",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/float_model/seed_spread_realdata.json"
+    },
+    {
+     "committed": true,
+     "path": "results/float_model/validation.json",
+     "sha256": "02dc4b2978b382d1a788872ab909e30b1cdfc84a16532fe198362ecadb891be4",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/float_model/validation.json"
+    },
+    {
+     "committed": true,
+     "path": "results/hardware_flow/cosim_summary.json",
      "sha256": "f2302a169cd9e39276a3c8dcffaec44f78f6b1b15adfd60bccab57182f1c4d8a",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/cosim_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/cosim_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase5/csim_summary.json",
+     "path": "results/hardware_flow/csim_summary.json",
      "sha256": "d423d9b844db092232b5dfdebd8248d1568ae76ccc4cf0fb7930021214496465",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/csim_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/csim_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase5/synth_summary.csv",
+     "path": "results/hardware_flow/synth_summary.csv",
      "sha256": "07c21d1864e49998325ed9c6435c1fc25ce67eb2c15044571c25de3373ceab74",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/synth_summary.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/synth_summary.csv"
     },
     {
      "committed": true,
-     "path": "results/phase7/add_depth.txt",
+     "path": "results/hardware_flow/vivado_summary.csv",
+     "sha256": "aca848edb41e33a1a4076f3720fca3c8b77839e2a3a729ae853489895edf8909",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/vivado_summary.csv"
+    },
+    {
+     "committed": true,
+     "path": "results/integer_emulation/throughput.json",
+     "sha256": "fab8e2ade5cf0b59c92023ed03d6b47d512502ca6c0c74745e21a725ff98505a",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/integer_emulation/throughput.json"
+    },
+    {
+     "committed": true,
+     "path": "results/precision_study/design_points.csv",
+     "sha256": "f9fdc854cc7d328d8556b8e0db3fc9a1a6c39276396f4f3f5552249a1c862ff4",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/design_points.csv"
+    },
+    {
+     "committed": true,
+     "path": "results/precision_study/sse_wrap_demo.json",
+     "sha256": "0935a262889387cca6ed191120d80ebd895c156909ea913945e7fc2f359bd2f4",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/sse_wrap_demo.json"
+    },
+    {
+     "committed": true,
+     "path": "results/precision_study/sweep.csv",
+     "sha256": "c3cc3f369a03337967c1006ea3da66146c26cec01b70fbf77a7fc86a2e7ef465",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/sweep.csv"
+    },
+    {
+     "committed": true,
+     "path": "results/robustness_study/add_depth.txt",
      "sha256": "01bf655a77b71e1f52b8353b78fd430a71da339908e227aba275e023dadec51c",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/add_depth.txt"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/add_depth.txt"
     },
     {
      "committed": true,
-     "path": "results/phase7/boundacc_types.json",
+     "path": "results/robustness_study/boundacc_types.json",
      "sha256": "3b06c0c412e04ce586d3bf29f4ff3769d576e157b033b2b8c17fa8600f5b3be5",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/boundacc_types.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/boundacc_types.json"
     },
     {
      "committed": true,
-     "path": "results/phase7/boundacc_vs_dpcal.csv",
+     "path": "results/robustness_study/boundacc_vs_dpcal.csv",
      "sha256": "d6c140f2c0231ecbf068333898e1db6400d21ffec01dcdfd61b25c903deccf5f",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/boundacc_vs_dpcal.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/boundacc_vs_dpcal.csv"
     },
     {
      "committed": true,
-     "path": "results/phase7/criterion.csv",
+     "path": "results/robustness_study/criterion.csv",
      "sha256": "95b8eae284c1fbd1499275a130225549e44fcf2ce4c1f6f683a051754923d269",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/criterion.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/criterion.csv"
     },
     {
      "committed": true,
-     "path": "results/phase7/criterion_summary.json",
+     "path": "results/robustness_study/criterion_summary.json",
      "sha256": "1fae7ee90ff19eadd3244ef56684ed69c9d5859491cece68802d571878453a47",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/criterion_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/criterion_summary.json"
     },
     {
      "committed": true,
-     "path": "results/phase7/dpcal_hw.csv",
+     "path": "results/robustness_study/dpcal_hw.csv",
      "sha256": "1a359af0699db630210f48151e772fb3dc3308c881a29c44b1f967cb74561dd2",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/dpcal_hw.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/dpcal_hw.csv"
     },
     {
      "committed": true,
-     "path": "results/phase7/step1_checks.json",
+     "path": "results/robustness_study/dpcal_vs_oracle.csv",
+     "sha256": "0c98991ac150bb8c21ddd560e89cf04afd43d3fd6ead613ac8822cc17da424ff",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/dpcal_vs_oracle.csv"
+    },
+    {
+     "committed": true,
+     "path": "results/robustness_study/step1_checks.json",
      "sha256": "dbaf087f0cb2e4c8796bf5c92c8354fc2aa70fab12389c604a02442d9c2d2ecc",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/step1_checks.json"
-    }
-   ]
-  },
-  "phase7_explore.json": {
-   "bytes": 5572,
-   "output_sha256": "fd7a3d40d354d32d194d8e780d42afe6a5d06a6fd1afcac5d2e834cec555ecad",
-   "sources": [
-    {
-     "committed": true,
-     "path": "results/phase7/exploratory_float_strength.csv",
-     "sha256": "2df8d16fa46c531dc9f277f6b182bb130a8658ed4194e585b0a890cd09452e2b",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/exploratory_float_strength.csv"
-    },
-    {
-     "committed": true,
-     "path": "results/phase7/exploratory_scale.json",
-     "sha256": "7b1513a857e827d9f05afa44f4e55aca99d9aa5624e3ed109190768ba7002f14",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/exploratory_scale.json"
-    },
-    {
-     "committed": true,
-     "path": "results/phase7/exploratory_groups.csv",
-     "sha256": "abd481c5b87a455f26c1b53691c5a769dc69386610f676e9d1084ada4220a9c2",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/exploratory_groups.csv"
-    },
-    {
-     "committed": true,
-     "path": "results/phase7/jaccard.csv",
-     "sha256": "8a90acca43836032530aeaec84840aab1b7966c5b920c2726f95ea13b211f194",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/jaccard.csv"
-    }
-   ]
-  },
-  "phase7_forest.json": {
-   "bytes": 72362,
-   "output_sha256": "38e8145f7940d12a959798a09fd98fea39f36432dbf3c5c7b4084de28450c8c3",
-   "sources": [
-    {
-     "committed": true,
-     "path": "results/phase7/criterion.csv",
-     "sha256": "95b8eae284c1fbd1499275a130225549e44fcf2ce4c1f6f683a051754923d269",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/criterion.csv"
-    },
-    {
-     "committed": true,
-     "path": "results/phase7/criterion_summary.json",
-     "sha256": "1fae7ee90ff19eadd3244ef56684ed69c9d5859491cece68802d571878453a47",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/criterion_summary.json"
-    }
-   ]
-  },
-  "phase7_summary.json": {
-   "bytes": 2388,
-   "output_sha256": "2ec5bb698b96f30e93f567d5a09755b7849fb4776ddf3946d11255359f080152",
-   "sources": [
-    {
-     "committed": true,
-     "path": "results/phase7/summary_over_models.csv",
-     "sha256": "ce59f7ca03800399547518cadd1c57449187d8a3e9b5b0b75415a6993326de9f",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/summary_over_models.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/step1_checks.json"
     }
    ]
   },
@@ -300,21 +288,81 @@
    "sources": [
     {
      "committed": true,
-     "path": "results/phase2/replay_chunks.npz",
+     "path": "results/adaptive_replay/replay_chunks.npz",
      "sha256": "61c56052015e84e35f3f58a5520735eba0ad85a68fe0ff4bf526a58feeee1ebc",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase2/replay_chunks.npz"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/adaptive_replay/replay_chunks.npz"
     },
     {
      "committed": true,
-     "path": "results/phase2/replay_summary.csv",
+     "path": "results/adaptive_replay/replay_summary.csv",
      "sha256": "204b3bb6a973453ede5ddaea2bb3aeb15465232f5b0452d7a525b00216d347c5",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase2/replay_summary.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/adaptive_replay/replay_summary.csv"
+    }
+   ]
+  },
+  "robustness_explore.json": {
+   "bytes": 5572,
+   "output_sha256": "fd7a3d40d354d32d194d8e780d42afe6a5d06a6fd1afcac5d2e834cec555ecad",
+   "sources": [
+    {
+     "committed": true,
+     "path": "results/robustness_study/exploratory_float_strength.csv",
+     "sha256": "2df8d16fa46c531dc9f277f6b182bb130a8658ed4194e585b0a890cd09452e2b",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/exploratory_float_strength.csv"
+    },
+    {
+     "committed": true,
+     "path": "results/robustness_study/exploratory_scale.json",
+     "sha256": "7b1513a857e827d9f05afa44f4e55aca99d9aa5624e3ed109190768ba7002f14",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/exploratory_scale.json"
+    },
+    {
+     "committed": true,
+     "path": "results/robustness_study/exploratory_groups.csv",
+     "sha256": "abd481c5b87a455f26c1b53691c5a769dc69386610f676e9d1084ada4220a9c2",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/exploratory_groups.csv"
+    },
+    {
+     "committed": true,
+     "path": "results/robustness_study/jaccard.csv",
+     "sha256": "8a90acca43836032530aeaec84840aab1b7966c5b920c2726f95ea13b211f194",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/jaccard.csv"
+    }
+   ]
+  },
+  "robustness_forest.json": {
+   "bytes": 72362,
+   "output_sha256": "38e8145f7940d12a959798a09fd98fea39f36432dbf3c5c7b4084de28450c8c3",
+   "sources": [
+    {
+     "committed": true,
+     "path": "results/robustness_study/criterion.csv",
+     "sha256": "95b8eae284c1fbd1499275a130225549e44fcf2ce4c1f6f683a051754923d269",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/criterion.csv"
+    },
+    {
+     "committed": true,
+     "path": "results/robustness_study/criterion_summary.json",
+     "sha256": "1fae7ee90ff19eadd3244ef56684ed69c9d5859491cece68802d571878453a47",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/criterion_summary.json"
+    }
+   ]
+  },
+  "robustness_summary.json": {
+   "bytes": 2388,
+   "output_sha256": "2ec5bb698b96f30e93f567d5a09755b7849fb4776ddf3946d11255359f080152",
+   "sources": [
+    {
+     "committed": true,
+     "path": "results/robustness_study/summary_over_models.csv",
+     "sha256": "ce59f7ca03800399547518cadd1c57449187d8a3e9b5b0b75415a6993326de9f",
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/summary_over_models.csv"
     }
    ]
   },
   "score_hist.json": {
-   "bytes": 11406,
-   "output_sha256": "d975f7f1e340348e8ccf9cf087ffd587b2a90abbed4a97ae3d8b274b4282039a",
+   "bytes": 11423,
+   "output_sha256": "69d4cec166bdb8566dc84fee50cfd3a44fa796d68890087b46034bb2347262e5",
    "producer": {
     "arrays": [
      "float__bkg",
@@ -322,43 +370,43 @@
      "float__aa"
     ],
     "code": "src/l1trig/robust/run_variants.py",
-    "command": "python -m l1trig.robust.run_variants configs/phase7_variants.yaml",
-    "config": "configs/phase7_variants.yaml",
+    "command": "python -m l1trig.robust.run_variants configs/robustness_study_variants.yaml",
+    "config": "configs/robustness_study_variants.yaml",
     "inputs": "data/raw/ (Zenodo 10.5281/zenodo.17399948, not in git)",
     "note": "build-only source; the derived survival table is the committed export. regenerate_at_commit is the commit this export was made at, not the commit that produced ref.npz",
-    "regenerate_at_commit": "7fd2d95ab893bc8b027b578175d088a4e38fe78c",
-    "weights": "results/phase1a/ae_realdata.npz"
+    "regenerate_at_commit": "1ca9eb4705f65af58ce397142e430d77d95cc64f",
+    "weights": "results/float_model/ae_realdata.npz"
    },
    "sources": [
     {
      "committed": false,
-     "path": "build/phase7/scores/ref.npz",
+     "path": "build/robustness_study/scores/ref.npz",
      "sha256": "5eff7f4d9a03c2f017f27dc2bb39021e38a5dc10a2853cf221de4d69290e2e03",
      "url": null
     },
     {
      "committed": true,
-     "path": "results/phase1b/design_points.csv",
+     "path": "results/precision_study/design_points.csv",
      "sha256": "f9fdc854cc7d328d8556b8e0db3fc9a1a6c39276396f4f3f5552249a1c862ff4",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase1b/design_points.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/design_points.csv"
     },
     {
      "committed": true,
-     "path": "results/phase5/csim_summary.json",
+     "path": "results/hardware_flow/csim_summary.json",
      "sha256": "d423d9b844db092232b5dfdebd8248d1568ae76ccc4cf0fb7930021214496465",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase5/csim_summary.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/hardware_flow/csim_summary.json"
     }
    ]
   },
   "sweep.json": {
-   "bytes": 7830,
-   "output_sha256": "86717538c3c237ff9bf4feca3ad39ef6861ce462658e2e4cb27e35dbfe254719",
+   "bytes": 7837,
+   "output_sha256": "0d764c2759034e723cf8d8b5de0d0c5182e26d70c0946d2e06678572435b60d7",
    "sources": [
     {
      "committed": true,
-     "path": "results/phase1b/sweep.csv",
+     "path": "results/precision_study/sweep.csv",
      "sha256": "c3cc3f369a03337967c1006ea3da66146c26cec01b70fbf77a7fc86a2e7ef465",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase1b/sweep.csv"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/sweep.csv"
     }
    ]
   },
@@ -368,38 +416,38 @@
    "sources": [
     {
      "committed": true,
-     "path": "results/phase1b/design_points_types.json",
+     "path": "results/precision_study/design_points_types.json",
      "sha256": "6ed68888c8a5f6ea9c93166ae0b1ce46cae7f1ee9bd26e2fcb6d088be6a66f00",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase1b/design_points_types.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/design_points_types.json"
     },
     {
      "committed": true,
-     "path": "results/phase1b/sse_wrap_demo.json",
+     "path": "results/precision_study/sse_wrap_demo.json",
      "sha256": "0935a262889387cca6ed191120d80ebd895c156909ea913945e7fc2f359bd2f4",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase1b/sse_wrap_demo.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/sse_wrap_demo.json"
     },
     {
      "committed": true,
-     "path": "results/phase7/boundacc_types.json",
+     "path": "results/robustness_study/boundacc_types.json",
      "sha256": "3b06c0c412e04ce586d3bf29f4ff3769d576e157b033b2b8c17fa8600f5b3be5",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase7/boundacc_types.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/robustness_study/boundacc_types.json"
     }
    ]
   },
   "wrap_examples.json": {
-   "bytes": 1252,
-   "output_sha256": "ce8301356d8e51cd43c179e0a8e9de2b8c53a86f135b1b1e67a15ff5530ff828",
+   "bytes": 1259,
+   "output_sha256": "2de347d813df1e51231be3f14263b47d8d514d057f30d2dd72eea75019cddf36",
    "sources": [
     {
      "committed": true,
-     "path": "results/phase1b/sse_wrap_demo.json",
+     "path": "results/precision_study/sse_wrap_demo.json",
      "sha256": "0935a262889387cca6ed191120d80ebd895c156909ea913945e7fc2f359bd2f4",
-     "url": "https://github.com/rawadhossain/TriggerLab/blob/7fd2d95ab893bc8b027b578175d088a4e38fe78c/results/phase1b/sse_wrap_demo.json"
+     "url": "https://github.com/rawadhossain/TriggerLab/blob/1ca9eb4705f65af58ce397142e430d77d95cc64f/results/precision_study/sse_wrap_demo.json"
     }
    ]
   }
  },
  "generator": "web/scripts/export_data.py",
- "git_commit": "7fd2d95ab893bc8b027b578175d088a4e38fe78c",
+ "git_commit": "1ca9eb4705f65af58ce397142e430d77d95cc64f",
  "repository": "https://github.com/rawadhossain/TriggerLab"
 }

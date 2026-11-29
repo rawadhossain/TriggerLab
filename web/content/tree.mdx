@@ -1,0 +1,63 @@
+import { Figure } from "@/components/Figure";
+import { Details } from "@/components/Details";
+import { ChainTree } from "@/components/ChainTree";
+import { StatStrip } from "@/components/StatStrip";
+import { TreeHardwareTable } from "@/components/HardwareTable";
+import hardware from "@/public/data/hardware.json";
+import exactness from "@/public/data/exactness.json";
+
+The score sums 25 squared differences. Done in sequence, with saturation at every step, it is a 25-step chain. Because every term is non-negative and the sum is always on its own grid, rounding each term, summing, and saturating once gives the same bits. As a tree, the DP_main trigger at 5 ns goes from <Num k="seq_latency_cycles" /> to <Num k="tree_latency_cycles" /> cycles.
+
+<Figure
+  n={5}
+  width="wide"
+  illustration
+  caption={<>The same additions as a chain and as a tree of pairwise sums. The drawing shows structure only; the cycle counts below are measured.</>}
+>
+  <ChainTree
+    chainLabel={<>Sequential: each addition waits for the previous one. Score stage <Num k="seq_score_cycles" /> cycles.</>}
+    treeLabel={<>Tree: additions in parallel, saturation once at the end. Score stage <Num k="tree_score_cycles" /> cycles.</>}
+  />
+</Figure>
+
+<div className="col my-10">
+  <StatStrip
+    stats={[
+      { label: "Trigger latency", value: <><Num k="seq_latency_ns" /> → <Num k="tree_latency_ns" /></>, note: "ns, DP_main" },
+      { label: "Score stage", value: <><Num k="seq_score_cycles" /> → <Num k="tree_score_cycles" /></>, note: "cycles" },
+      { label: "Initiation interval", value: String(hardware.runs.find((r) => r.run === "p5_DP_main_tree_5ns").ii), note: "both forms" },
+      { label: "Tree vs sequential", value: String(exactness.steps[5].mismatches), note: "mismatches" },
+    ]}
+  />
+</div>
+
+<Figure
+  n={6}
+  width="wide"
+  sources={["results/phase5/synth_summary.csv", "results/phase5/vivado_summary.csv"]}
+  caption={<>trigger_top on xcku5p-ffvb676-2-e: HLS latency, Vivado out-of-context post-synthesis resources, post-route WNS and Fmax. Estimates, not hardware.</>}
+>
+  <TreeHardwareTable />
+</Figure>
+
+<Details summary="Why the tree is exact">
+
+The score stage computes, for $k = 1, \dots, 25$,
+
+$$
+\mathrm{sse}_k = Q\left(\mathrm{sse}_{k-1} + \mathrm{sq}_k\right),
+$$
+
+where $Q$ rounds to the grid of the sse type and then saturates to $[0, \max]$. All $\mathrm{sq}_k \ge 0$.
+
+First, $\mathrm{sse}_{k-1}$ is always on its own grid, so rounding the sum equals adding the rounded term: $\mathrm{sse}_k = \mathrm{sat}(\mathrm{sse}_{k-1} + r_k)$ with $r_k = \mathrm{round}(\mathrm{sq}_k) \ge 0$.
+
+Second, with every $r_k \ge 0$ the unsaturated partial sums only grow. Once one reaches the maximum, every later step stays there, so saturating at every step equals saturating once:
+
+$$
+\mathrm{sse}_{25} = \mathrm{sat}\left(r_1 + \dots + r_{25}\right).
+$$
+
+The tree computes the right-hand side in an accumulator wide enough never to overflow. The identity does not hold for a wrapping sse type such as SSE_wrap14, whose result is the sum modulo $2^W$.
+
+</Details>

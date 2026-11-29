@@ -16,6 +16,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "web" / "public" / "data"
@@ -208,11 +209,17 @@ def replay():
     expect("SSE_wrap14 pd_own chunks with cut differing >1% from float = n_chunks_cut_diff_gt_1pct",
            n_moved, row(summ, variant="SSE_wrap14", menu="pd_own")["n_chunks_cut_diff_gt_1pct"])
     expect("SSE_wrap14 pd_own d_cum_tt_pp (rounded) = -11.919", rnd(out["SSE_wrap14"]["d_cum_tt_pp"], 3), -11.919)
-    write("replay.json", {"chunks": 74, "events_per_chunk": 20000, "menu": "pd_own (PD controller, Kp = 15, own start cut)",
+    write("replay.json", {"chunks": len(out["float"]["rate_khz"]), "events_per_chunk": yaml.safe_load((REPO / "configs/phase2_replay.yaml").read_text())["chunk_size"], "menu": "pd_own (PD controller, Kp = 15, own start cut)",
                           "series": out, "wrap14_chunks_cut_moved_gt_1pct": n_moved}, [src, summ_csv])
 
     fl, dm, wr = (row(summ, variant=v, menu="pd_own") for v in ("float", "DP_main", "SSE_wrap14"))
     headline("float_pd_rate_mean_khz", rnd(fl["rate_mean_khz"], 4), f"{fl['rate_mean_khz']:.2f}", "kHz", summ_csv, "81.80 kHz")
+    n_chunks = len(z["float__pd_own__rates"])
+    headline("replay_chunks", n_chunks, str(n_chunks), "chunks", src, f"{n_chunks} chunks of 20,000")
+    chunk = yaml.safe_load((REPO / "configs/phase2_replay.yaml").read_text())["chunk_size"]
+    headline("replay_events_per_chunk", chunk, f"{chunk:,}", "events", "configs/phase2_replay.yaml",
+             f"{n_chunks} chunks of {chunk:,}")
+    headline("wrap14_cut_moved_chunks", n_moved, str(n_moved), "chunks", summ_csv + " (n_chunks_cut_diff_gt_1pct)")
     headline("wrap14_pd_rate_mean_khz", rnd(wr["rate_mean_khz"], 4), f"{wr['rate_mean_khz']:.2f}", "kHz", summ_csv,
              f"mean {wr['rate_mean_khz']:.2f} kHz against {fl['rate_mean_khz']:.2f} kHz for float")
     headline("wrap14_pd_loss_tt_pp", rnd(-wr["d_cum_tt_pp"], 4), f"{-wr['d_cum_tt_pp']:.3f}", "pp", summ_csv,
@@ -336,6 +343,16 @@ def boundacc():
     headline("bound_enc", rnd(bound["enc"]["B"], 4), f"{bound['enc']['B']:.1f}", "", types_json, "22005.7 for enc")
     headline("bound_dec", rnd(bound["dec"]["B"], 4), f"{bound['dec']['B']:.1f}", "", types_json, "3939.5")
     headline("n_events_all", n_events, f"{n_events:,}", "events", vs_csv, "all 4,998,652 events")
+    dm = row(hw, point="DP_main")
+    headline("dpcal_network_cycles", cal["network_latency_cycles"], str(cal["network_latency_cycles"]), "cycles", hw_csv,
+             f"{cal['network_latency_cycles']} HLS cycles against {dm['network_latency_cycles']} for DP_main")
+    headline("dp_main_network_cycles", dm["network_latency_cycles"], str(dm["network_latency_cycles"]), "cycles", hw_csv)
+    headline("boundacc_network_cycles", ba["network_latency_cycles"], str(ba["network_latency_cycles"]), "cycles", hw_csv,
+             f"returns to {ba['network_latency_cycles']} HLS cycles (DP_main {dm['network_latency_cycles']})")
+    d_cal = depth["p5_DP_cal_ref_tree_5ns"]["enc"]["depth"]
+    d_ba = depth["p5_DP_cal_boundacc_tree_5ns"]["enc"]["depth"]
+    headline("dpcal_add_depth", d_cal, str(d_cal), "adds", depth_txt, f"{d_cal}\nadds for DP_cal")
+    headline("boundacc_add_depth", d_ba, str(d_ba), "adds", depth_txt, f"{d_ba} (DP_cal_boundacc)")
 
 
 # ---------- exactness chain ----------
@@ -442,6 +459,17 @@ def phase7():
     headline("p7_seed2_failing_metrics", seed2_fails, str(seed2_fails), "metrics", crit_csv, "seed2 fails 6 of 7 metrics")
     headline("p7_seed2_tt_matched_pp", rnd(s2["estimate"], 5), f"{s2['estimate']:.3f}", "pp", crit_csv,
              f"matched dTT {s2['estimate']:.3f} pp, 90 % CI [{s2['ci_lo']:.3f}, {s2['ci_hi']:.3f}],\nsigma_cal {s2['sigma_cal']:.3f}")
+    headline("p7_seed2_tt_ci_lo", rnd(s2["ci_lo"], 5), f"{s2['ci_lo']:.3f}", "pp", crit_csv)
+    headline("p7_seed2_tt_ci_hi", rnd(s2["ci_hi"], 5), f"{s2['ci_hi']:.3f}", "pp", crit_csv)
+    headline("p7_seed2_tt_sigma_cal", rnd(s2["sigma_cal"], 5), f"{s2['sigma_cal']:.3f}", "pp", crit_csv)
+    for m in ("seed3", "seed8"):
+        r = row(crit, model=m, variant="DP_cal", metric="aa_matched")
+        headline(f"p7_{m}_aa_matched_pp", rnd(r["estimate"], 5), f"{r['estimate']:.3f}", "pp", crit_csv,
+                 f"matched dAA {r['estimate']:.3f} pp, CI [{r['ci_lo']:.3f}, {r['ci_hi']:.3f}], sigma_cal {r['sigma_cal']:.3f}")
+        headline(f"p7_{m}_aa_sigma_cal", rnd(r["sigma_cal"], 5), f"{r['sigma_cal']:.3f}", "pp", crit_csv)
+    headline("p7_resamples", crit[0]["B"], str(crit[0]["B"]), "resamples", crit_csv, f"{crit[0]['B']} background-only resamples")
+    headline("p7_wide40_passing", passing["wide40"], str(passing["wide40"]), "models", summ_json,
+             f"wide40 passed all metrics in all {passing['wide40']} models")
 
 
 def phase7_explore():

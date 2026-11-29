@@ -1,0 +1,13 @@
+import { Figure } from "@/components/Figure";
+import { ExactnessStepper } from "@/components/ExactnessStepper";
+
+Each path must give the same score, bit for bit. Every step below compares two implementations of the same computation, and every count of mismatches is zero. RTL co-simulation is the weak link: <Num k="cosim_vectors" /> selected vectors per run, not every event.
+
+<Figure
+  n={3}
+  width="wide"
+  sources={["results/phase2/sanity_check.json", "results/phase3/check_summary.json", "results/phase4/check_summary.json", "results/phase5/csim_summary.json", "results/phase5/cosim_summary.json", "results/phase7/dpcal_hw.csv"]}
+  caption={<>The exactness chain. Steps up to HLS C-simulation cover all events. The co-simulation vectors are the highest-scoring background events, saturated-jet events and random events.</>}
+>
+  <ExactnessStepper />
+</Figure>

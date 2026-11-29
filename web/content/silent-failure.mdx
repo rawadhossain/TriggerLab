@@ -1,0 +1,29 @@
+import { Figure } from "@/components/Figure";
+import { Details } from "@/components/Details";
+import { ChunkPlayer } from "@/components/ChunkPlayer";
+import types from "@/public/data/types.json";
+
+With a 14-bit wrapping score accumulator, high-score events wrap to low scores. Under the PD controller the rate stays normal, mean <Num k="wrap14_pd_rate_mean_khz" /> kHz against <Num k="float_pd_rate_mean_khz" /> kHz for float, so rate monitoring would not reveal it. Cumulative TT efficiency ends <Num k="wrap14_pd_loss_tt_pp" /> pp lower.
+
+<Figure
+  n={4}
+  width="full"
+  sources={["results/phase2/replay_chunks.npz", "results/phase2/replay_summary.csv"]}
+  caption={<>PD replay of real data, <Num k="replay_chunks" /> chunks of <Num k="replay_events_per_chunk" /> events, float against SSE_wrap14 (<code>{types.SSE_wrap14_sse_t}</code>). Dotted line with crosses: the wrapping accumulator.</>}
+>
+  <ChunkPlayer />
+</Figure>
+
+<Details summary="Why the rate looks fine">
+
+The controller holds the rate by moving the cut: the wrap run's cut differs by more than 1 % from float's in <Num k="wrap14_cut_moved_chunks" /> of <Num k="replay_chunks" /> chunks. Signal efficiency is what pays.
+
+</Details>
+
+<Details summary="How we know">
+
+The replay reproduces upstream's saved results exactly: <Num k="upstream_fixed_tt" /> % TT for the fixed menu and <Num k="upstream_pd_tt" /> % under the PD controller.
+
+The reference design point DP_main, on the same replay, differs from float by <Num k="dp_main_pd_dtt_pp" /> / <Num k="dp_main_pd_daa_pp" /> pp in cumulative TT / AA. At the float cut its background rate is <Num k="float_rate_khz_float_cut" /> kHz, the matched-rate differences are <Num k="dp_main_matched_dtt_pp" /> / <Num k="dp_main_matched_daa_pp" /> pp, and <Num k="dp_main_bkg_changed" /> of <Num k="float_bkg_selected" /> selected background events change.
+
+</Details>

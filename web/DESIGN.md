@@ -103,14 +103,19 @@ panel (native `<details>`). Figure numbers are assigned in page order at build t
   - Each card links to its section.
   - Not-line (muted, one line): "Synthesis, implementation and RTL simulation only. Nothing ran
     on FPGA hardware. Not affiliated with CERN or CMS."
-- **Interaction.** Cards are links. No buttons.
+- **Hero figure (W1 amendment).** A compact static version of the silent-failure chart from
+  replay.json: float vs SSE_wrap14 under the PD controller.
+  - Top panel: background rate, holding in the normal range.
+  - Bottom panel: cumulative TT, showing the gap.
+  - Direct labels, a source line, and a link to Section 6.
+- **Interaction.** Cards and the hero figure are links. No buttons.
 - **Animation.** None. The first screen is static: no entrance motion, no background.
 
 ### 2. The L1 trigger in 60 seconds
 
 - **Purpose.** Explain the rate/efficiency trade-off and the threshold before any fixed-point
   talk.
-- **Copy.** "Collisions arrive at 40 MHz. The anomaly trigger lets through only about 0.25 % of
+- **Copy.** "Bunch crossings happen at 40 MHz. The anomaly trigger lets through only about 0.25 % of
   background events, so its cut sits far in the tail: here at score {float_cut}, where
   {float_rate_khz_float_cut} kHz of background passes. Move the cut and watch rate and signal
   efficiency trade." ("about 0.25 %" is REPORT section 1's wording.)
@@ -158,7 +163,7 @@ panel (native `<details>`). Figure numbers are assigned in page order at build t
 - **Purpose.** Show the whole workflow and which paths are emulation and which are FPGA flow.
 - **Copy.** "One float autoencoder, quantised once with hls4ml, then run four ways: a Python
   replay with the PD controller, a ROOT RNTuple C++ engine, CUDA/CPU integer emulation, and the
-  FPGA flow (HLS, Vivado, RTL co-simulation). A robustness study retrains ten models."
+  FPGA flow (HLS, Vivado, RTL co-simulation). A robustness study uses ten independently trained models."
 - **Interaction.** Static SVG diagram, the same nodes and edges as the README Mermaid.
   - Hovering or focusing a node shows its phase and code module.
   - The CUDA/CPU node carries the label "emulation, not FPGA".
@@ -212,8 +217,8 @@ panel (native `<details>`). Figure numbers are assigned in page order at build t
 - **Purpose.** A bit-exact restructuring with a real latency gain.
 - **Copy.** "The score sums 25 squared differences. Done in sequence, with saturation at every
   step, it is a 25-step chain. Because every term is non-negative and the sum is always on its
-  own grid, rounding then saturating once at the end gives the same bits. As a tree, the trigger
-  goes from {seq_latency_cycles} to {tree_latency_cycles} cycles (DP_main, 5 ns)."
+  own grid, rounding each term, summing, and saturating once gives the same bits. As a tree, the
+  trigger goes from {seq_latency_cycles} to {tree_latency_cycles} cycles (DP_main, 5 ns)."
 - **Formulas (KaTeX, in Details: why it is exact).**
   - $\mathrm{sse}_k = Q(\mathrm{sse}_{k-1} + \mathrm{sq}_k)$
   - $\mathrm{sse}_{25} = \mathrm{sat}(r_1 + \dots + r_{25})$, $r_k = \mathrm{round}(\mathrm{sq}_k) \ge 0$
@@ -233,7 +238,7 @@ panel (native `<details>`). Figure numbers are assigned in page order at build t
 - **Purpose.** The measured cost of saturating accumulators, and a data-free fix.
 - **Copy.** "Saturating every partial sum serialises the network's additions: DP_cal takes
   {dpcal_latency_cycles} cycles. A worst-case bound computed from the quantised weights and the layer input
-  types, using no event data ({bound_enc} for enc), sizes wrapping accumulators that cannot
+  types, using no event data ({bound_enc} for the encoder), sizes wrapping accumulators that cannot
   overflow. The trigger takes
   {boundacc_latency_cycles} cycles ({boundacc_latency_ns} ns), with scores bit-identical to
   DP_cal on all {n_events_all} events. Reference model only."
@@ -497,60 +502,50 @@ exactly in `package.json` at W1 and confirmed at install.
 - `next` 16.4.6 (needs node ≥ 20.9). App Router, `output: 'export'`, `images.unoptimized`.
   Fully static, which Vercel serves as-is.
 - `react` / `react-dom` 19.3.1.
-- `typescript` 7.0.2.
-  - **To verify at W1**: TypeScript 7 is the native compiler. If `next build`'s type check
-    does not support it yet, pin the latest 5.x instead. Do not work around it.
+- `typescript` 5.9.3, the latest 5.x (W1 amendment). TypeScript 7, the native compiler, is
+  not used yet.
+- `@playwright/test` 1.65.1, a devDependency used only for screenshot self-review; not shipped.
 - `tailwindcss` 4.3.5 + `@tailwindcss/postcss` 4.3.5. Tokens are defined as CSS variables, which
   Tailwind reads through `@theme`.
 - `@next/mdx` 16.4.6 + `@mdx-js/loader` 3.1.1, for prose in MDX.
 - `remark-math` 6.0.0 + `rehype-katex` 7.0.1 + `katex` 0.19.1.
   - Formulas render at build time. Only the KaTeX CSS and fonts ship; no KaTeX JS runs on the
     client.
-- `@observablehq/plot` 0.6.19, for every scientific chart.
-- `d3` 7.9.2. Plot already depends on it.
-  - Import only the submodules needed for ChainToTree and ChunkPlayer timing (`d3-hierarchy`,
-    `d3-transition`, `d3-ease`), not the whole bundle.
-- `motion` 14.14.0, used only for the NumberLine and the readout tweens. If those turn out
-  simple enough for CSS transitions, it is dropped at W1.
-- `vitest` 5.1.2 (node ^22.12 or ≥ 26), for the consistency test only.
+- Charts (W1 decision): React SVG components that use the d3 submodules `d3-scale` and
+  `d3-shape` for scales and paths.
+  - They render to static HTML at build time, so every figure is visible without JavaScript
+    and nothing shifts on load.
+  - Interactive charts (ChunkPlayer, ForestPlot) are the same SVG with React state.
+  - `@observablehq/plot` needs a DOM and would only render on the client. It is deferred to
+    W2, and used there only if a chart (histogram, heatmap) is clearly simpler with it.
+- `motion` 14.14.0: not installed in W1, which has no animation. W2 decides whether the
+  NumberLine and readout tweens need it or CSS transitions suffice.
+- `vitest`: deferred with the tests (section 8).
 
 Nothing else is added without asking.
 
-## 8. Consistency test plan (deliverable D)
+## 8. Testing (deferred until after W2)
 
-**Goal.** The build fails if any number in the site copy differs from the exported data or from
-REPORT's wording.
+W1 amendment: testing stays minimal until after W2. The goal is a beautiful, accurate site, not
+a heavily tested one. In force now:
 
-1. **One entry point for numbers.**
-   - MDX copy never contains a result number as text. It uses `<Num k="wrap14_pd_loss_tt_pp" />`.
-   - `Num` renders `headline.json[k].display`, the string formatted once in Python at export
-     time. This avoids JS/Python rounding differences on ties, e.g. 67,496,813.5.
-2. **The test** `web/tests/consistency.test.ts` (vitest; it runs in `npm test`, and `npm run
-   build` is `npm test && next build`) has four checks:
-   - **(a) Keys resolve.** Parse every `.mdx`/`.tsx` under `web/`, collect all `Num k=` keys, and
-     fail on any key missing from headline.json.
-   - **(b) No bare result numbers.** Strip code blocks, KaTeX, `TypeChip` strings and link URLs,
-     then fail on any digit sequence that is not on an allowlist.
-     - Allowlist: years, arXiv IDs, the DOI, section and figure numbers, "40 MHz", "25 -> 2 ->
-       25", and the phase numbers 0-7.
-     - The allowlist lives in the test file, so every addition is reviewed.
-   - **(c) REPORT wording.** For every headline entry with a `report_phrase`, check that the
-     phrase still occurs in `docs/REPORT.md`.
-     - The export script already enforces this. The test repeats it so a REPORT typo fix is
-       caught on the site side too.
-   - **(d) Manifest freshness.** Recompute the sha256 of each committed source in manifest.json
-     and fail if one changed: the data is then stale, so rerun the export.
-     - Build-only sources are skipped, since they are absent on Vercel.
-     - Also recompute each exported JSON's sha256 and compare it with the manifest's
-       `output_sha256`. This catches a hand-edited JSON, including `score_hist.json`, whose
-       source cannot be rechecked.
-3. **Wording lint** (same test file). Fail on banned phrases in MDX:
-   - "no effect", "identical" (except "bit-identical" and "identical decisions" in sections 8
-     and 9), "rates overlap";
-   - "revolutionary", "cutting-edge";
-   - "runs on FPGA", "on hardware" when not preceded by "not" or "nothing ran".
-4. **Rationale.** The export script checks data against results/. The test checks copy against
-   the data and REPORT. Together they close the loop without anyone typing a number.
+- **Data checks.** `web/scripts/export_data.py` checks every derived value against the committed
+  result it stands for. It also checks that every headline phrase that cites REPORT occurs
+  verbatim in `docs/REPORT.md`. A failed check stops the export.
+- **One entry point for numbers.** Copy never contains a result number as text. It uses
+  `<Num k="wrap14_pd_loss_tt_pp" />`, which renders `headline.json[k].display`, the string
+  formatted once in Python at export time.
+- **Wording.** The wording rules in this document (sections 4 and 9) are followed by hand.
+- **Build.** `npm run build` is `next build` only.
+- **Screenshots.** Playwright is used only for a visual self-review pass (390 px and 1440 px,
+  light and dark), not as a test suite.
+
+Deferred until after W2, unchanged from the W0 plan:
+- (a) keys resolve;
+- (b) no bare result numbers in the copy;
+- (c) REPORT phrases still present;
+- (d) source and output hashes match the manifest;
+- a lint for banned wording.
 
 ## 9. What we will not do
 

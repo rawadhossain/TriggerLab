@@ -1,0 +1,13 @@
+import { Figure } from "@/components/Figure";
+import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
+
+One float autoencoder, quantised once with hls4ml, then run four ways: a Python replay with the PD controller, a ROOT RNTuple C++ engine, CUDA/CPU integer emulation, and the FPGA flow (HLS, Vivado, RTL co-simulation). A robustness study uses ten independently trained models.
+
+<Figure
+  n={2}
+  width="wide"
+  sources={["README.md"]}
+  caption={<>The workflow. CUDA and CPU are emulation paths, not FPGA implementations. <code>trigger_top</code> outputs the score and implements no comparison; the PD controller runs in software only and is not in the synthesised design.</>}
+>
+  <ArchitectureDiagram />
+</Figure>

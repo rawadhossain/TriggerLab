@@ -1,0 +1,17 @@
+Everything on this page comes from the repository's committed results through one export script, which checks each number against its source file. The commands below rebuild the results; the README lists every phase.
+
+```bash
+conda env create -f env/environment.yml
+conda activate l1trig && pip install -e .
+python -m l1trig.data.download && python -m l1trig.data.inventory
+python -m l1trig.ae.train configs/phase1a_float_ae.yaml --bkg realdata
+python -m l1trig.hls.design_points configs/phase1b_design_points.yaml
+python -m l1trig.control.replay configs/phase2_replay.yaml
+python web/scripts/export_data.py
+```
+
+### Data and credits
+
+- Data: CMS 2016 Open Data derived L1 jet samples, [Zenodo 10.5281/zenodo.17399948](https://doi.org/10.5281/zenodo.17399948), licensed CC BY 4.0.
+- Upstream: Emami et al., "Towards a Self-Driving Trigger at the LHC: Adaptive Response in Real Time", [arXiv:2601.08910](https://arxiv.org/abs/2601.08910); Ding et al., "Learning to Trigger: Reinforcement Learning at the Large Hadron Collider", [arXiv:2606.23993](https://arxiv.org/abs/2606.23993). The PD controller and the real-data menu are theirs; this study adds the fixed-point side.
+- Not affiliated with CERN or the CMS Collaboration. No CERN or CMS logos are used.

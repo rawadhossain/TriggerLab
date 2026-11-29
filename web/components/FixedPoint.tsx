@@ -52,7 +52,7 @@ function fmt(x: number): string {
   return s.replace(/^-/, "−");
 }
 
-const ctl = "mono h-11 rounded-lg border border-rule bg-bg px-2 text-[13px] text-text md:h-9";
+const ctl = "mono h-11 rounded-xl border border-rule bg-bg px-2 text-[13px] text-text md:h-9";
 
 export function BitExplorer() {
   const [preset, setPreset] = useState(PRESETS[0].key);
@@ -129,7 +129,7 @@ export function BitExplorer() {
         Signed (ap_fixed); unchecked is unsigned (ap_ufixed)
       </label>
 
-      <div className="rounded-lg border border-rule bg-bg p-4">
+      <div className="rounded-xl border border-rule bg-bg p-4">
         <p className="mono mb-3 text-[12px] leading-4 break-all text-muted">{typeName}</p>
         <div className="mb-4 flex flex-wrap items-end gap-px" aria-label={`Stored bits: ${q.bitStr}`} role="img">
           {q.bitStr.split("").map((b, i) => (
@@ -278,7 +278,7 @@ export function NumberLine() {
         <button
           type="button"
           onClick={() => setRunKey((k) => k + 1)}
-          className="mono mt-3 inline-flex min-h-11 items-center rounded-lg border border-rule bg-bg px-3 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)] md:min-h-9"
+          className="mono mt-3 inline-flex min-h-11 items-center rounded-xl border border-rule bg-bg px-3 text-[13px] text-text transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--rule-strong)] hover:bg-[var(--band)]/40 active:translate-y-0 active:scale-[0.98] md:min-h-9"
         >
           Play the overflow
         </button>

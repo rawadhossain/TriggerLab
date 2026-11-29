@@ -107,6 +107,7 @@ export default function PrecisionPage() {
 
       <Section id="designs" title="The designs I chose">
         <p>From the sweep I took four fixed-point designs and the wide control into the rest of the study.</p>
+        <div className="wide my-8">
         <Table<(typeof DESIGNS)[number]>
           caption="Design points"
           rowKey={(d) => d.id}
@@ -116,6 +117,7 @@ export default function PrecisionPage() {
             { head: "What it is", align: "left", cell: (d) => <span className="text-text-2">{d.meaning}</span> },
           ]}
         />
+        </div>
       </Section>
 
       <Section id="all" title="Every setting">

@@ -1,27 +1,28 @@
 import { Figure } from "@/components/Figure";
 import { Details } from "@/components/Details";
 import { Term } from "@/components/Term";
+import { Reveal } from "@/components/Motion";
 import { ThresholdExplorer } from "@/components/ThresholdExplorer";
 
-At the LHC, proton bunches cross 40 million times a second, far more often than the detector can be read out. A <Term id="l1">Level-1 trigger</Term>, a hardware filter, decides within a fixed time which collisions to keep. An <Term id="anomaly">anomaly-detection</Term> trigger scores each collision with an <Term id="autoencoder">autoencoder</Term>, a neural network trained to rebuild ordinary collisions, so unusual collisions rebuild poorly and score high.
+Proton bunches cross 40 million times a second at the LHC. A <Term id="l1">Level-1 trigger</Term>, a hardware filter, decides within a fixed time which collisions to keep. An <Term id="anomaly">anomaly-detection</Term> trigger scores each collision with an <Term id="autoencoder">autoencoder</Term> trained on ordinary collisions and keeps the rare high scorers: its <Term id="threshold">threshold</Term> passes only <Num k="tail_pass_pct" /> % of <Term id="background">background</Term>, so a small change in one score decides whether a collision is kept.
 
-The <Term id="threshold">threshold</Term> sits at the <Num k="cut_percentile" />th percentile of the score of ordinary collisions, the <Term id="background">background</Term>, so only <Num k="tail_pass_pct" /> % of them pass. That far out in the tail, a small change in one score decides whether a collision is kept.
-
+<Reveal>
 <Figure
   n={1}
   width="wide"
   title="How the threshold splits collisions."
-  caption="Score distributions for ordinary collisions and two signal samples, top-quark pairs (TT) and an exotic Higgs decay to four b quarks (AA), from the float model. Collisions to the right of the line pass."
+  caption="Float-model score distributions for ordinary collisions and two signal samples, top-quark pairs (TT) and an exotic Higgs decay to four b quarks (AA)."
   sources={["build/robustness_study/scores/ref.npz", "results/precision_study/design_points.csv"]}
 >
   <ThresholdExplorer />
 </Figure>
+</Reveal>
 
 <Details summary="The model and how the threshold is set">
 
 Each collision enters the network as 25 numbers: up to eight jets, each described by its direction (η, φ) and transverse momentum, plus the number of primary vertices, which tracks pileup. The network narrows them to 2 values and expands back to 25 (25 to 2 to 25, ReLU). The score is the mean squared difference between input and output.
 
-I retrained the original study's model; its background scores have a rank correlation of <Num k="float_spearman_upstream" /> with the original's. Training seed matters a lot: across five seeds, the TT pass fraction ranges from <Num k="seed_tt_min" /> % to <Num k="seed_tt_max" /> %.
+The threshold is the <Num k="cut_percentile" />th percentile of the background score. I retrained the original study's model; its background scores have a rank correlation of <Num k="float_spearman_upstream" /> with the original's. Training seed matters a lot: across five seeds, the TT pass fraction ranges from <Num k="seed_tt_min" /> % to <Num k="seed_tt_max" /> %.
 
 The rate is the pass fraction scaled to the 40 MHz crossing rate. In this figure a collision passes when its score is strictly above a fixed threshold. The adaptive replay in the next chapters uses the original study's rule, score at or above a threshold that moves every chunk, so its numbers differ from this readout.
 

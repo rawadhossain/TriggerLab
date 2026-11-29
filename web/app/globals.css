@@ -16,6 +16,7 @@
   --band: #e2e9f1;
   --rule: rgb(26 26 26 / 0.1);
   --rule-strong: rgb(26 26 26 / 0.4);
+  --on-accent: #ffffff;
   color-scheme: light;
 }
 
@@ -33,6 +34,7 @@
     --band: #25334a;
     --rule: rgb(236 235 231 / 0.1);
     --rule-strong: rgb(236 235 231 / 0.4);
+    --on-accent: #0c1014;
     color-scheme: dark;
   }
 }
@@ -50,6 +52,7 @@
   --band: #25334a;
   --rule: rgb(236 235 231 / 0.1);
   --rule-strong: rgb(236 235 231 / 0.4);
+  --on-accent: #0c1014;
   color-scheme: dark;
 }
 
@@ -74,7 +77,13 @@
 @layer base {
 html {
   background: var(--bg);
-  scroll-padding-top: 24px;
+  scroll-padding-top: 84px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -83,8 +92,56 @@ body {
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 28px;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+a[href],
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="radio"]:not([aria-disabled="true"]),
+summary,
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="range"]:not(:disabled),
+label:has(> input:not(:disabled)),
+label:has(> select:not(:disabled)) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+}
+
+/* Tactile micro-interaction for range sliders across browsers. */
+input[type="range"]::-webkit-slider-thumb {
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(0.96);
+}
+
+input[type="range"]::-moz-range-thumb {
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+
+input[type="range"]:hover::-moz-range-thumb {
+  transform: scale(1.14);
+}
+
+input[type="range"]:active::-moz-range-thumb {
+  transform: scale(0.96);
 }
 
 @media (min-width: 768px) {
@@ -161,9 +218,19 @@ a:hover {
 .h1 {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 34px;
-  line-height: 40px;
-  letter-spacing: -0.015em;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Second line of a title: same family, quieter. */
+.dek {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 30px;
+  color: var(--text-2);
   text-wrap: balance;
 }
 
@@ -191,8 +258,13 @@ a:hover {
 
 @media (min-width: 768px) {
   .h1 {
-    font-size: 48px;
-    line-height: 56px;
+    font-size: 64px;
+    line-height: 68px;
+  }
+
+  .dek {
+    font-size: 32px;
+    line-height: 40px;
   }
 
   .h2 {
@@ -414,4 +486,15 @@ details.details > summary:hover {
 
 .popover {
   animation: popover-in 120ms var(--ease-out);
+}
+
+/* Wide equations scroll inside their own box instead of widening the page (Details panels included). */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.details-body,
+details.details > div {
+  overflow-x: auto;
 }

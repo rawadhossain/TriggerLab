@@ -8,6 +8,7 @@ import { PageIntro, Section, SiteShell } from "@/components/SiteShell";
 import { Table } from "@/components/HardwareTable";
 import { CriterionTable } from "@/components/CriterionTable";
 import { JaccardChart } from "@/components/JaccardChart";
+import { PreregTimeline } from "@/components/PreregTimeline";
 import { minus } from "@/lib/data";
 import { designName, modelName } from "@/lib/names";
 
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 };
 
 const TOC = [
+  { id: "protocol", title: "What was fixed in advance" },
   { id: "criterion", title: "Every check" },
   { id: "overlap", title: "Same collisions kept" },
   { id: "strength", title: "Float strength per model" },
@@ -67,6 +69,19 @@ export default function RobustnessPage() {
         </p>
       </PageIntro>
 
+      <Section id="protocol" title="What was fixed before training">
+        <p>The test, its amendments and the order they were written in. Each amendment is dated before the step it changes.</p>
+        <Figure
+          n={1}
+          width="wide"
+          title="Pre-registration timeline."
+          caption="From the protocol to the verdict."
+          sources={["docs/PROTOCOL_robustness_study.md"]}
+        >
+          <PreregTimeline />
+        </Figure>
+      </Section>
+
       <Section id="criterion" title="Every check">
         <p>
           Each measure is a paired difference on the same collisions, fixed point minus float: the rate at the float threshold, the TT and AA
@@ -85,7 +100,7 @@ export default function RobustnessPage() {
           </p>
         </Details>
         <Figure
-          n={1}
+          n={2}
           width="wide"
           title="All checks for one design."
           caption="Choose a design to see its paired difference against float, 90 % confidence interval and calibration band for every model and measure."
@@ -102,7 +117,7 @@ export default function RobustnessPage() {
           to {f(Math.max(...jac), 4)}) lies inside the range float reaches against itself when its threshold is recalibrated on resampled background.
         </p>
         <Figure
-          n={2}
+          n={3}
           width="wide"
           title="Background overlap per model."
           caption="Overlap between the calibrated design and float at the float threshold (squares), against the 5th to 95th percentile range of float against itself under background resampling (bands)."
@@ -119,7 +134,7 @@ export default function RobustnessPage() {
           Latent activity is the fraction of validation collisions in which each of the two middle-layer units outputs more than zero.
         </p>
         <Figure
-          n={3}
+          n={4}
           width="wide"
           title="Float performance and latent use per model."
           caption={`Final cumulative efficiency under the controller with fixed gain (own start threshold), float threshold and latent activity, next to the calibrated design's verdict. ${EXPLORATORY}`}
@@ -149,7 +164,7 @@ export default function RobustnessPage() {
           <span className="num">{f(explore.confound.perm_p, 3)}</span>), so ten models cannot separate the two.
         </p>
         <Figure
-          n={4}
+          n={5}
           width="wide"
           title="Rank correlations with the float threshold."
           caption={`Spearman correlation over the ten models between the float threshold and the size of the fixed-point effect, with permutation p-values. ${EXPLORATORY}`}
@@ -177,7 +192,7 @@ export default function RobustnessPage() {
           not a pass or fail test.
         </p>
         <Figure
-          n={5}
+          n={6}
           width="wide"
           title="One group made wide at a time."
           caption={`Effect against float when one group is widened from the calibrated design. ${EXPLORATORY}`}

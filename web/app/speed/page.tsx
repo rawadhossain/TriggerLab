@@ -5,7 +5,7 @@ import { Figure } from "@/components/Figure";
 import { Num } from "@/components/Num";
 import { Named } from "@/components/Named";
 import { ThroughputChart } from "@/components/ThroughputChart";
-import { Table } from "@/components/HardwareTable";
+import { BoundaccTable, Table, TreeHardwareTable } from "@/components/HardwareTable";
 import { PageIntro, Section, SiteShell } from "@/components/SiteShell";
 import { designName } from "@/lib/names";
 
@@ -17,12 +17,13 @@ export const metadata: Metadata = {
 const TOC = [
   { id: "paths", title: "Six ways to compute the same scores" },
   { id: "gpu", title: "GPU kernel and end to end" },
+  { id: "chain-tree", title: "Chain and tree" },
+  { id: "bounded", title: "Bounded accumulators" },
   { id: "runs", title: "Every synthesis run" },
   { id: "modules", title: "Network and score stage" },
 ];
 
 type Run = (typeof hardware.runs)[number];
-type Mod = (typeof hardware.modules)[number];
 
 /** Plain label for one synthesis run: design, score stage form, clock. */
 function runLabel(r: Run): string {
@@ -34,11 +35,6 @@ const ns = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 const synthOnly = "synthesis only";
 
 export default function SpeedPage() {
-  const runOf = (id: string) => {
-    const r = hardware.runs.find((x) => x.run === id);
-    if (!r) throw new Error(`hardware.json: no run ${id}`);
-    return r;
-  };
   return (
     <SiteShell toc={TOC} current="/speed/">
       <PageIntro title="How fast each implementation runs, and what the hardware costs">
@@ -72,13 +68,45 @@ export default function SpeedPage() {
         </p>
       </Section>
 
+      <Section id="chain-tree" title="Chain and tree score stages">
+        <p>
+          The reference design with the score accumulator as a 25-step chain and as a tree, at two clock periods, next to the wide control. Both
+          forms give the same scores.
+        </p>
+        <Figure
+          n={2}
+          width="full"
+          title="Synthesis estimates for the chain and the tree."
+          caption="Out-of-context estimates for the whole trigger: HLS latency, logic after synthesis, and timing margin after place and route."
+          sources={["results/hardware_flow/synth_summary.csv", "results/hardware_flow/vivado_summary.csv"]}
+        >
+          <TreeHardwareTable />
+        </Figure>
+      </Section>
+
+      <Section id="bounded" title="Bounded accumulators">
+        <p>
+          The reference model only, with the tree score stage at a 5 ns clock: the calibrated design, the same design with bounded wrapping
+          accumulators, the reference design, and an all-wrapping version that is not safe to use.
+        </p>
+        <Figure
+          n={3}
+          width="full"
+          title="Saturating accumulators against bounded accumulators."
+          caption="Network cycles, total latency, logic after synthesis and timing margin after place and route."
+          sources={["results/robustness_study/dpcal_hw.csv"]}
+        >
+          <BoundaccTable />
+        </Figure>
+      </Section>
+
       <Section id="runs" title="Every synthesis run">
         <p>
           HLS C synthesis and Vivado out-of-context synthesis on an AMD {hardware.part}, with place and route where a timing margin is given. These
           are tool estimates for the network and score together; nothing ran on hardware, and inputs and outputs are not constrained.
         </p>
         <Figure
-          n={2}
+          n={4}
           width="full"
           title="Latency and resources of every run."
           caption="Latency from HLS; lookup tables (LUT), flip-flops (FF) and DSP blocks after Vivado synthesis; timing margin (WNS) and maximum clock after place and route."
@@ -108,26 +136,62 @@ export default function SpeedPage() {
           score stage and the network module is almost unchanged.
         </p>
         <Figure
-          n={3}
+          n={5}
           width="full"
           title="Resources by module."
           caption="Vivado post-synthesis hierarchy: the whole trigger, the network and the score stage."
           sources={["results/hardware_flow/vivado_hierarchy.csv"]}
         >
-          <Table<Mod>
-            caption="Resources by module"
-            rowKey={(m) => `${m.run}-${m.part}`}
-            rows={hardware.modules}
-            cols={[
-              { head: "Run", align: "left", cell: (m) => <Named id={m.run} name={runLabel(runOf(m.run))} /> },
-              { head: "Part", align: "left", cell: (m) => (m.part === "top" ? "whole trigger" : m.part === "score" ? "score stage" : "network") },
-              { head: "LUT", cell: (m) => m.LUT },
-              { head: "FF", cell: (m) => m.FF },
-              { head: "DSP", cell: (m) => m.DSP },
-            ]}
-          />
+          <ModuleTable />
         </Figure>
       </Section>
     </SiteShell>
+  );
+}
+
+
+const PART_ORDER = ["top", "network", "score"];
+const PART_NAME: Record<string, string> = { top: "whole trigger", network: "network", score: "score stage" };
+
+/** One block per run: the run name once, then its three parts. */
+function ModuleTable() {
+  const runs = [...new Set(hardware.modules.map((m) => m.run))];
+  const cell = "num mono py-2 pr-4 text-right text-[13px] whitespace-nowrap last:pr-0";
+  return (
+    <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0" role="region" aria-label="Resources by module" tabIndex={0}>
+      <table className="w-full min-w-[560px] border-collapse text-[14px] leading-5">
+        <caption className="sr-only">Resources by module, grouped by run</caption>
+        <thead>
+          <tr className="border-b border-rule text-[13px] text-text-2">
+            <th scope="col" className="pb-3 text-left font-normal">Run</th>
+            <th scope="col" className="pb-3 text-left font-normal">Part</th>
+            <th scope="col" className="pr-4 pb-3 text-right font-normal">LUT</th>
+            <th scope="col" className="pr-4 pb-3 text-right font-normal">FF</th>
+            <th scope="col" className="pb-3 text-right font-normal">DSP</th>
+          </tr>
+        </thead>
+        {runs.map((run) => {
+          const r = hardware.runs.find((x) => x.run === run)!;
+          const parts = PART_ORDER.map((p) => hardware.modules.find((m) => m.run === run && m.part === p)!).filter(Boolean);
+          return (
+            <tbody key={run} className="border-b border-rule last:border-b-0">
+              {parts.map((m, i) => (
+                <tr key={m.part}>
+                  {i === 0 && (
+                    <th scope="rowgroup" rowSpan={parts.length} className="py-2 pr-4 text-left align-top font-normal">
+                      <Named id={run} name={runLabel(r)} />
+                    </th>
+                  )}
+                  <td className={`py-2 pr-4 text-left ${m.part === "top" ? "text-text" : "text-text-2"}`}>{PART_NAME[m.part]}</td>
+                  <td className={cell}>{m.LUT}</td>
+                  <td className={cell}>{m.FF}</td>
+                  <td className={cell}>{m.DSP}</td>
+                </tr>
+              ))}
+            </tbody>
+          );
+        })}
+      </table>
+    </div>
   );
 }

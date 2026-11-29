@@ -30,7 +30,7 @@ export function Toc({ items }: { items: TocItem[] }) {
               href={`#${i.id}`}
               aria-current={active === i.id ? "location" : undefined}
               className={`block border-l py-1 pl-3 text-[13px] leading-[18px] no-underline transition-colors duration-150 ${
-                active === i.id ? "border-fixed text-text" : "border-rule text-text-2 hover:text-text"
+                active === i.id ? "border-fixed text-fixed" : "border-rule text-text-2 hover:text-text"
               }`}
             >
               {i.title}

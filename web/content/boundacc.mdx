@@ -1,24 +1,22 @@
-import { Figure } from "@/components/Figure";
 import { Details } from "@/components/Details";
 import { Named } from "@/components/Named";
+import { Reveal } from "@/components/Motion";
+import { StatStrip } from "@/components/StatStrip";
 import { TypeChip } from "@/components/TypeChip";
-import { BoundaccTable } from "@/components/HardwareTable";
 import types from "@/public/data/types.json";
 
-Saturation is the safe way to handle overflow, but inside every addition it costs time. For the reference model, the <Named id="DP_cal" name="calibrated design" />, which sizes integer bits on training data only, needs <Num k="dpcal_latency_cycles" /> cycles, and the extra cycles are in the saturating accumulators inside the network.
+Saturating inside every addition costs time: for the reference model, the <Named id="DP_cal" name="calibrated design" />, sized on training data only, spends its extra cycles in the network&apos;s accumulators. I bounded the largest sum each layer can reach from its quantised weights and input types, with no further event data. Because the accumulators can never overflow, they can wrap, which removes the saturation check after each addition; saturation stays at the layer outputs.
 
-I computed the largest sum each layer can ever reach from its quantised weights and its input types, with no further event data, and gave the accumulators enough bits to hold it. Because they can never overflow, they can wrap, which removes the saturation check after each addition; saturation stays at the layer outputs. On the reference model, the trigger drops to <Num k="boundacc_latency_cycles" /> cycles (<Num k="boundacc_latency_ns" /> ns), with scores identical to the calibrated design on all <Num k="n_events_all" /> collisions.
-
-<Figure
-  n={9}
-  width="full"
-  title="Saturating accumulators against bounded accumulators, reference model only."
-  caption="Synthesis estimates with the tree score stage at a 5 ns clock, next to the reference design and an all-wrapping version that is not safe to use."
-  notice={<>Inside the network, the bounded design takes <Num k="boundacc_network_cycles" /> cycles against <Num k="dpcal_network_cycles" /> for the calibrated design and <Num k="dp_main_network_cycles" /> for the reference design.</>}
-  sources={["results/robustness_study/dpcal_hw.csv", "results/robustness_study/boundacc_types.json"]}
->
-  <BoundaccTable />
-  <div className="mt-6 grid gap-6 border-t border-rule pt-5 md:grid-cols-2">
+<Reveal className="wide my-10">
+  <StatStrip
+    stats={[
+      { label: "Trigger latency", value: <><Num k="boundacc_latency_cycles" /> cycles</>, note: <>from <Num k="dpcal_latency_cycles" /> cycles</> },
+      { label: "In nanoseconds", value: <><Num k="boundacc_latency_ns" /> ns</>, note: <>from <Num k="dpcal_latency_ns" /> ns at a 5 ns clock</> },
+      { label: "Scores", value: "identical", note: <>on all <Num k="n_events_all" /> collisions in C-simulation</> },
+      { label: "Scope", value: "1 model", note: "reference model only" },
+    ]}
+  />
+  <div className="mt-8 grid gap-6 border-t border-rule pt-5 md:grid-cols-2">
     <div className="flex flex-col gap-2">
       <span className="text-[13px] leading-5 text-text-2">Encoder accumulator, <Named id="DP_cal" name="calibrated design" /></span>
       <TypeChip t={types.accumulators_ref.enc.DP_cal} />
@@ -28,7 +26,8 @@ I computed the largest sum each layer can ever reach from its quantised weights 
       <TypeChip t={types.accumulators_ref.enc.DP_cal_boundacc} />
     </div>
   </div>
-</Figure>
+  <p className="mt-4 text-[14px] leading-[22px] text-text-2">Synthesis estimates, not hardware. The full comparison is in the <a href="/speed/#bounded">hardware table</a>.</p>
+</Reveal>
 
 <Details summary="What the bound guarantees, and what it does not">
 
@@ -42,7 +41,7 @@ from the quantised weights and the layer input types. It gives <Num k="bound_enc
 
 I counted saturations in the calibrated design with an instrumented copy of the integer emulation: none occurred on the accumulator path in any sample. This is a design result for the reference model, not evidence from collisions that saturated the calibrated design's accumulators.
 
-The HLS schedule shows the cause. In the calibrated design each addition waits for the saturation of the one before, a dependent chain of <Num k="dpcal_add_depth" /> additions; the bounded design's longest chain is <Num k="boundacc_add_depth" />.
+The HLS schedule shows the cause. In the calibrated design each addition waits for the saturation of the one before, a dependent chain of <Num k="dpcal_add_depth" /> additions; the bounded design's longest chain is <Num k="boundacc_add_depth" />. Inside the network, the bounded design takes <Num k="boundacc_network_cycles" /> cycles against <Num k="dpcal_network_cycles" /> for the calibrated design and <Num k="dp_main_network_cycles" /> for the reference design.
 
 RTL co-simulation on <Num k="boundacc_cosim_vectors" /> selected vectors gives <Num k="boundacc_cosim_mismatches" /> mismatches. Sizing accumulators by worst-case bit growth is a standard technique; what is measured here is its effect in this trigger.
 

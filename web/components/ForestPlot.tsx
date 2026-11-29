@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { m as motion, useReducedMotion } from "motion/react";
 import { scaleLinear } from "d3-scale";
 import forest from "@/public/data/robustness_forest.json";
 import { minus } from "@/lib/data";
@@ -48,6 +49,18 @@ function Cross({ x, y, color }: { x: number; y: number; color: string }) {
   );
 }
 
+// Intervals and bands slide to their new values when the measure or design changes.
+const MOVE_T = { duration: 0.24, ease: [0.22, 1, 0.36, 1] } as const;
+
+/** Showpiece steps: design, measure and the highlighted model for each scroll step. */
+export const FOREST_STEPS: { variant: string; metric: string; model: string }[] = [
+  { variant: "DP_cal", metric: "tt_matched", model: "ref" },
+  { variant: "wide40", metric: "tt_matched", model: "ref" },
+  { variant: "wrap14", metric: "tt_matched", model: "ref" },
+  { variant: "DP_cal", metric: "tt_matched", model: "seed2" },
+  { variant: "DP_cal", metric: "aa_matched", model: "seed3" },
+];
+
 function Chart({
   width,
   variant,
@@ -76,6 +89,7 @@ function Chart({
   const clip = (v: number) => Math.min(hi, Math.max(lo, v));
   const ticks = x.ticks(narrow ? 4 : 6);
   const decimals = unit === "kHz" ? 2 : 3;
+  const MOVE = useReducedMotion() ? { duration: 0 } : MOVE_T;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" aria-hidden className="block overflow-visible">
@@ -106,7 +120,7 @@ function Chart({
             onClick={() => onSelectModel(r.model)}
           >
             {isSel && <rect x={0} y={cy - rowH / 2 + 1} width={width} height={rowH - 2} rx={4} fill="var(--bg)" opacity={0.75} />}
-            <rect x={x(clip(-r.sigma_cal))} y={cy - 9} width={x(clip(r.sigma_cal)) - x(clip(-r.sigma_cal))} height={18} fill="var(--band)" />
+            <motion.rect initial={false} animate={{ x: x(clip(-r.sigma_cal)), width: x(clip(r.sigma_cal)) - x(clip(-r.sigma_cal)) }} transition={MOVE} y={cy - 9} height={18} fill="var(--band)" />
             {/* Band edges carry the margin at full contrast; the fill alone is too faint against the surface. */}
             {[-r.sigma_cal, r.sigma_cal].filter((v) => v >= lo && v <= hi).map((v) => (
               <line key={v} x1={x(v)} x2={x(v)} y1={cy - 9} y2={cy + 9} stroke="var(--muted)" strokeWidth={1} />
@@ -114,7 +128,7 @@ function Chart({
             <text x={4} y={cy} dy="0.32em" className={`text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
               {r.model === "ref" ? "Ref." : `Model ${r.model.slice(4)}`}
             </text>
-            <line x1={x(clip(r.ci_lo))} x2={x(clip(r.ci_hi))} y1={cy} y2={cy} stroke={color} strokeWidth={2} />
+            <motion.line initial={false} animate={{ x1: x(clip(r.ci_lo)), x2: x(clip(r.ci_hi)) }} transition={MOVE} y1={cy} y2={cy} stroke={color} strokeWidth={2} />
             {!outLo && <line x1={x(r.ci_lo)} x2={x(r.ci_lo)} y1={cy - 4} y2={cy + 4} stroke={color} strokeWidth={1.5} />}
             {!outHi && <line x1={x(r.ci_hi)} x2={x(r.ci_hi)} y1={cy - 4} y2={cy + 4} stroke={color} strokeWidth={1.5} />}
             {(outLo || outHi) && (
@@ -125,7 +139,9 @@ function Chart({
                 strokeWidth={1.5}
               />
             )}
-            {r.pass ? <rect x={ex - 4} y={cy - 4} width={8} height={8} fill={color} /> : <Cross x={ex} y={cy} color={color} />}
+            <motion.g initial={false} animate={{ x: ex }} transition={MOVE}>
+              {r.pass ? <rect x={-4} y={cy - 4} width={8} height={8} fill={color} /> : <Cross x={0} y={cy} color={color} />}
+            </motion.g>
             {estOut && (
               <text
                 x={r.estimate < lo ? x(lo) + 12 : x(hi) - 12}
@@ -147,10 +163,17 @@ function Chart({
 }
 
 /** Section 9: per-model 90 % CI of the paired effect against that model's ±sigma_cal. */
-export function ForestPlot() {
-  const [metric, setMetric] = useState(forest.metrics[1].key);
-  const [variant, setVariant] = useState<string>("DP_cal");
-  const [activeModel, setActiveModel] = useState<string>("seed2");
+export function ForestPlot({ step }: { step?: number }) {
+  const s = step === undefined ? undefined : FOREST_STEPS[step];
+  const [metric, setMetric] = useState(s?.metric ?? forest.metrics[1].key);
+  const [variant, setVariant] = useState<string>(s?.variant ?? "DP_cal");
+  const [activeModel, setActiveModel] = useState<string>(s?.model ?? "seed2");
+  useEffect(() => {
+    if (!s) return;
+    setMetric(s.metric);
+    setVariant(s.variant);
+    setActiveModel(s.model);
+  }, [s]);
   const id = useId();
   const m = forest.metrics.find((x) => x.key === metric)!;
   const v = VARIANTS.find((x) => x.key === variant)!;
@@ -162,12 +185,12 @@ export function ForestPlot() {
     <div>
       <div className="mb-5 flex flex-wrap items-end gap-x-6 gap-y-4">
         <label className="flex flex-col gap-1 text-[13px] text-text-2" htmlFor={`${id}-metric`}>
-          Metric
+          Measure
           <select
             id={`${id}-metric`}
             value={metric}
             onChange={(e) => setMetric(e.target.value)}
-            className="mono h-11 rounded-lg border border-rule bg-bg px-2 text-[13px] text-text md:h-9"
+            className="mono h-11 rounded-xl border border-rule bg-bg px-2 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)] md:h-9"
           >
             {forest.metrics.map((x) => (
               <option key={x.key} value={x.key}>
@@ -180,11 +203,11 @@ export function ForestPlot() {
           <span id={`${id}-variant-label`} className="text-[13px] text-text-2">
             Design
           </span>
-          <div role="radiogroup" aria-labelledby={`${id}-variant-label`} className="flex flex-wrap items-center gap-1 rounded-lg border border-rule p-[3px]">
+          <div role="radiogroup" aria-labelledby={`${id}-variant-label`} className="flex flex-wrap items-center gap-1 rounded-xl border border-rule p-[3px]">
             {VARIANTS.map((x) => (
               <label
                 key={x.key}
-                className={`cursor-pointer rounded-[6px] px-3 py-[10px] text-[13px] whitespace-nowrap md:py-[4px] transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fixed)] ${
+                className={`inline-flex min-h-11 cursor-pointer items-center rounded-[6px] px-3 text-[13px] whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-[0.98] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fixed)] md:min-h-8 ${
                   variant === x.key ? "bg-[var(--band)] text-text" : "text-text-2 hover:text-text"
                 }`}
               >
@@ -207,10 +230,10 @@ export function ForestPlot() {
         <Chart width={860} variant={variant} metric={metric} unit={m.unit} activeModel={activeModel} onSelectModel={setActiveModel} />
       </div>
       {activeRow && (
-        <p className="mt-3 rounded-lg border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
+        <p className="mt-3 rounded-xl border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
           <span className="font-medium text-text">{modelName(activeRow.model)}</span>
           <span className="mono ml-1 text-[12px] text-muted">{activeRow.model}</span>: paired shift{" "}
-          <span className="mono text-text">{minus(activeRow.estimate.toFixed(3))} {m.unit}</span>, 90 % CI{" "}
+          <span className="mono text-text">{minus(activeRow.estimate.toFixed(3))} {m.unit}</span>, 90 % interval{" "}
           <span className="mono text-text">
             [{minus(activeRow.ci_lo.toFixed(3))}, {minus(activeRow.ci_hi.toFixed(3))}]
           </span>{" "}

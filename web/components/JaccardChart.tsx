@@ -60,7 +60,7 @@ export function JaccardChart() {
         <Chart w={760} active={active} onSelect={setActive} />
       </div>
       {cur && (
-        <p className="mt-3 rounded-lg border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
+        <p className="mt-3 rounded-xl border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
           <span className="font-medium text-text">{modelName(cur.model)}</span> <span className="mono text-[12px] text-muted">{cur.model}</span>: calibrated design vs float background
           Jaccard overlap <span className="mono text-text">{cur.jaccard_bkg.toFixed(4)}</span> (float-vs-resampled 5th to 95th percentile range{" "}
           <span className="mono text-text">

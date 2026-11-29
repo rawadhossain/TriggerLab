@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { m, useReducedMotion } from "motion/react";
+import wrap from "@/public/data/wrap_examples.json";
 import { N_CHUNKS, ResponsiveReplay, replaySeries as S } from "./ReplayChart";
 
 const STEP_MS = 120;
 
-/** Section 6 showpiece: step or play through the PD replay chunk by chunk. */
-export function ChunkPlayer() {
+/**
+ * The PD replay, chunk by chunk. Inside a showpiece, `step` reveals float alone (0), the wrapping
+ * run (1), the efficiency gap with one real wrapped collision (2) and the reference design (3).
+ */
+export function ChunkPlayer({ step }: { step?: number }) {
   // Server render and the no-JS view show the full series (the reduced-motion fallback too).
   const [count, setCount] = useState(N_CHUNKS);
   const [playing, setPlaying] = useState(false);
@@ -36,14 +41,14 @@ export function ChunkPlayer() {
     if (count >= N_CHUNKS) setCount(1);
     setPlaying(true);
   };
-  const step = (d: number) => {
+  const nudge = (d: number) => {
     setPlaying(false);
     setCount((c) => Math.min(N_CHUNKS, Math.max(1, c + d)));
   };
 
   const i = count - 1;
   const btn =
-    "mono inline-flex min-h-11 items-center rounded-lg border border-rule bg-bg px-3 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)] md:min-h-9";
+    "mono inline-flex min-h-11 items-center rounded-xl border border-rule bg-bg px-3 text-[13px] text-text transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--rule-strong)] hover:bg-[var(--band)]/40 active:translate-y-0 active:scale-[0.97] md:min-h-9";
 
   return (
     <div>
@@ -53,10 +58,10 @@ export function ChunkPlayer() {
             {playing ? "Pause" : "Play"}
           </button>
         )}
-        <button type="button" className={btn} onClick={() => step(-1)} aria-label="Previous chunk">
+        <button type="button" className={btn} onClick={() => nudge(-1)} aria-label="Previous chunk">
           ←
         </button>
-        <button type="button" className={btn} onClick={() => step(1)} aria-label="Next chunk">
+        <button type="button" className={btn} onClick={() => nudge(1)} aria-label="Next chunk">
           →
         </button>
         <label className="flex min-w-[160px] flex-1 items-center gap-3">
@@ -77,16 +82,26 @@ export function ChunkPlayer() {
             {count} / {N_CHUNKS}
           </span>
         </label>
-        <label className="flex min-h-11 items-center gap-2 text-[13px] text-text-2 md:min-h-9">
-          <input type="checkbox" checked={showDp} onChange={(e) => setShowDp(e.target.checked)} className="accent-[var(--fixed)]" />
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 text-[13px] text-text-2 hover:text-text">
+          <input type="checkbox" checked={showDp} onChange={(e) => setShowDp(e.target.checked)} className="h-5 w-5 accent-[var(--fixed)]" />
           Show reference design
         </label>
       </div>
-      <ResponsiveReplay count={count} showDpMain={showDp} idPrefix="player" />
+      <ResponsiveReplay
+        count={count}
+        showDpMain={step === undefined ? showDp : step >= 3 || showDp}
+        showWrap={step === undefined || step >= 1}
+        showEff={step === undefined || step >= 2}
+        idPrefix={`player${step ?? ""}`}
+      />
+      {step !== undefined && step >= 2 && <WrapCallout />}
       <p className="mt-3 text-[14px] leading-[22px] text-text" aria-live={playing ? "off" : "polite"}>
         <span className="mr-1.5 text-muted">Notice</span>
-        Chunk {count}: rate {S.float.rate_khz[i].toFixed(1)} kHz for float and {S.SSE_wrap14.rate_khz[i].toFixed(1)} kHz for the wrapping run;
-        cumulative TT {S.float.cum_tt[i].toFixed(2)} % and {S.SSE_wrap14.cum_tt[i].toFixed(2)} %.
+        {step !== undefined && step < 1
+          ? `Chunk ${count}: rate ${S.float.rate_khz[i].toFixed(1)} kHz for float.`
+          : step !== undefined && step < 2
+            ? `Chunk ${count}: rate ${S.float.rate_khz[i].toFixed(1)} kHz for float and ${S.SSE_wrap14.rate_khz[i].toFixed(1)} kHz for the wrapping run.`
+            : `Chunk ${count}: rate ${S.float.rate_khz[i].toFixed(1)} kHz for float and ${S.SSE_wrap14.rate_khz[i].toFixed(1)} kHz for the wrapping run; cumulative TT ${S.float.cum_tt[i].toFixed(2)} % and ${S.SSE_wrap14.cum_tt[i].toFixed(2)} %.`}
       </p>
       <div className="sr-only">
         <table>
@@ -114,5 +129,22 @@ export function ChunkPlayer() {
       </table>
       </div>
     </div>
+  );
+}
+
+/** One real collision from the static comparison: its float score and the score the wrapping accumulator stores. */
+function WrapCallout() {
+  const e = wrap.events[0];
+  const still = useReducedMotion();
+  return (
+    <m.p
+      initial={still ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-3 rounded-xl border border-warn/40 px-4 py-3 text-[14px] leading-[22px] text-text-2"
+    >
+      One real {e.sample === "aa" ? "AA" : e.sample === "tt" ? "TT" : "background"} collision scores{" "}
+      <span className="num mono text-text">{e.float_score.toFixed(1)}</span> in float; the wrapping accumulator stores{" "}
+      <span className="num mono text-warn">{e.fixed_score.toFixed(2)}</span>, far below the float threshold.
+    </m.p>
   );
 }

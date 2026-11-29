@@ -13,7 +13,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
       hover
       panelLabel={g.term}
       label={children}
-      className="cursor-help text-inherit underline decoration-dotted decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--text-2)]"
+      className="cursor-pointer text-inherit underline decoration-dotted decoration-[var(--rule-strong)] underline-offset-4 transition-colors duration-150 hover:text-text hover:decoration-fixed"
     >
       <span className="mb-1 block font-medium text-text">{g.term}</span>
       <span className="block">{g.definition}</span>

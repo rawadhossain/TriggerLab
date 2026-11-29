@@ -677,6 +677,38 @@ def parse_fixed(t):
     return {"width": int(m[1]), "int_bits": int(m[2]), "overflow": m[4] or "AP_WRAP"}
 
 
+# ---------- hero: a seeded sample of real collision scores for the illustration ----------
+
+def hero_sample():
+    """Real per-collision float scores, sampled with a fixed seed. Signal is over-represented on purpose
+    (the page labels this an illustration); the three wrapped collisions are real ones from the static
+    precision-study comparison whose wrapped score falls below the float threshold."""
+    src = "build/robustness_study/scores/ref.npz"
+    dp = row(read_csv("results/precision_study/design_points.csv"), model="realdata", name="DP_main")
+    cut = dp["float_threshold"]
+    z = np.load(REPO / src)
+    rng = np.random.default_rng(20251208)
+    counts = {"bkg": 330, "tt": 35, "aa": 35}
+    dots = []
+    for k, n in counts.items():
+        a = z[f"float__{k}"]
+        for v in rng.choice(a, size=n, replace=False):
+            dots.append({"s": k, "score": rnd(float(v), 3)})
+    order = rng.permutation(len(dots))
+    dots = [dots[i] for i in order]
+    demo = read_json("results/precision_study/sse_wrap_demo.json")["configs"]["cap2^14_WRAP"]
+    wt = parse_fixed(demo["types"]["sse_t"])
+    expect("hero: wrapping type wraps", wt["overflow"], "AP_WRAP")
+    ceiling = 2 ** wt["int_bits"] / 25
+    wrapped = [{"sample": e["array"], "float_score": rnd(e["float_score"], 3), "fixed_score": rnd(e["fixed_score"], 3)}
+               for e in demo["top_abs_diff"] if e["fixed_score"] < cut][:3]
+    expect("hero: three wrapped collisions below the float threshold", len(wrapped), 3)
+    write("hero_sample.json", {
+        "note": "Illustration data: real float scores sampled with seed 20251208; signal over-represented",
+        "float_cut": rnd(cut, 4), "wrap_ceiling": ceiling, "counts": counts, "dots": dots, "wrapped": wrapped,
+    }, [src, "results/precision_study/design_points.csv", "results/precision_study/sse_wrap_demo.json"])
+
+
 def main():
     dirty = git("status", "--porcelain", "--", "results").stdout.strip()
     if dirty:
@@ -695,6 +727,7 @@ def main():
     types()
     upstream()
     extra_headlines()
+    hero_sample()
     write("headline.json", HEADLINE, sorted({h["source"].split(" ")[0] for h in HEADLINE.values()}))
     manifest = {"git_commit": HEAD, "generator": SCRIPT, "repository": GITHUB, "files": MANIFEST}
     (OUT / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, indent=1) + "\n")

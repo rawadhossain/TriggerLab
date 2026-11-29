@@ -1,52 +1,34 @@
-import { Figure } from "@/components/Figure";
+import { Fragment } from "react";
 import { Details } from "@/components/Details";
 import { Term } from "@/components/Term";
 import { Named } from "@/components/Named";
-import { ForestPlot } from "@/components/ForestPlot";
-import { PreregTimeline } from "@/components/PreregTimeline";
-import { Steps } from "@/components/Steps";
+import { Showpiece } from "@/components/Showpiece";
 
-One model passing could be luck. Before training five new models, I fixed the test in writing: ten models from the same pipeline, differing only in random seed, with seven trigger measures each, compared with the same model in float.
-
-A measure passes when its 90 % <Term id="ci">confidence interval</Term> lies inside that model's <Term id="sigma">calibration uncertainty</Term>, the spread float itself shows when recalibrated on resampled background. The <Named id="DP_cal" name="calibrated design" /> is equivalent to float within calibration uncertainty in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> models. My <Term id="prereg">pre-registered</Term> hypothesis, that it passes in all ten, is not supported.
-
-<Figure
-  n={10}
-  width="wide"
-  title="Seven measures in ten models."
-  caption="Each row is one model's paired difference against float with its 90 % confidence interval; the band is that model's calibration uncertainty. A measure passes when the whole interval sits inside the band."
-  sources={["results/robustness_study/criterion.csv", "results/robustness_study/criterion_summary.json"]}
->
-  <ForestPlot />
-</Figure>
-
-<Steps
-  items={[
-    <>One model, seven measures. For the reference model all seven intervals sit inside their bands.</>,
-    <>All ten models, one measure. Each model gets its own band, so the same shift can pass in one model and fail in another.</>,
-    <>The controls. The <Named id="wide40" name="wide control, 40 bits" /> passes in all <Num k="p7_wide40_passing" /> models; both wrapping controls fail in all <Num k="p7_wrap_failing" />.</>,
-    <>The failures. Model 2 <span className="mono text-[12px] text-muted">seed2</span> fails <Num k="p7_seed2_failing_metrics" /> of 7 measures: matched TT moves by <Num k="p7_seed2_tt_matched_pp" /> pp, interval <Num k="p7_seed2_tt_ci_lo" /> to <Num k="p7_seed2_tt_ci_hi" />, against a band of plus or minus <Num k="p7_seed2_tt_sigma_cal" />. Models 3 and 8 fail matched AA only, narrowly.</>,
+<Showpiece
+  kind="forest"
+  figure={{
+    n: 6,
+    title: "One measure in ten models.",
+    caption: "Each row is one model's paired difference against float with its 90 % confidence interval; the band is that model's calibration uncertainty.",
+    sources: ["results/robustness_study/criterion.csv", "results/robustness_study/criterion_summary.json"],
+  }}
+  steps={[
+    <Fragment key="1">Before training five new models, I fixed the test: ten models, seven measures each, paired with float. A row passes when its 90 % <Term id="ci">interval</Term> sits inside its <Term id="sigma">calibration uncertainty</Term>.</Fragment>,
+    <Fragment key="2">The <Named id="wide40" name="wide control, 40 bits" /> passes in all <Num k="p7_wide40_passing" /> models.</Fragment>,
+    <Fragment key="3">Both wrapping controls fail in all <Num k="p7_wrap_failing" />.</Fragment>,
+    <Fragment key="4">Model 2 fails clearly: <Num k="p7_seed2_tt_matched_pp" /> pp against a band of plus or minus <Num k="p7_seed2_tt_sigma_cal" />.</Fragment>,
+    <Fragment key="5">Models 3 and 8 fail narrowly. The <Named id="DP_cal" name="calibrated design" /> is equivalent to float within calibration uncertainty in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> models, so my <Term id="prereg">pre-registered</Term> hypothesis is not supported.</Fragment>,
   ]}
 />
-
-<Figure
-  n={11}
-  width="wide"
-  title="What was fixed before training."
-  caption="The test, its amendments and the order they were written in."
-  sources={["docs/PROTOCOL_robustness_study.md"]}
->
-  <PreregTimeline />
-</Figure>
 
 <Details summary="The seven measures and the failures">
 
 The seven measures are the rate at the float threshold, the TT and AA efficiency at matched rate, and the final cumulative TT and AA efficiency under two controller settings: a fixed gain of 15, and a gain scaled by each model's threshold. The band comes from <Num k="p7_resamples" /> background-only resamples; each interval comes from <Num k="p7_resamples" /> paired resamples of background and signal.
 
-Model 2 fails clearly. Models 3 and 8 fail matched AA (<Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp, against bands of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" /> pp), by margins that a set of 70 checks can produce even for effects near the band. The calibrated narrow design passes in <Num k="p7_narrow_passing" /> models, the calibrated design with truncation in <Num k="p7_trn_passing" />, and the <Named id="DP_main_oracle" name="evaluation-sized design" /> in <Num k="p7_oracle_passing" />, the same models as the calibrated design.
+Model 2 fails <Num k="p7_seed2_failing_metrics" /> of 7 measures; its matched TT interval is <Num k="p7_seed2_tt_ci_lo" /> to <Num k="p7_seed2_tt_ci_hi" /> pp. Models 3 and 8 fail matched AA (<Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp, against bands of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" /> pp), by margins that a set of 70 checks can produce even for effects near the band. The calibrated narrow design passes in <Num k="p7_narrow_passing" /> models, the calibrated design with truncation in <Num k="p7_trn_passing" />, and the <Named id="DP_main_oracle" name="evaluation-sized design" /> in <Num k="p7_oracle_passing" />, the same models as the calibrated design.
 
 Sizing integer bits on training data changes no decision: the calibrated and evaluation-sized designs make the same decision at every threshold checked, in all ten models. Their scores differ only above <Num k="oracle_diff_threshold" />, which is above every model's float threshold.
 
-Exploratory, post hoc: models with a lower float threshold show larger effects, but threshold and the activity of the smaller latent unit are correlated, and ten models cannot separate the two. Details are on the <a href="/robustness/">ten-model page</a>.
+Exploratory, post hoc: models with a lower float threshold show larger effects, but threshold and the activity of the smaller latent unit are correlated, and ten models cannot separate the two. Every check and the pre-registration timeline are on the <a href="/robustness/">ten-model page</a>.
 
 </Details>

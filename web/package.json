@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "export-data": "conda run -n l1trig python scripts/export_data.py",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "@floating-ui/react-dom": "2.1.9",
@@ -15,11 +16,13 @@
     "d3-scale": "4.0.3",
     "d3-shape": "3.2.1",
     "katex": "0.19.1",
+    "motion": "14.14.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rehype-katex": "7.0.1",
-    "remark-math": "6.0.0"
+    "remark-math": "6.0.0",
+    "scrollama": "3.2.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

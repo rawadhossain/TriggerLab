@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Problem from "@/content/problem.mdx";
 import Precision from "@/content/precision.mdx";
 import SilentFailure from "@/content/silent-failure.mdx";
@@ -8,11 +9,14 @@ import Robustness from "@/content/robustness.mdx";
 import Reproduce from "@/content/reproduce.mdx";
 import { Num } from "@/components/Num";
 import { FindingCard } from "@/components/FindingCard";
-import { HeroPipeline } from "@/components/HeroPipeline";
+import { HeroStream } from "@/components/HeroStream";
 import { Glossary } from "@/components/Glossary";
 import { Named } from "@/components/Named";
+import { Reveal } from "@/components/Motion";
 import { Chapter, SiteShell } from "@/components/SiteShell";
-import { manifest, sourceUrl } from "@/lib/data";
+import { h, manifest, minus, sourceUrl } from "@/lib/data";
+
+const d = (k: string) => minus(h(k).display);
 
 const TOC = [
   { id: "problem", title: "The problem in 60 seconds" },
@@ -26,69 +30,81 @@ const TOC = [
   { id: "curious", title: "For the curious" },
 ];
 
+const btnPrimary =
+  "inline-flex min-h-11 items-center rounded-xl bg-fixed px-5 text-[15px] font-medium text-[var(--on-accent)] no-underline transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--fixed)_86%,var(--text))] active:translate-y-0";
+const btnSecondary =
+  "inline-flex min-h-11 items-center rounded-xl px-4 text-[15px] text-text no-underline transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-[var(--band)] active:translate-y-0";
+
 function Hero() {
   return (
-    <section id="top" className="full px-4 pt-10 md:px-8 md:pt-16">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12">
+    <section id="top" className="full overflow-x-clip px-4 pt-12 md:px-8 md:pt-20">
+      <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-12">
         <div>
-          <h1 className="h1">Fixed-point arithmetic in an LHC anomaly trigger: what holds, and what fails without warning</h1>
-          <p className="mt-6 max-w-[36rem] text-[17px] leading-[28px] text-text-2 md:text-[18px] md:leading-[30px]">
-            At the LHC, the first trigger stage runs on FPGAs, chips that compute with a fixed number of bits per value instead of floating point. I
-            took an anomaly-detection trigger built on CMS open data, moved its neural network and score into FPGA fixed-point arithmetic, and
-            measured what happens to the background rate, the signal efficiency and the hardware latency.
+          <h1 className="h1">An LHC anomaly trigger in fixed point</h1>
+          <p className="dek mt-3">What holds, and what fails without warning.</p>
+          <p className="mt-6 max-w-[34rem] text-[17px] leading-[28px] text-text-2 md:text-[18px] md:leading-[30px]">
+            I moved a neural-network trigger built on CMS open data into FPGA fixed-point arithmetic and checked every bit.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a
-              href="#findings"
-              className="inline-flex min-h-11 items-center rounded-lg bg-text px-5 text-[15px] font-medium text-bg no-underline transition-colors duration-150 hover:bg-text-2"
-            >
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href="#findings" className={btnPrimary}>
               Read the findings
             </a>
-            <a href={manifest.repository} className="inline-flex min-h-11 items-center text-[15px]">
+            <a href={manifest.repository} className={btnSecondary}>
               Source code
             </a>
           </div>
         </div>
-        <HeroPipeline />
+        <div className="relative">
+          <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--fixed)_9%,transparent),transparent)] md:-inset-12" />
+          <HeroStream />
+        </div>
       </div>
     </section>
   );
 }
 
+const ICON = "h-[18px] w-[18px] shrink-0 text-fixed";
+const ICONS: Record<string, ReactNode> = {
+  model: (
+    <svg viewBox="0 0 18 18" className={ICON} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <circle cx="3.5" cy="4" r="1.5" /><circle cx="3.5" cy="14" r="1.5" /><circle cx="9" cy="9" r="1.5" /><circle cx="14.5" cy="4" r="1.5" /><circle cx="14.5" cy="14" r="1.5" />
+      <path d="M5 4.8 7.7 8M5 13.2 7.7 10M10.3 8 13 4.8M10.3 10 13 13.2" />
+    </svg>
+  ),
+  convert: (
+    <svg viewBox="0 0 18 18" className={ICON} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <rect x="2" y="5" width="4" height="8" rx="1" /><rect x="12" y="5" width="4" height="8" rx="1" /><path d="M7.5 9h3M9.5 7.5 11 9l-1.5 1.5" />
+    </svg>
+  ),
+  check: (
+    <svg viewBox="0 0 18 18" className={ICON} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <circle cx="9" cy="9" r="7" /><path d="m5.8 9.2 2.2 2.2 4.2-4.4" />
+    </svg>
+  ),
+  chip: (
+    <svg viewBox="0 0 18 18" className={ICON} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <rect x="4" y="4" width="10" height="10" rx="1.5" /><path d="M7 1.5V4M11 1.5V4M7 14v2.5M11 14v2.5M1.5 7H4M1.5 11H4M14 7h2.5M14 11h2.5" />
+    </svg>
+  ),
+};
+
 function BuiltStrip() {
-  const items = [
-    {
-      t: "Retrained the model",
-      d: "I retrained the float autoencoder on CMS 2016 open data and re-ran the original study's threshold control on its saved scores, matching its results exactly.",
-    },
-    {
-      t: "Converted it to fixed point",
-      d: (
-        <>
-          I converted the network with hls4ml and swept <Num k="sweep_configs" /> bit-width settings to choose the designs I study.
-        </>
-      ),
-    },
-    {
-      t: "Computed every score four ways",
-      d: "Python, a ROOT C++ engine, integer emulation on CPU and GPU, and an HLS C-simulation produce identical scores, with 0 mismatches.",
-    },
-    {
-      t: "Synthesised the trigger",
-      d: "I synthesised the network and score together for an AMD FPGA and checked the generated circuit in RTL co-simulation. These are tool estimates; nothing ran on hardware.",
-    },
+  const items: [string, string][] = [
+    ["model", "Retrained the model"],
+    ["convert", "Converted with hls4ml"],
+    ["check", "Four implementations, 0 mismatches"],
+    ["chip", "Synthesised for an AMD FPGA"],
   ];
   return (
     <section aria-label="What I built and checked" className="full px-4 pt-16 md:px-8">
-      <h2 className="h3 mb-5 text-text">What I built and checked</h2>
-      <ol className="grid gap-x-6 gap-y-5 md:grid-cols-2 lg:grid-cols-4">
-        {items.map((it) => (
-          <li key={it.t} className="border-t border-rule pt-3 text-[15px] leading-6 text-text-2">
-            <span className="block font-medium text-text">{it.t}</span>
-            {it.d}
+      <ul className="flex flex-wrap gap-x-8 gap-y-3 border-y border-rule py-4">
+        {items.map(([icon, label]) => (
+          <li key={label} className="flex items-center gap-2.5 text-[15px] leading-6 text-text">
+            {ICONS[icon]}
+            {label}
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }
@@ -96,59 +112,30 @@ function BuiltStrip() {
 function Findings() {
   return (
     <section id="findings" aria-labelledby="findings-h" className="full scroll-mt-16 px-4 pt-16 md:px-8">
-      <h2 id="findings-h" className="h3 mb-5 text-text">
+      <h2 id="findings-h" className="h3 mb-6 text-text">
         Findings
       </h2>
-      <div className="grid gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
-        <FindingCard
-          href="#silent-failure"
-          title="A wrapping accumulator loses signal while the rate looks normal"
-          number={
-            <>
-              <Num k="wrap14_pd_loss_tt_pp" /> pp
-            </>
-          }
-          numberNote="of top-quark signal efficiency lost"
-          why="Watching the trigger rate would not reveal it, so the overflow behaviour has to be checked directly."
-        >
-          With a 14-bit score accumulator that wraps on overflow, high scores roll over to low ones, and the rate controller compensates, so the
-          background rate stays at <Num k="wrap14_pd_rate_mean_khz" /> kHz against <Num k="float_pd_rate_mean_khz" /> kHz for float.
-        </FindingCard>
-        <FindingCard
-          href="#tree"
-          title="Same scores, less than half the latency"
-          number={
-            <>
-              <Num k="seq_latency_ns" /> to <Num k="tree_latency_ns" /> ns
-            </>
-          }
-          why={
-            <>
-              The chained score stage alone took <Num k="seq_score_cycles" /> of the <Num k="seq_latency_cycles" /> cycles; the tree removes most of
-              that without changing any decision.
-            </>
-          }
-        >
-          Adding the 25 score terms as a tree instead of a chain gives bit-identical scores and shortens the reference design&apos;s estimated
-          trigger latency.
-        </FindingCard>
-        <FindingCard href="#trust" title="Every implementation computes the same bits" number="0 mismatches" why="A bug in any one implementation would show up as a disagreement with the others.">
-          Python, a C++ engine, integer emulation and HLS C-simulation agree on every score they share; the generated circuit agrees on{" "}
-          <Num k="cosim_vectors" /> selected test vectors per run.
-        </FindingCard>
-        <FindingCard
-          href="#robustness"
-          title="Ten retrained models, three failures"
-          number={
-            <>
-              <Num k="p7_dpcal_passing" /> of <Num k="p7_models" />
-            </>
-          }
-          why="A pass on one model does not guarantee the others."
-        >
-          The calibrated design is equivalent to float within calibration uncertainty in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> models,
-          so my pre-registered hypothesis that all ten pass is not supported.
-        </FindingCard>
+      <div className="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
+        <Reveal>
+          <FindingCard href="#silent-failure" tone="warn" title="A wrapping accumulator loses signal while the rate looks normal" number={`${d("wrap14_pd_loss_tt_pp")} pp`} numberNote="of TT efficiency lost">
+            The rate controller hides the loss: background stays at <Num k="wrap14_pd_rate_mean_khz" /> kHz against <Num k="float_pd_rate_mean_khz" /> kHz for float.
+          </FindingCard>
+        </Reveal>
+        <Reveal delay={0.06}>
+          <FindingCard href="#tree" title="Same scores, less than half the latency" number={`${d("tree_latency_ns")} ns`} numberNote={<>estimated trigger latency, from <Num k="seq_latency_ns" /> ns</>}>
+            Adding the 25 score terms as a tree gives bit-identical scores in the reference design.
+          </FindingCard>
+        </Reveal>
+        <Reveal delay={0.12}>
+          <FindingCard href="#trust" title="Every implementation computes the same bits" number="0" numberNote="mismatches between implementations">
+            Python, a C++ engine, integer emulation and HLS C-simulation agree on every score; the circuit agrees on <Num k="cosim_vectors" /> selected vectors per run.
+          </FindingCard>
+        </Reveal>
+        <Reveal delay={0.18}>
+          <FindingCard href="#robustness" title="Ten retrained models, three failures" number={`${d("p7_dpcal_passing")} of ${d("p7_models")}`} numberNote="models equivalent to float within calibration uncertainty">
+            My pre-registered hypothesis that all ten pass is not supported; one model fails clearly and two narrowly.
+          </FindingCard>
+        </Reveal>
       </div>
     </section>
   );
@@ -156,86 +143,75 @@ function Findings() {
 
 function CmsBox() {
   return (
-    <aside aria-labelledby="cms-h" className="col mx-4 mt-16 border border-rule p-5 md:mx-auto md:p-6">
-      <h2 id="cms-h" className="h4 mb-3 text-text">
+    <aside aria-labelledby="cms-h" className="col mx-4 mt-16 rounded-xl border border-rule p-5 md:mx-auto md:p-6">
+      <h2 id="cms-h" className="h4 mb-2 text-text">
         How this relates to the real CMS system
       </h2>
-      <div className="flex flex-col gap-3 text-[15px] leading-6 text-text-2">
-        <p>
-          CMS runs its own autoencoder-based anomaly-detection trigger, AXOL1TL, in the Level-1 Global Trigger. A 2025 CMS conference contribution
-          describes it as integrated there since 2024 [1], and a 2024 CMS paper reports 2024 data recorded through its trigger seeds [2]. The Global
-          Trigger decides for each 40 MHz bunch crossing within a fixed 50 ns latency [2].
-        </p>
-        <p>
-          This site is an independent study on CMS open data and does not use the CMS algorithm or its firmware. The CMS version runs only the
-          encoder and scores the latent vector [2], while mine runs the full encoder and decoder and scores the reconstruction error. My latency
-          figures are synthesis estimates for a different FPGA without input or output paths, so I do not compare them with the 50 ns budget.
-        </p>
-        <ol className="flex flex-col gap-1 text-[13px] leading-5">
-          <li>
-            [1] S. Giorgetti for CMS, AXOL1TL talk, Fast Machine Learning for Science 2025,{" "}
-            <a href="https://indico.cern.ch/event/1496673/contributions/6637931">indico.cern.ch/event/1496673</a>
-          </li>
-          <li>
-            [2] A. Gandrakota for the CMS Collaboration, &ldquo;Real-time Anomaly Detection at the L1 Trigger of CMS Experiment&rdquo;,{" "}
-            <a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a> (CMS CR-2024/328)
-          </li>
-        </ol>
-      </div>
+      <p className="text-[15px] leading-6 text-text-2">
+        CMS runs its own autoencoder trigger, AXOL1TL, in its Level-1 Global Trigger. This is an independent open-data study that runs the full
+        autoencoder, so its latency is not compared with the Global Trigger&apos;s 50 ns budget.
+      </p>
+      <details className="details mt-2">
+        <summary>Details and sources</summary>
+        <div className="flex flex-col gap-3 pb-2 text-[15px] leading-6 text-text-2">
+          <p>
+            A 2025 CMS conference contribution describes AXOL1TL as integrated into the Global Trigger since 2024 [1], and a 2024 CMS paper reports
+            2024 data recorded through its trigger seeds [2]. The Global Trigger decides for each 40 MHz bunch crossing within a fixed 50 ns
+            latency [2].
+          </p>
+          <p>
+            This study does not use the CMS algorithm or its firmware. The CMS version runs only the encoder and scores the latent vector [2], while
+            mine runs the full encoder and decoder and scores the reconstruction error. My latency figures are synthesis estimates for a different
+            FPGA without input or output paths.
+          </p>
+          <ol className="flex flex-col gap-1 text-[13px] leading-5">
+            <li>
+              [1] S. Giorgetti for CMS, AXOL1TL talk, Fast Machine Learning for Science 2025,{" "}
+              <a href="https://indico.cern.ch/event/1496673/contributions/6637931">indico.cern.ch/event/1496673</a>
+            </li>
+            <li>
+              [2] A. Gandrakota for the CMS Collaboration, &ldquo;Real-time Anomaly Detection at the L1 Trigger of CMS Experiment&rdquo;,{" "}
+              <a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a> (CMS CR-2024/328)
+            </li>
+          </ol>
+        </div>
+      </details>
     </aside>
   );
 }
 
-const LIMITS: { t: string; d: React.ReactNode }[] = [
+const LIMITS_SHOWN: { t: string; d: ReactNode }[] = [
   { t: "Nothing ran on hardware", d: "The hardware numbers are HLS, Vivado synthesis and place-and-route estimates, and RTL co-simulation." },
-  { t: "A different FPGA", d: "The xcku5p is a Kintex UltraScale+ part; CMS Level-1 trigger boards use Virtex-family FPGAs." },
-  {
-    t: "Inner paths only",
-    d: "Timing is out-of-context: register-to-register paths, with chip inputs and outputs unconstrained. The maximum clock is computed from the timing margin at one clock period.",
-  },
+  { t: "Not a CMS part, inner paths only", d: "The xcku5p is a Kintex UltraScale+ part, not a CMS Level-1 FPGA, and timing is out-of-context, register to register." },
   { t: "The decision stays in software", d: "The hardware design outputs the summed squared error; the threshold comparison and the controller are not in it." },
   {
     t: "Selected vectors for the circuit",
     d: (
       <>
-        C-simulation covers every collision; RTL co-simulation covers <Num k="cosim_vectors" /> selected vectors per run.
+        RTL co-simulation covers <Num k="cosim_vectors" /> selected vectors per run; C-simulation covers every collision.
       </>
     ),
   },
-  { t: "One architecture", d: "One 25 to 2 to 25 autoencoder, quantised after training only." },
-  {
-    t: "Evaluation-sized bits before the ten-model study",
-    d: "Those stages sized integer bits on the evaluation collisions, signal included; the ten-model study showed that sizing on training background gives the same decisions.",
-  },
-  {
-    t: "Ten models from one pipeline",
-    d: "They differ only in random seed and share the data split, so the result is scoped to this recipe, this architecture and these ten training runs.",
-  },
-  {
-    t: "Fixed running conditions",
-    d: "The controller resampling keeps the chunk order and run conditions fixed, and the calibration band is estimated from data, then treated as fixed.",
-  },
-  {
-    t: "Hardware numbers for one design",
-    d: (
-      <>
-        They are for the <Named id="DP_main" name="reference design" />; the calibrated design was synthesised for the reference model only, and its
-        cost differs per model.
-      </>
-    ),
-  },
-  {
-    t: "HLS overestimates logic",
-    d: (
-      <>
-        For the four chosen designs, HLS lookup-table estimates are <Num k="hls_lut_overstate" /> times Vivado&apos;s count; the tables quote Vivado.
-      </>
-    ),
-  },
-  { t: "Not the CMS algorithm", d: "This is an independent study on open data; see the box near the top." },
+  { t: "One architecture, one pipeline", d: "One autoencoder, quantised after training only; the ten models differ only in random seed." },
 ];
 
-const CREDITS: React.ReactNode[] = [
+const LIMITS_MORE: ReactNode[] = [
+  "Chip inputs and outputs are unconstrained, and the maximum clock is computed from the timing margin at one clock period.",
+  "CMS Level-1 trigger boards use Virtex-family FPGAs.",
+  "The stages before the ten-model study sized integer bits on the evaluation collisions, signal included; the ten-model study showed that sizing on training background gives the same decisions.",
+  "The ten models share the data split and the training pipeline, so the result is scoped to this recipe, this architecture and these ten training runs.",
+  "The controller resampling keeps the chunk order and run conditions fixed, and the calibration band is estimated from data, then treated as fixed.",
+  <>
+    The hardware numbers are for the <Named id="DP_main" name="reference design" />; the calibrated design was synthesised for the reference model only, and
+    its cost differs per model.
+  </>,
+  <>
+    For the four chosen designs, HLS lookup-table estimates are <Num k="hls_lut_overstate" /> times Vivado&apos;s count; the tables quote Vivado.
+  </>,
+  "This is an independent study on open data, not the CMS algorithm.",
+];
+
+const CREDITS: ReactNode[] = [
   <>
     Data: CMS 2016 Open Data derived Level-1 jet samples, Zenodo <a href="https://doi.org/10.5281/zenodo.17399948">10.5281/zenodo.17399948</a>, CC BY
     4.0.
@@ -252,7 +228,7 @@ const CREDITS: React.ReactNode[] = [
     CMS context: A. Gandrakota for the CMS Collaboration, &ldquo;Real-time Anomaly Detection at the L1 Trigger of CMS Experiment&rdquo;,{" "}
     <a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a>.
   </>,
-  <>Tools: PyTorch; hls4ml 1.3.1; ROOT 6.40 (RNTuple, RDataFrame); CUDA 13.1; AMD Vitis HLS and Vivado 2025.2.1; Next.js, d3-scale, d3-shape and KaTeX for this site.</>,
+  <>Tools: PyTorch; hls4ml 1.3.1; ROOT 6.40 (RNTuple, RDataFrame); CUDA 13.1; AMD Vitis HLS and Vivado 2025.2.1; Next.js, d3, Motion, scrollama and KaTeX for this site.</>,
   <>Type: IBM Plex Sans and IBM Plex Mono (SIL Open Font License), Newsreader (SIL Open Font License).</>,
 ];
 
@@ -287,22 +263,29 @@ export default function Page() {
       </Chapter>
 
       <Chapter id="limits" title="What this does not show">
-        <div className="full grid gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
-          {LIMITS.map((l) => (
-            <FindingCard key={l.t} title={l.t}>
-              {l.d}
-            </FindingCard>
+        <div className="full grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {LIMITS_SHOWN.map((l, i) => (
+            <Reveal key={l.t} delay={i * 0.05}>
+              <FindingCard title={l.t}>{l.d}</FindingCard>
+            </Reveal>
           ))}
         </div>
+        <details className="details col mt-8 border-y border-rule">
+          <summary>All limitations</summary>
+          <ul className="details-body pb-5 text-[16px] leading-[26px] text-text-2">
+            {LIMITS_MORE.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ul>
+        </details>
       </Chapter>
 
       <Chapter id="curious" title="For the curious">
         <p>
-          Three pages hold everything the main page summarises: every bit-width setting, the speed of each implementation with the full hardware
-          tables, and every check from the ten-model study. The <a href={sourceUrl("docs/REPORT.md")}>report</a>{" "}
-          gives each number with the file it comes from.
+          Every bit-width setting, every implementation&apos;s speed with the full hardware tables, and every check from the ten-model study. The{" "}
+          <a href={sourceUrl("docs/REPORT.md")}>report</a> gives each number with the file it comes from.
         </p>
-        <div className="wide my-10 grid gap-x-6 gap-y-6 md:grid-cols-3">
+        <div className="wide my-10 grid gap-x-6 gap-y-8 md:grid-cols-3">
           <FindingCard href="/precision/" title="Precision study">
             Which numbers need how many bits, with all <Num k="sweep_configs" /> settings.
           </FindingCard>
@@ -314,20 +297,26 @@ export default function Page() {
           </FindingCard>
         </div>
 
-        <h3 id="glossary">Glossary</h3>
-        <div className="wide mb-12">
-          <Glossary />
-        </div>
-
-        <h3 id="reproduce">Reproduce</h3>
-        <Reproduce />
-
-        <h3 id="credits">Credits</h3>
-        <ul>
-          {CREDITS.map((c, i) => (
-            <li key={i}>{c}</li>
-          ))}
-        </ul>
+        <details id="glossary" className="details col border-y border-rule">
+          <summary>Glossary</summary>
+          <div className="pb-6">
+            <Glossary />
+          </div>
+        </details>
+        <details id="reproduce" className="details col border-b border-rule">
+          <summary>Reproduce</summary>
+          <div className="prose pb-4">
+            <Reproduce />
+          </div>
+        </details>
+        <details id="credits" className="details col border-b border-rule">
+          <summary>Credits</summary>
+          <ul className="details-body pb-5 text-[15px] leading-6 text-text-2">
+            {CREDITS.map((c, i) => (
+              <li key={i}>{c}</li>
+            ))}
+          </ul>
+        </details>
 
         <h3 id="about">About</h3>
         <p>
@@ -335,7 +324,8 @@ export default function Page() {
           Kubernetes SIG projects as an LFX mentee, and I built TriggerLab to learn how ML runs inside real-time hardware.
         </p>
         <p>
-          <a href="https://github.com/rawadhossain">GitHub</a> · LinkedIn TODO_LINKEDIN · <a href="mailto:rawad.hossain00@gmail.com">rawad.hossain00@gmail.com</a>
+          <a href="https://github.com/rawadhossain">GitHub</a> · <a href="https://linkedin.com/in/rawadhossain">LinkedIn</a> ·{" "}
+          <a href="mailto:rawad.hossain00@gmail.com">rawad.hossain00@gmail.com</a>
         </p>
       </Chapter>
     </SiteShell>

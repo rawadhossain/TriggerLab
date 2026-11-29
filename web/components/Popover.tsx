@@ -88,7 +88,7 @@ export function Popover({
           role="dialog"
           aria-label={panelLabel}
           style={floatingStyles}
-          className="popover z-30 block w-max max-w-[min(360px,calc(100vw-32px))] rounded-lg border border-rule bg-surface p-3 text-left text-[13px] leading-5 text-text-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+          className="popover z-30 block w-max max-w-[min(360px,calc(100vw-32px))] rounded-xl border border-rule bg-surface p-3 text-left text-[13px] leading-5 text-text-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
         >
           {children}
         </span>

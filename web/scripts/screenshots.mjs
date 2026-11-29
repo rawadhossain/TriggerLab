@@ -1,3 +1,4 @@
+// Full-page captures use reduced motion: reveal animations and pinned showpieces need scrolling to show.
 // Visual self-review only (not a test): serve the static export and capture full-page
 // screenshots at 390 px and 1440 px, light and dark, into web/screenshots/.
 import { createServer } from "node:http";
@@ -29,7 +30,7 @@ const widths = (process.argv[2] ?? "390,1440").split(",").map(Number);
 const PAGES = { home: "", precision: "precision/", speed: "speed/", robustness: "robustness/", sweep: "sweep/", engines: "engines/" };
 for (const [name, path] of Object.entries(PAGES)) for (const width of widths) {
   for (const scheme of ["light", "dark"]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce" });
     await page.goto(base + path, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     if (width < 500 && scheme === "light") {

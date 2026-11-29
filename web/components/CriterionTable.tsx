@@ -16,12 +16,12 @@ const VARIANTS = [
 ];
 const METRIC_LABEL: Record<string, string> = {
   rate: "Rate at float threshold",
-  tt_matched: "Matched-rate dTT",
-  aa_matched: "Matched-rate dAA",
-  pd_a_tt: "Fixed-gain PD (PD(a)) dTT",
-  pd_a_aa: "Fixed-gain PD (PD(a)) dAA",
-  pd_b_tt: "Scale-adjusted PD (PD(b)) dTT",
-  pd_b_aa: "Scale-adjusted PD (PD(b)) dAA",
+  tt_matched: "TT efficiency at matched rate",
+  aa_matched: "AA efficiency at matched rate",
+  pd_a_tt: "TT, controller with fixed gain",
+  pd_a_aa: "AA, controller with fixed gain",
+  pd_b_tt: "TT, controller with scaled gain",
+  pd_b_aa: "AA, controller with scaled gain",
 };
 
 const METRIC = Object.fromEntries(forest.metrics.map((m) => [m.key, m]));
@@ -29,16 +29,17 @@ const METRIC = Object.fromEntries(forest.metrics.map((m) => [m.key, m]));
 /** /robustness: every model and metric for one variant, as stored in criterion.csv. */
 export function CriterionTable() {
   const [variant, setVariant] = useState("DP_cal");
+  const [model, setModel] = useState("all");
   const id = useId();
-  const rows = forest.rows.filter((r) => r.variant === variant);
+  const rows = forest.rows.filter((r) => r.variant === variant && (model === "all" || r.model === model));
   const passing = (forest.models_passing as Record<string, number>)[variant];
   const d = (v: number, unit: string) => minus(v.toFixed(unit === "kHz" ? 3 : 3));
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
         <label className="flex w-full max-w-full flex-col gap-1 text-[13px] text-text-2 sm:w-auto" htmlFor={`${id}-v`}>
-          Configuration
-          <select id={`${id}-v`} value={variant} onChange={(e) => setVariant(e.target.value)} className="h-11 w-full max-w-full rounded-lg border border-rule bg-bg px-2 text-[13px] text-text md:h-9">
+          Design
+          <select id={`${id}-v`} value={variant} onChange={(e) => setVariant(e.target.value)} className="h-11 w-full max-w-full rounded-xl border border-rule bg-bg px-2 text-[13px] text-text md:h-9">
             {VARIANTS.map((v) => (
               <option key={v.key} value={v.key}>
                 {v.label}
@@ -46,27 +47,38 @@ export function CriterionTable() {
             ))}
           </select>
         </label>
+        <label className="flex flex-col gap-1 text-[13px] text-text-2" htmlFor={`${id}-m`}>
+          Model
+          <select id={`${id}-m`} value={model} onChange={(e) => setModel(e.target.value)} className="h-11 rounded-xl border border-rule bg-bg px-2 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)] md:h-9">
+            <option value="all">All models</option>
+            {forest.models.map((m) => (
+              <option key={m} value={m}>
+                {modelName(m)}
+              </option>
+            ))}
+          </select>
+        </label>
         <p className="pb-2 text-[14px] leading-5 text-text-2">
-          Passes all seven metrics in{" "}
+          Passes all seven measures in{" "}
           <span className="mono text-text">
             {passing} of {forest.models.length}
           </span>{" "}
           models.
         </p>
       </div>
-      <div className="max-h-[560px] overflow-y-auto rounded-lg border border-rule" tabIndex={0} aria-label={`Criterion table for ${variant}, scrollable`}>
+      <div className="overflow-x-auto rounded-xl border border-rule">
         <table className="w-full border-collapse text-[13px] leading-5">
           <caption className="sr-only">
             {designName(variant)}: paired difference against float, 90 % confidence interval and calibration band for each model and measure
           </caption>
-          <thead className="sticky top-0 bg-surface">
+          <thead>
             <tr className="border-b border-rule text-text-2">
               <th scope="col" className="px-3 py-2 text-left font-normal">Model</th>
-              <th scope="col" className="px-3 py-2 text-left font-normal">Metric [unit]</th>
+              <th scope="col" className="px-3 py-2 text-left font-normal">Measure [unit]</th>
               <th scope="col" className="px-3 py-2 text-right font-normal">Shift vs float</th>
-              <th scope="col" className="hidden px-3 py-2 text-right font-normal sm:table-cell">90 % CI</th>
-              <th scope="col" className="hidden px-3 py-2 text-right font-normal sm:table-cell">Margin (±sigma_cal)</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Pass / Fail</th>
+              <th scope="col" className="hidden px-3 py-2 text-right font-normal sm:table-cell">90 % interval</th>
+              <th scope="col" className="hidden px-3 py-2 text-right font-normal sm:table-cell">Band (±)</th>
+              <th scope="col" className="px-3 py-2 text-right font-normal">Result</th>
             </tr>
           </thead>
           <tbody>

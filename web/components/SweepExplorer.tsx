@@ -46,8 +46,8 @@ function Heatmap({ metric }: { metric: Metric }) {
           onFocus={() => setSelected(c.name)}
           aria-pressed={isAct}
           aria-label={`Weight ${c.wF} fractional bits, activation ${c.aF} fractional bits: ${n(c[metric])} ${METRICS.find((m) => m.key === metric)!.label}`}
-          className={`mono flex h-14 w-full items-center justify-center border text-[13px] text-text transition-colors md:h-16 md:text-[14px] ${
-            isAct ? "border-fixed ring-1 ring-fixed" : "border-surface"
+          className={`mono flex h-14 w-full items-center justify-center border text-[13px] text-text transition-[background-color,border-color,transform] duration-150 hover:z-10 hover:scale-[1.03] active:scale-[0.98] md:h-16 md:text-[14px] ${
+            isAct ? "relative z-10 border-fixed ring-1 ring-fixed" : "border-surface"
           }`}
           style={{ background: `color-mix(in srgb, var(--fixed) ${mix(c[metric]).toFixed(1)}%, var(--surface))` }}
         >
@@ -83,7 +83,7 @@ function Heatmap({ metric }: { metric: Metric }) {
         </tbody>
       </table>
       {activeCell && (
-        <div className="mt-4 rounded-lg border border-rule bg-bg px-4 py-3 text-[13px] leading-5 text-text-2" aria-live="polite">
+        <div className="mt-4 rounded-xl border border-rule bg-bg px-4 py-3 text-[13px] leading-5 text-text-2" aria-live="polite">
           <span className="font-medium text-text">
             Weights {activeCell.wF} and activations {activeCell.aF} fractional bits
           </span>{" "}
@@ -161,7 +161,7 @@ export function SweepExplorer({ part, axes }: { part: "heatmap" | "axes"; axes?:
   const selector = (
     <label className="mb-5 flex w-fit flex-col gap-1 text-[13px] text-text-2" htmlFor={`${id}-m`}>
       Metric
-      <select id={`${id}-m`} value={metric} onChange={(e) => setMetric(e.target.value as Metric)} className="mono h-11 rounded-lg border border-rule bg-bg px-2 text-[13px] text-text md:h-9">
+      <select id={`${id}-m`} value={metric} onChange={(e) => setMetric(e.target.value as Metric)} className="mono h-11 rounded-xl border border-rule bg-bg px-2 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)] md:h-9">
         {METRICS.map((m) => (
           <option key={m.key} value={m.key}>
             {m.label}

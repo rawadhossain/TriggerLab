@@ -46,16 +46,22 @@ export function ReplayChart({
   width,
   count = N_CHUNKS,
   showDpMain = false,
+  showWrap = true,
+  showEff = true,
   compact = false,
   idPrefix,
 }: {
   width: number;
   count?: number;
   showDpMain?: boolean;
+  showWrap?: boolean;
+  showEff?: boolean;
   compact?: boolean;
   idPrefix: string;
 }) {
-  const keys: Key[] = showDpMain ? ["float", "DP_main", "SSE_wrap14"] : ["float", "SSE_wrap14"];
+  const keys: Key[] = (["float", "DP_main", "SSE_wrap14"] as Key[]).filter((k) => k === "float" || (k === "DP_main" ? showDpMain : showWrap));
+  // Axes come from all three series, so revealing a line never rescales the chart.
+  const allKeys: Key[] = ["float", "DP_main", "SSE_wrap14"];
   const narrow = width < 480;
   const ml = narrow ? 36 : 44;
   const mr = narrow ? 92 : 132;
@@ -67,8 +73,8 @@ export function ReplayChart({
   const n = Math.max(1, Math.min(count, N_CHUNKS));
 
   const x = rounded(scaleLinear().domain([0, N_CHUNKS - 1]).range([ml, width - mr]));
-  const allRates = keys.flatMap((k) => S[k].rate_khz);
-  const allTT = keys.flatMap((k) => S[k].cum_tt);
+  const allRates = allKeys.flatMap((k) => S[k].rate_khz);
+  const allTT = allKeys.flatMap((k) => S[k].cum_tt);
   const yRate = rounded(
     scaleLinear()
       .domain([Math.min(...allRates), Math.max(...allRates)])
@@ -90,11 +96,11 @@ export function ReplayChart({
   const xTicks = [1, 20, 40, 60].filter((t) => t <= N_CHUNKS);
   const last = n - 1;
 
-  const panel = (yScale: typeof yRate, top: number, title: string, field: "rate_khz" | "cum_tt") => {
+  const panel = (yScale: typeof yRate, top: number, title: string, field: "rate_khz" | "cum_tt", visible = true) => {
     const ends = keys.map((k) => yScale(S[k][field][last]));
     const labelY = dodge(ends, 15);
     return (
-      <g>
+      <g style={{ opacity: visible ? 1 : 0.12, transition: "opacity 320ms var(--ease-out)" }}>
         <text x={ml - (narrow ? 30 : 36)} y={top - 14} className="fill-muted font-mono text-[12px]">
           {title}
         </text>
@@ -129,7 +135,7 @@ export function ReplayChart({
               className="font-mono text-[12px]"
               fill={k === "float" ? "var(--text-2)" : STYLE[k].stroke}
             >
-              {STYLE[k].label}
+              {narrow && k === "DP_main" ? "reference" : STYLE[k].label}
             </text>
           </g>
         ))}
@@ -157,8 +163,8 @@ export function ReplayChart({
         } and ${h("wrap14_pd_rate_mean_khz").display} kHz); cumulative TT ends ${h("wrap14_pd_loss_tt_pp").display} pp lower with SSE_wrap14.`}
       </title>
       {panel(yRate, top1, "background rate [kHz]", "rate_khz")}
-      {panel(yTT, top2, "cumulative TT efficiency [%]", "cum_tt")}
-      {showGap && (
+      {panel(yTT, top2, "cumulative TT efficiency [%]", "cum_tt", showEff)}
+      {showGap && showWrap && showEff && (
         <g>
           <line x1={bx} x2={bx} y1={yF + 6} y2={yW - 6} stroke="var(--text-2)" strokeWidth={1} />
           <line x1={bx - 4} x2={bx + 4} y1={yF + 6} y2={yF + 6} stroke="var(--text-2)" />
@@ -181,7 +187,7 @@ export function ReplayChart({
 }
 
 /** Narrow and wide renderings; CSS shows the one that fits, so text stays legible on phones. */
-export function ResponsiveReplay(props: { count?: number; showDpMain?: boolean; compact?: boolean; idPrefix: string; wideWidth?: number }) {
+export function ResponsiveReplay(props: { count?: number; showDpMain?: boolean; showWrap?: boolean; showEff?: boolean; compact?: boolean; idPrefix: string; wideWidth?: number }) {
   const { wideWidth = 880, idPrefix, ...rest } = props;
   return (
     <>

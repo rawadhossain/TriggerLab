@@ -2,39 +2,30 @@ import { Figure } from "@/components/Figure";
 import { Details } from "@/components/Details";
 import { Term } from "@/components/Term";
 import { Named } from "@/components/Named";
+import { Reveal } from "@/components/Motion";
 import { BitExplorer } from "@/components/FixedPoint";
-import { SweepExplorer } from "@/components/SweepExplorer";
 
-An FPGA stores each number in a fixed number of bits, some for the integer part and some for the fraction. Fewer bits make smaller and faster logic, but every value is rounded, and a sum that outgrows its integer bits must either <Term id="saturate">saturate</Term> (stop at the largest value) or <Term id="wrap">wrap</Term> (drop the high bits and restart near zero).
+An FPGA stores each number with a fixed count of integer and fraction bits. Fewer bits make faster logic but round every value, and a sum that outgrows its integer bits either <Term id="saturate">saturates</Term> or <Term id="wrap">wraps</Term>. My <Named id="DP_main" name="reference design" /> keeps float's background rate, and <Num k="dp_main_bkg_changed" /> of the <Num k="float_bkg_selected" /> background collisions it selects change. Across <Num k="sweep_configs" /> bit-width settings the weights mattered most; the full sweep is on the <a href="/precision/">precision page</a>.
 
-I swept <Num k="sweep_configs" /> bit-width settings, mostly changing one group of numbers at a time, and the weights mattered most. For my reference design, the trigger keeps float's background rate of <Num k="float_rate_khz_float_cut" /> kHz, and <Num k="dp_main_bkg_changed" /> of the <Num k="float_bkg_selected" /> background collisions it selects differ from float's.
-
+<Reveal>
 <Figure
   n={2}
   width="wide"
   illustration
   title="How one value is stored."
-  caption={<>Choose a width, integer bits, rounding and overflow mode, and type a value. Presets load the score accumulator of the <Named id="DP_main" name="reference design" /> and of the <Named id="SSE_wrap14" name="14-bit wrapping score control" />.</>}
+  caption="Choose a width, integer bits, rounding and overflow mode, and type a value."
 >
   <BitExplorer />
 </Figure>
-
-<Figure
-  n={3}
-  width="wide"
-  title="Which numbers need bits."
-  caption={<>Decision changes against float as one group of numbers loses fractional bits, with everything else kept wide. All <a href="/precision/">sweep settings</a> are on the precision page.</>}
-  notice={<>With 4 fractional bits on the weights alone, <Num k="a_wf4_flips_bkg" /> background decisions change; with 4 on the activations alone, <Num k="b_af4_flips_bkg" /> change.</>}
-  sources={["results/precision_study/sweep.csv"]}
->
-  <SweepExplorer part="axes" axes={["A", "B"]} />
-</Figure>
+</Reveal>
 
 <Details summary="The reference design and what the sweep showed">
 
-The <Named id="DP_main" name="reference design" /> keeps 5 fractional bits on the inputs, 2 on the other activations (the values passed between layers) and 8 on the weights, rounds to the nearest step, and adds the score in an 18-bit saturating accumulator. At a rate matched to float's, its signal efficiency differs from float by <Num k="dp_main_matched_dtt_pp" /> pp for TT and <Num k="dp_main_matched_daa_pp" /> pp for AA.
+The <Named id="DP_main" name="reference design" /> keeps 5 fractional bits on the inputs, 2 on the other activations (the values passed between layers) and 8 on the weights, rounds to the nearest step, and adds the score in an 18-bit saturating accumulator. At the float cut its background rate is <Num k="float_rate_khz_float_cut" /> kHz, the same as float's. At a rate matched to float's, its signal efficiency differs from float by <Num k="dp_main_matched_dtt_pp" /> pp for TT and <Num k="dp_main_matched_daa_pp" /> pp for AA.
 
-With the network kept wide, the trigger is effectively float: <Num k="wide_flips_bkg" />, <Num k="wide_flips_tt" /> and <Num k="wide_flips_aa" /> decisions change for background, TT and AA. A saturating score accumulator with 13 to 32 integer bits gives identical decisions (<Num k="dcap_flips_bkg" />, <Num k="dcap_flips_tt" />, <Num k="dcap_flips_aa" />), while a wrapping one loses high-score collisions, as the next chapter shows.
+With the network kept wide, the trigger is effectively float: <Num k="wide_flips_bkg" />, <Num k="wide_flips_tt" /> and <Num k="wide_flips_aa" /> decisions change for background, TT and AA. With 4 fractional bits on the weights alone, <Num k="a_wf4_flips_bkg" /> background decisions change; with 4 on the activations alone, <Num k="b_af4_flips_bkg" />. A saturating score accumulator with 13 to 32 integer bits gives identical decisions (<Num k="dcap_flips_bkg" />, <Num k="dcap_flips_tt" />, <Num k="dcap_flips_aa" />), while a wrapping one loses high-score collisions, as the next chapter shows.
+
+The bit explorer's presets load the score accumulator of the reference design and of the <Named id="SSE_wrap14" name="14-bit wrapping score control" />.
 
 In every stage before the ten-model study, the integer bits were sized on the evaluation collisions, signal included. The ten-model study sized them on training background only and got the same decisions in all ten models.
 

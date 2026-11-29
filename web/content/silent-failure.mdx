@@ -1,49 +1,33 @@
-import { Figure } from "@/components/Figure";
+import { Fragment } from "react";
+import { SourceButton } from "@/components/Figure";
 import { Details } from "@/components/Details";
 import { Term } from "@/components/Term";
 import { Named } from "@/components/Named";
-import { ChunkPlayer } from "@/components/ChunkPlayer";
-import { WrappedEvent } from "@/components/WrappedEvent";
-import { Steps } from "@/components/Steps";
+import { Showpiece } from "@/components/Showpiece";
 
-The study I built on, by Emami et al., proposes a <Term id="pd">PD controller</Term>, a feedback loop that moves the threshold every chunk of <Num k="replay_events_per_chunk" /> collisions to hold the background rate steady. I replayed it over <Num k="replay_chunks" /> chunks with a score <Term id="accumulator">accumulator</Term>, the register that adds up the 25 squared errors, that wraps at 14 bits.
-
-High-scoring collisions wrapped to low scores and were dropped. The controller lowered the threshold to make up the rate, so the rate looked normal: <Num k="wrap14_pd_rate_mean_khz" /> kHz on average against <Num k="float_pd_rate_mean_khz" /> kHz for float. Over the same chunks, <Num k="wrap14_pd_loss_tt_pp" /> percentage points of TT signal efficiency were lost.
-
-<Figure
-  n={4}
-  width="wide"
-  title="A failure the rate does not show."
-  caption={<>Background rate (top) and cumulative TT efficiency (bottom) over <Num k="replay_chunks" /> chunks of <Num k="replay_events_per_chunk" /> collisions, float against the <Named id="SSE_wrap14" name="14-bit wrapping score control" />.</>}
-  sources={["results/adaptive_replay/replay_chunks.npz", "results/adaptive_replay/replay_summary.csv"]}
->
-  <ChunkPlayer />
-</Figure>
-
-<Steps
-  items={[
-    <>Float alone. Float holds the rate near its target; by the last chunk it has kept <Num k="float_pd_cum_tt_pct" /> % of TT.</>,
-    <>Add the wrapping run, rate panel only. The wrapping run&apos;s rate stays in the same normal range as float&apos;s.</>,
-    <>Reveal the efficiency panel. It shows the gap: the wrapping run ends <Num k="wrap14_pd_loss_tt_pp" /> pp below float.</>,
-    <>Add the reference design. The <Named id="DP_main" name="reference design" /> differs from float by <Num k="dp_main_pd_dtt_pp" /> pp in TT.</>,
+<Showpiece
+  kind="silent"
+  figure={{
+    n: 3,
+    title: "A failure the rate does not show.",
+    caption: <>Background rate (top) and cumulative TT efficiency (bottom) per chunk, float against the <Named id="SSE_wrap14" name="14-bit wrapping score control" />.</>,
+    sources: ["results/adaptive_replay/replay_chunks.npz", "results/adaptive_replay/replay_summary.csv", "results/precision_study/sse_wrap_demo.json"],
+  }}
+  steps={[
+    <Fragment key="1">The study I built on, by Emami et al., proposes a <Term id="pd">PD controller</Term> that moves the threshold every chunk to hold the rate. Float holds it near target over <Num k="replay_chunks" /> chunks.</Fragment>,
+    <Fragment key="2">With a score <Term id="accumulator">accumulator</Term> that wraps at 14 bits, the rate stays in the same normal range: <Num k="wrap14_pd_rate_mean_khz" /> against <Num k="float_pd_rate_mean_khz" /> kHz on average.</Fragment>,
+    <Fragment key="3">High scores wrapped to low ones and the controller lowered the threshold: <Num k="wrap14_pd_loss_tt_pp" /> pp of TT efficiency lost.</Fragment>,
+    <Fragment key="4">The saturating <Named id="DP_main" name="reference design" /> differs from float by <Num k="dp_main_pd_dtt_pp" /> pp.</Fragment>,
   ]}
 />
-
-<Figure
-  n={5}
-  width="col"
-  title="One collision, two scores."
-  caption="A real collision from the static comparison, with the wide network and the 14-bit wrapping accumulator: its float score is far above the threshold, and the wrapping accumulator stores a much lower score."
-  sources={["results/precision_study/sse_wrap_demo.json"]}
->
-  <WrappedEvent />
-</Figure>
 
 <Details summary="Why the controller hides it">
 
 The <Named id="SSE_wrap14" name="wrapping accumulator" /> holds sums up to 2^14 and wraps above that, which corresponds to a score of <Num k="wrap14_score_ceiling" />. Collisions above it roll over to low scores. To keep the rate, the controller moves the threshold by more than 1 % from float's in <Num k="wrap14_cut_moved_chunks" /> of <Num k="replay_chunks" /> chunks.
 
-My replay of the original study reproduces its saved results exactly: <Num k="upstream_fixed_tt" /> % TT for the fixed threshold and <Num k="upstream_pd_tt" /> % with the controller. With my float model, the controller keeps <Num k="float_pd_cum_tt_pct" /> % of TT and <Num k="float_pd_cum_aa_pct" /> % of AA. The reference design differs from float by <Num k="dp_main_pd_dtt_pp" /> pp (TT) and <Num k="dp_main_pd_daa_pp" /> pp (AA), and stays within <Num k="kp_scan_max_dtt_pp" /> pp of float for TT at every controller gain from 15 to 50.
+AP_WRAP is the default overflow mode of ap_fixed in AMD's HLS types, so a type that is too narrow wraps unless saturation is requested. <SourceButton sources={[]} citations={[{ label: "AMD/Xilinx ap_types header ap_decl.h as shipped with hls4ml 1.3.1 (templates/vivado/ap_types/ap_decl.h, lines 167-173): template defaults _AP_Q = AP_TRN, _AP_O = AP_WRAP for ap_fixed and ap_ufixed" }]} />
+
+My replay of the original study reproduces its saved results exactly: <Num k="upstream_fixed_tt" /> % TT for the fixed threshold and <Num k="upstream_pd_tt" /> % with the controller. With my float model, the controller keeps <Num k="float_pd_cum_tt_pct" /> % of TT and <Num k="float_pd_cum_aa_pct" /> % of AA. The reference design differs from float by <Num k="dp_main_pd_daa_pp" /> pp in AA, and stays within <Num k="kp_scan_max_dtt_pp" /> pp of float for TT at every controller gain from 15 to 50.
 
 These are paired comparisons within one model. The ten-model study comes later.
 

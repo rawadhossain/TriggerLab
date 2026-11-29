@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Toc, type TocItem } from "./Toc";
 import { ThemeToggle } from "./ThemeToggle";
+import { ContentsMenu } from "./ContentsMenu";
+import { ProgressLine } from "./Motion";
 import { manifest, shortCommit, sourceUrl } from "@/lib/data";
 
 const NAV = [
@@ -11,30 +13,34 @@ const NAV = [
 
 /** Header, contents, footer and theme switch shared by every page. */
 export function SiteShell({ toc, current, children }: { toc: TocItem[]; current?: string; children: ReactNode }) {
-  const link = "inline-flex min-h-11 items-center px-2 text-[14px] no-underline md:min-h-8";
+  const link = "min-h-11 items-center px-2 text-[14px] no-underline md:min-h-8";
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <header className="full flex min-h-16 flex-wrap items-center justify-between gap-x-4 px-4 md:px-8">
-        <a href="/" className="inline-flex min-h-11 items-center text-[16px] font-medium text-text no-underline">
-          TriggerLab
-        </a>
-        <nav className="flex items-center" aria-label="Site">
-          {NAV.map((n) => (
-            <a
-              key={n.href}
-              href={n.href}
-              aria-current={current === n.href ? "page" : undefined}
-              className={`${link} ${current === n.href ? "text-text" : "text-text-2 hover:text-text"}`}
-            >
-              {n.label}
-            </a>
-          ))}
-          <ThemeToggle />
-        </nav>
+      <header className="sticky top-0 z-30 border-b border-rule bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-md backdrop-saturate-150">
+        <div className="full flex min-h-16 flex-wrap items-center justify-between gap-x-4 px-4 md:px-8">
+          <a href="/" className="inline-flex min-h-11 items-center text-[16px] font-medium text-text no-underline transition-opacity duration-150 hover:opacity-80">
+            TriggerLab
+          </a>
+          <nav className="flex items-center gap-1" aria-label="Site">
+            {NAV.map((n) => (
+              <a
+                key={n.href}
+                href={n.href}
+                aria-current={current === n.href ? "page" : undefined}
+                className={`${link} hidden rounded-xl transition-[background-color,color,transform] duration-150 hover:-translate-y-0.5 active:translate-y-0 md:inline-flex ${current === n.href ? "bg-[var(--band)]/55 text-fixed" : "text-text-2 hover:bg-[var(--band)] hover:text-text"}`}
+              >
+                {n.label}
+              </a>
+            ))}
+            <ContentsMenu items={toc} pages={NAV} current={current} />
+            <ThemeToggle />
+          </nav>
+        </div>
       </header>
+      <ProgressLine />
       <Toc items={toc} />
       <main id="main">{children}</main>
       <footer className="full mt-32 border-t border-rule px-4 py-10 text-[13px] leading-5 text-muted md:px-8">

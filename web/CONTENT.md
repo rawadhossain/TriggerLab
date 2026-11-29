@@ -909,7 +909,7 @@ Placed after Credits, before the footer. Plain block, no photo unless one is sup
 > Technology, Dhaka. I contributed to Kubernetes SIG projects as an LFX mentee, and I built TriggerLab to
 > learn how ML runs inside real-time hardware.
 >
-> GitHub https://github.com/rawadhossain · LinkedIn TODO_LINKEDIN · Email rawad.hossain00@gmail.com
+> GitHub https://github.com/rawadhossain · LinkedIn https://linkedin.com/in/rawadhossain · Email rawad.hossain00@gmail.com
 
 ---
 

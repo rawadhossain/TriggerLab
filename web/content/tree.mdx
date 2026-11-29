@@ -1,61 +1,39 @@
-import { Figure } from "@/components/Figure";
+import { Fragment } from "react";
 import { Details } from "@/components/Details";
 import { Term } from "@/components/Term";
 import { Named } from "@/components/Named";
-import { ChainTree } from "@/components/ChainTree";
+import { Reveal } from "@/components/Motion";
 import { StatStrip } from "@/components/StatStrip";
-import { Steps } from "@/components/Steps";
-import { TreeHardwareTable } from "@/components/HardwareTable";
+import { Showpiece } from "@/components/Showpiece";
 
-The score adds 25 squared errors. Added one after another, with rounding and saturation at every step, they form a chain of <Num k="seq_score_cycles" /> clock cycles.
-
-Each squared term is non-negative and the running sum is unsigned and saturating, so I could round each term first, add the terms in a tree, and saturate once at the end with exactly the same result. For the reference design at a <Num k="clock_ns" /> ns clock, the estimated trigger <Term id="latency">latency</Term> drops from <Num k="seq_latency_cycles" /> cycles (<Num k="seq_latency_ns" /> ns) to <Num k="tree_latency_cycles" /> cycles (<Num k="tree_latency_ns" /> ns), and the design still accepts a new collision every cycle.
-
-<Figure
-  n={7}
-  width="wide"
-  illustration
-  title="From a chain to a tree."
-  caption="The 25 additions of the score stage, regrouped. Cycle counts are from HLS synthesis of the reference design."
-  sources={["results/hardware_flow/synth_summary.csv"]}
->
-  <ChainTree
-    chainLabel={<>Chain: 25 dependent additions. Score stage <Num k="seq_score_cycles" /> cycles.</>}
-    treeLabel={<>Tree: parallel sums, saturate once. Score stage <Num k="tree_score_cycles" /> cycles.</>}
-  />
-</Figure>
-
-<Steps
-  items={[
-    <>The chain. Each addition waits for the one before it: <Num k="seq_score_cycles" /> cycles for the score stage.</>,
-    <>Round first. Rounding each term before adding gives the same sum, because the running sum is always on its own grid of steps.</>,
-    <>The tree. Pairs, then pairs of pairs: the score stage takes <Num k="tree_score_cycles" /> cycles.</>,
-    <>Saturate once. The terms only grow, so once the sum hits the ceiling it stays there; saturating once at the end equals saturating at every step.</>,
-    <>The exception. A wrapping accumulator breaks this: its result is the sum modulo 2^W, and regrouping changes it.</>,
+<Showpiece
+  kind="tree"
+  figure={{
+    n: 5,
+    title: "From a chain to a tree.",
+    caption: "The 25 additions of the score stage, regrouped.",
+    illustration: true,
+  }}
+  steps={[
+    <Fragment key="1">The score adds 25 squared errors in a chain, rounding and saturating after each addition.</Fragment>,
+    <Fragment key="2">Each square is non-negative and the sum stays on its grid, so rounding each term first changes nothing.</Fragment>,
+    <Fragment key="3">Then the terms add in pairs, then pairs of pairs, with a shorter <Term id="latency">latency</Term>.</Fragment>,
+    <Fragment key="4">The sum only grows, so saturating once at the end gives the same bits.</Fragment>,
+    <Fragment key="5">A wrapping accumulator breaks this: its result is the sum modulo 2^W.</Fragment>,
   ]}
 />
 
-<div className="wide my-10">
+<Reveal className="wide my-10">
   <StatStrip
     stats={[
-      { label: "Trigger latency", value: <><Num k="seq_latency_ns" /> to <Num k="tree_latency_ns" /> ns</>, note: <>reference design, <Num k="clock_ns" /> ns clock</> },
-      { label: "Score stage", value: <><Num k="seq_score_cycles" /> to <Num k="tree_score_cycles" /></>, note: "cycles" },
-      { label: "New collision every", value: <Num k="tree_ii" />, note: "cycle" },
-      { label: "Tree against chain", value: <Num k="tree_vs_seq_mismatches" />, note: "mismatches" },
+      { label: "Trigger latency", value: <><Num k="tree_latency_ns" /> ns</>, note: <>from <Num k="seq_latency_ns" /> ns; reference design, <Num k="clock_ns" /> ns clock</> },
+      { label: "Score stage", value: <><Num k="tree_score_cycles" /> cycles</>, note: <>from <Num k="seq_score_cycles" /> cycles</> },
+      { label: "New collision every", value: <><Num k="tree_ii" /> cycle</>, note: "initiation interval" },
+      { label: "Tree against chain", value: <Num k="tree_vs_seq_mismatches" />, note: "mismatches in C-simulation" },
     ]}
   />
-</div>
-
-<Figure
-  n={8}
-  width="full"
-  title="Synthesis estimates for the chain and the tree."
-  caption="Out-of-context estimates for the whole trigger on an AMD xcku5p FPGA: HLS latency, logic after synthesis, and timing margin after place and route."
-  notice={<>After synthesis, the tree uses <Num k="tree_lut" /> lookup tables against <Num k="seq_lut" /> for the chain.</>}
-  sources={["results/hardware_flow/synth_summary.csv", "results/hardware_flow/vivado_summary.csv"]}
->
-  <TreeHardwareTable />
-</Figure>
+  <p className="mt-4 text-[14px] leading-[22px] text-text-2">Synthesis estimates, not hardware. Every run is in the <a href="/speed/#chain-tree">hardware table</a>.</p>
+</Reveal>
 
 <Details summary="Why the tree gives the same bits">
 

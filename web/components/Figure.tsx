@@ -62,7 +62,7 @@ export function SourceButton({ sources, citations = [] }: { sources: string[]; c
     <Popover
       panelLabel="Sources"
       label="Source"
-      className="text-[13px] text-muted underline decoration-[var(--rule-strong)] underline-offset-[3px] hover:text-text"
+      className="-my-2 inline-flex min-h-11 items-center rounded-lg px-1.5 text-[13px] text-muted underline decoration-[var(--rule-strong)] underline-offset-[3px] transition-colors duration-150 hover:bg-[var(--band)]/60 hover:text-text active:scale-[0.98] md:my-0 md:min-h-0 md:px-1"
     >
       <span className="mb-2 block text-text">Sources</span>
       <span className="flex flex-col gap-2">

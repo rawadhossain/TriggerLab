@@ -220,7 +220,7 @@ export function ThresholdExplorer() {
           type="button"
           onClick={() => setIndex(ANCHOR)}
           disabled={atAnchor}
-          className="mono inline-flex min-h-11 items-center rounded-lg border border-rule bg-bg px-3 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)] disabled:opacity-40 md:min-h-9"
+          className="mono inline-flex min-h-11 items-center rounded-xl border border-rule bg-bg px-3 text-[13px] text-text transition-[border-color,background-color,transform] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-[var(--rule-strong)] enabled:hover:bg-[var(--band)]/40 enabled:active:translate-y-0 enabled:active:scale-[0.98] disabled:opacity-40 md:min-h-9"
         >
           Float threshold
         </button>

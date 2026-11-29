@@ -1,13 +1,35 @@
 # TriggerLab: a fixed-point anomaly-detection L1 trigger, from float model to RTL
 
+## Summary
+
+- **Question.** Does a CMS-style anomaly-detection L1 trigger (25 -> 2 -> 25 autoencoder) keep its
+  background rate and signal efficiency when the network and score run in FPGA fixed point, and
+  what does the full trigger cost in hardware?
+- **Reference model, DP_main (paired against float).** Background rate at the float cut 100.01 kHz
+  (same as float); matched-rate dTT / dAA -0.043 / -0.009 pp; PD-controller final cumulative
+  dTT / dAA -0.028 / -0.005 pp; 28 of 4156 selected background events change at the float cut.
+- **Silent failure.** A wrapping 14-bit score accumulator (SSE_wrap14) loses 11.919 pp TT under the
+  PD controller: high-score events wrap to low scores instead of saturating.
+- **Tree score stage.** A bit-exact tree form of the saturating score stage cuts the DP_main trigger
+  latency at 5 ns from 21 cycles (105 ns) to 10 cycles (50 ns), II = 1, on xcku5p (estimates, not
+  hardware).
+- **Exactness chain.** Python -> ROOT C++ engine -> CUDA/CPU integer emulation -> HLS C-simulation
+  -> RTL co-simulation agree with 0 mismatches at every step (Section 3.7).
+- **Robustness over 10 models (Phase 7).** The training-sized recipe DP_cal is equivalent to float
+  within calibration uncertainty in 7 of 10 models; the pre-registered H1 (all 10) is not
+  supported (seed2 fails 6 of 7 metrics; seed3 and seed8 fail matched AA narrowly). Training-sized
+  (DP_cal) and oracle-sized (DP_main_oracle) types make identical decisions at every threshold
+  checked, although their scores differ at and above 655.36. The pattern that lower-score-scale
+  models show larger effects is exploratory and confounded with latent usage.
+
 ## 1. Motivation
 
 The self-driving-trigger study (Emami et al., "Towards a Self-Driving Trigger at the LHC:
 Adaptive Response in Real Time", arXiv:2601.08910) runs a CMS-style Level-1
 anomaly-detection (AD) trigger with an autoencoder score and adapts its threshold online with a
-PD controller; the follow-up (Ding et al., arXiv:2606.23993) learns the controller with
-reinforcement learning ("Learning to Trigger: Reinforcement Learning at the Large Hadron
-Collider", arXiv:2606.23993). Both use a float autoencoder. A real L1 trigger runs the network in FPGA
+PD controller; the follow-up (Ding et al., "Learning to Trigger: Reinforcement Learning at the
+Large Hadron Collider", arXiv:2606.23993) learns the controller with reinforcement learning.
+Both use a float autoencoder. A real L1 trigger runs the network in FPGA
 fixed-point arithmetic, and the AD threshold sits far in the tail of the score distribution
 (about 400x background rejection), exactly where low-precision arithmetic is coarsest. This
 project asks whether the trigger keeps its rate and signal efficiency in fixed point, and what
@@ -95,8 +117,8 @@ effects are measured paired within one model; the multi-model study is Section 3
 ### 3.4 Engines (Phases 3 and 4)
 
 The ROOT RNTuple + RDataFrame engine reproduces the Phase 2 DP_main scores and all per-chunk
-cuts, rates and efficiencies exactly. Throughput on this laptop (Intel Core Ultra 9 275HX): C++
-One evaluation here means network + score stage for one event; each stream entry holds three
+cuts, rates and efficiencies exactly. Throughput is measured on this laptop (Intel Core Ultra 9
+275HX). One evaluation here means network + score stage for one event; each stream entry holds three
 events (background, matched TT, matched AA), so entries/s = evaluations/s / 3. C++ engine:
 251,388 evaluations/s (83,796 entries/s) single-threaded and 2,337,445 evaluations/s (779,148
 entries/s) with ImplicitMT on a 24-thread pool; the RNTuple is written with about 2 MiB
@@ -169,7 +191,9 @@ Controls: wide40 (null) and SSE wrap at 2^14 and at a per-model cap (negative). 
 per model, all paired against float: rate at the float cut, matched-rate dTT and dAA, and the
 PD-controller final cumulative dTT and dAA under rule (a) Kp = 15 and rule (b) Kp_m = 15
 cut_m/cut_ref. Margin sigma_cal from 1000 background-only resamples; 90 % CI of the effect from
-1000 joint paired resamples (within-chunk for PD); TOST-style pass if the CI lies inside
+1000 joint paired resamples (within-chunk for PD). This is a TOST-style equivalence assessment:
+CI-inside-margin equivalence, with bootstrap percentile intervals and a margin sigma_cal that is
+estimated from data and treated as fixed; a model-metric check passes if the 90 % CI lies inside
 +-sigma_cal. H1: DP_cal passes every metric in every model.
 
 Controls. wide40 passed all metrics in all 10 models; wrap14 and wrap_m failed in all 10.
@@ -177,12 +201,32 @@ Controls. wide40 passed all metrics in all 10 models; wrap14 and wrap_m failed i
 Verdict. **H1 is not supported.** DP_cal is equivalent to float within calibration uncertainty at
 the 5 % level on all seven metrics in 7 of 10 models (ref, seed1, seed4, seed5, seed6, seed7,
 seed9). It fails in seed2 (6 of 7 metrics; matched dTT -0.248 pp, 90 % CI [-0.293, -0.233],
-sigma_cal 0.120), seed3 (matched dAA -0.026 pp, CI [-0.033, -0.015], sigma_cal 0.028) and seed8
-(matched dAA -0.018 pp, CI [-0.027, -0.012], sigma_cal 0.025). Over models, the DP_cal matched
-dTT has median +0.023 pp (CI 0.006 to 0.027) and worst case 0.248 pp (seed2, CI 0.233 to 0.293);
-the rate shift has median 0.072 kHz and worst case 0.794 kHz (seed7) against sigma_cal(rate) of
-1.48 to 1.56 kHz. The other recipes pass in fewer models: DP_narrow_cal 6, DP_TRN_cal 2, and
-DP_main_oracle 7 (the same models as DP_cal).
+sigma_cal 0.120), seed3 (matched dAA -0.026 pp, CI [-0.032, -0.015], sigma_cal 0.028) and seed8
+(matched dAA -0.018 pp, CI [-0.027, -0.012], sigma_cal 0.025). The other recipes pass in fewer
+models: DP_narrow_cal 6, DP_TRN_cal 2, and DP_main_oracle 7 (the same models as DP_cal).
+
+Over models (DP_cal; signed = variant minus float):
+
+| Metric | Median of signed effects | Median of absolute effects | Worst case (signed, model) |
+|---|---|---|---|
+| Rate at float cut [kHz] | +0.072 (0.048 to 0.168) | 0.084 | +0.794, seed7 (0.553 to 1.108) |
+| Matched dTT [pp] | +0.023 (0.006 to 0.027) | 0.050 | -0.248, seed2 (0.233 to 0.293) |
+| Matched dAA [pp] | -0.000 (-0.004 to 0.004) | 0.009 | -0.036, seed2 (0.031 to 0.045) |
+| PD (a) dTT / dAA [pp] | +0.013 / +0.000 | 0.061 / 0.013 | -0.336 / -0.051, seed2 |
+| PD (b) dTT / dAA [pp] | +0.022 / +0.004 | 0.071 / 0.011 | -0.342 / -0.047, seed2 |
+
+Intervals in brackets are 90 % intervals of the median and of the largest absolute effect over
+the 10 models; they are event-resampling only, conditional on these 10 training runs (does not
+include run-to-run variation).
+
+Interpretation. (i) H1 required all 70 model-metric checks to pass. seed2 fails clearly: 6 of 7
+metrics, and its matched dTT CI [-0.293, -0.233] lies far outside +-0.120.
+seed3 and seed8 fail only matched AA, and narrowly: margins of about 0.025 pp (0.028 and 0.025),
+with CI lower ends 0.004 and 0.002 pp beyond them; a conjunction of 70 checks can produce such
+failures even for effects near the margin. (ii) The static margin uses recalibration on the full
+1.66M-event background, which is stricter (smaller sigma_cal) than an operational calibration on
+40,000 events would be. (iii) The absolute effects stay small: the worst is -0.25 pp matched TT
+(seed2), and every rate shift (largest 0.794 kHz) is below sigma_cal(rate) (1.48 to 1.56 kHz).
 
 DP_cal versus oracle sizing. DP_cal and DP_main_oracle give 0 decision mismatches at the float
 cut, at each variant's own matched cut, and at every per-chunk cut of the constant menu and both
@@ -210,6 +254,43 @@ In seed2 the TT deficit is uniform across NPV quintiles (-0.207 to -0.241 pp); p
 differences under PD rule (a) are at most 6 kHz except one chunk each in seed7 and seed8
 (17.85 kHz).
 
+Exploratory: seed2 group diagnostic (same method as seed7 and seed1; from DP_cal, one tensor group
+made wide at a time). "in" / "out" says only whether the point estimate lies inside seed2's
+existing sigma_cal (rate 1.564 kHz, matched TT 0.120 pp, matched AA 0.024 pp); it is not a
+pass/fail test (no resampling).
+
+| Group made wide | Bkg flips | Jaccard bkg | Rate shift [kHz] | Matched dTT [pp] | Matched dAA [pp] |
+|---|---|---|---|---|---|
+| none (DP_cal) | 54 | 0.9871 | +0.337 (in) | -0.248 (out) | -0.036 (out) |
+| input | 52 | 0.9876 | +0.144 (in) | -0.235 (out) | -0.032 (out) |
+| weights + biases | 52 | 0.9876 | -0.193 (in) | -0.047 (in) | -0.010 (in) |
+| layer results / accumulators | 53 | 0.9874 | +0.602 (in) | -0.212 (out) | -0.025 (out) |
+| score stage | 51 | 0.9878 | +0.217 (in) | -0.233 (out) | -0.032 (out) |
+
+Only widening the weights and biases brings seed2's matched dTT and dAA inside its margins; the
+background flips hardly change in any row, so in seed2 weight quantisation acts mainly on the
+signal efficiency at the matched cut. As in seed7, weights are the main driver.
+
+Exploratory: float strength per model (post hoc). Float PD rule (a) final cumulative efficiency,
+own start.
+
+| Model | Float cum. TT [%] | Float cum. AA [%] | Float cut | Latent activity | DP_cal all 7 metrics |
+|---|---|---|---|---|---|
+| ref | 83.84 | 12.54 | 192.8 | 1.000 / 0.839 | pass |
+| seed1 | 77.70 | 12.60 | 471.4 | 0.936 / 0.603 | pass |
+| seed2 | 50.04 | 8.06 | 126.2 | 1.000 / 1.000 | fail |
+| seed3 | 57.57 | 8.61 | 131.5 | 0.879 / 1.000 | fail |
+| seed4 | 78.82 | 12.61 | 352.9 | 0.807 / 1.000 | pass |
+| seed5 | 79.59 | 12.70 | 361.8 | 1.000 / 0.662 | pass |
+| seed6 | 86.39 | 12.63 | 206.3 | 0.822 / 0.935 | pass |
+| seed7 | 65.27 | 8.68 | 103.2 | 0.977 / 0.982 | pass |
+| seed8 | 62.97 | 7.97 | 129.7 | 0.884 / 1.000 | fail |
+| seed9 | 80.21 | 12.71 | 390.4 | 0.927 / 0.993 | pass |
+
+As a post-hoc observation, the three failing models are also the three weakest in float TT (50.04,
+57.57, 62.97 %) and three of the four weakest in float AA; seed7 is the fourth weak model in float
+and passes.
+
 ![DP_cal forest](../results/phase7/forest_dcal.png)
 ![controls](../results/phase7/forest_controls.png)
 
@@ -221,12 +302,27 @@ differences under PD rule (a) are at most 6 kHz except one chunk each in seed7 a
   background only gives the same decisions in all 10 models.
 - Phase 7 conclusions are scoped to the DP_cal recipe, this architecture and 10 training runs of
   one pipeline; the equivalence criterion passed in 7 of 10 models, so H1 is not supported.
+- Phase 7 models differ only in torch seed (initialisation and batch order); they share the data
+  split and the training pipeline.
+- The PD resampling keeps chunk order and run conditions fixed, so it excludes uncertainty from
+  changing run conditions.
+- sigma_cal is estimated from data and then treated as a fixed margin.
+- The Phase 5 hardware numbers are for DP_main, not DP_cal.
 - Timing is out-of-context (register-to-register, I/O unconstrained); Fmax comes from WNS at one
   constrained period.
 - xcku5p is not a CMS L1 part, and nothing ran on hardware.
 
 ## 5. Next steps
 
+- Proposed follow-up test (not run): a scale-aware precision rule, chosen from the seed2 and seed7
+  diagnostics before any new training, tested with the Phase 7 protocol on held-out torch seeds
+  10-14 only, never on the 10 models that showed the pattern. The rule's tensor group and form must
+  be fixed in a protocol amendment before training, and the test must address the latent-usage
+  confound (for example by reporting latent activity per model, or by adding models with
+  controlled latent use).
+- Separating score scale from latent usage.
+- Hardware cost of DP_cal (saturation logic, smaller integer bits): not synthesised; the Phase 5
+  numbers are for DP_main.
 - RL / GFPO controllers (Ding et al.) driven by fixed-point scores.
 - Quantisation-aware training (QAT) for narrower types.
 - Synthesis on a Virtex UltraScale+ part as used by CMS, with I/O-constrained implementation.
@@ -253,9 +349,10 @@ differences under PD rule (a) are at most 6 kHz except one chunk each in seed7 a
 | Network / score module LUT/FF/DSP | results/phase5/vivado_hierarchy.csv |
 | Cosim 2,000 vectors, 0 mismatches, 21/10/18/20 cycles, II 1 | results/phase5/cosim_summary.json |
 | Phase 7 per-model CIs, sigma_cal, pass/fail; models passing per recipe; controls | results/phase7/criterion.csv, results/phase7/criterion_summary.json |
-| Phase 7 medians, worst cases with CIs | results/phase7/summary_over_models.csv |
+| Phase 7 signed and absolute medians, signed worst cases, across-model intervals | results/phase7/summary_over_models.csv |
 | DP_cal vs DP_main_oracle: 0 decision mismatches, differences at >= 655.36 | results/phase7/dpcal_vs_oracle.csv |
 | Jaccard vs float-vs-float resampled | results/phase7/jaccard.csv |
 | Spearman correlations, latent activity | results/phase7/exploratory_scale.json |
-| Group diagnostic (seed7, seed1) | results/phase7/exploratory_groups.csv |
+| Group diagnostic (seed7, seed1, seed2) | results/phase7/exploratory_groups.csv |
+| Float strength per model vs DP_cal verdict | results/phase7/exploratory_float_strength.csv |
 | NPV-binned and per-chunk deltas | results/phase7/exploratory_npv_bins.csv, results/phase7/exploratory_chunks.csv |

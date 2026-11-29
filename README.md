@@ -12,10 +12,13 @@ PD rate controller it differs from float by -0.028 / -0.005 pp in final cumulati
 with event-level decision agreement >= 0.999; at the float cut, 28 of the 4156 selected
 background events change (0.67 %; Jaccard 0.993 for background, 0.999 for TT, 0.998 for AA).
 Across 10 independently trained models (Phase 7), the same recipe with integer bits sized on the
-training background only (DP_cal) is equivalent to float within calibration uncertainty at the
-5 % level in 7 of 10 models; the pre-registered hypothesis that this holds for every model is not
-supported (seed2 fails 6 of 7 metrics, seed3 and seed8 the matched AA efficiency). DP_cal makes
-the same trigger decisions as the evaluation-sized types in all 10 models. Badly chosen types do matter: a wrapping 14-bit
+training background only (DP_cal) is equivalent to float within calibration uncertainty (TOST-style
+equivalence assessment, 5 % level) in 7 of 10 models, so the pre-registered hypothesis that this
+holds in every model (all 70 model-metric checks) is not supported: seed2 fails clearly (6 of 7
+metrics), while seed3 and seed8 fail only the matched AA efficiency, narrowly, against margins of
+about 0.025 pp. The absolute effects stay small (worst case -0.248 pp matched TT, seed2; every rate
+shift below the rate calibration noise), and DP_cal makes the same trigger decisions as the
+evaluation-sized types in all 10 models. Badly chosen types do matter: a wrapping 14-bit
 score accumulator loses 11.919 pp TT under the PD controller. The full trigger synthesises on
 xcku5p at II=1. In the sequential design the saturating score stage, not the network, dominated
 the latency (14 of 21 cycles at 5 ns); the bit-exact tree form cut it to 3 cycles, so the full
@@ -124,7 +127,11 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
   threshold checked (`results/phase7/dpcal_vs_oracle.csv`), so the oracle sizing did not change
   any decision.
 - Equivalence results are per model and scoped to this recipe, this architecture and these 10
-  training runs; DP_cal passed in 7 of 10 models (`results/phase7/criterion.csv`).
+  training runs, which differ only in torch seed; DP_cal passed in 7 of 10 models
+  (`results/phase7/criterion.csv`). seed2 fails clearly; seed3 and seed8 fail one metric narrowly,
+  which a conjunction of 70 checks can produce even for effects near the margin. The margin
+  (sigma_cal) is estimated from data and treated as fixed.
+- Phase 7 hardware cost was not synthesised; the hardware numbers above are for DP_main, not DP_cal.
 - HLS LUT estimates are 2.5-3.3x Vivado's post-synthesis LUT count for the DP points
   (about 1.0x for wide); quote the Vivado numbers.
 

@@ -22,6 +22,6 @@ parallel_processes: 10
 
 resample_dir: build/phase7/resample
 explore:
-  group_models: [seed7, seed1]  # most / least sensitive (Step 2a point estimates)
+  group_models: [seed7, seed1, seed2]  # most / least sensitive (Step 2a point estimates); seed2: largest DP_cal failure
   npv_bins: 5                   # bkg NPV quantile bins
 results_dir: results/phase7

@@ -152,6 +152,11 @@ all 7 metrics in 7 of 10 models; seed2 fails 6 metrics, seed3 and seed8 fail mat
 and DP_main_oracle make the same decisions at every threshold checked in all 10 models
 (results/phase7/dpcal_vs_oracle.csv, 0 mismatches).
 
+**D30.** (2026-11-29) Phase 7 write-up finalised (REPORT Summary, signed across-model effects,
+interpretation of the H1 failures, exploratory seed2 group diagnostic and float-strength table,
+limitations, next steps). The project is frozen at this commit apart from typo fixes; the
+proposed follow-up (scale-aware precision rule on held-out torch seeds 10-14) is not run.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

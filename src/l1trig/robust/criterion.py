@@ -110,6 +110,7 @@ def main():
             iw = int(np.argmax(np.abs(est)))
             pos, neg, p = sign_test(est)
             over.append({"variant": v, "metric": k, "unit": UNITS[k], "median": float(np.median(est)),
+                         "median_abs": float(np.median(np.abs(est))), "worst_signed": float(est[iw]),
                          "median_ci_lo": float(np.percentile(med_b, lo_p)), "median_ci_hi": float(np.percentile(med_b, hi_p)),
                          "worst_abs": float(abs(est[iw])), "worst_model": models[iw],
                          "worst_abs_ci_lo": float(np.percentile(worst_b, lo_p)), "worst_abs_ci_hi": float(np.percentile(worst_b, hi_p)),

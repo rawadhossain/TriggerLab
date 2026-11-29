@@ -2,7 +2,7 @@
 
 (a) Spearman over the 10 models: float_cut_m vs |dTT matched|, |rate shift|, 1 - Jaccard(bkg), for DP_cal and
     DP_TRN_cal, plus latent activity. (b) per-tensor-group diagnostic: from DP_cal, one group made wide at a time
-    (seed7, seed1). (c) DP_cal NPV-binned and per-chunk deltas.
+    (seed7, seed1, seed2). (c) DP_cal NPV-binned and per-chunk deltas. (d) per-model float strength vs DP_cal verdict.
 Run: python -m l1trig.robust.explore configs/phase7_stats.yaml
 """
 
@@ -99,7 +99,8 @@ def part_b(cfg, vcfg, base, arrays, X_train, res_dir):
             a, b = fscore["bkg"] > fc, fixed["bkg"] > fc
             rows.append({"model": name, "group_made_wide": group, "flips_bkg": m["bkg_flips"],
                          "jaccard_bkg": float((a & b).sum() / (a | b).sum()), "d_tt_matched_pp": m["tt_delta_pp"],
-                         "d_rate_khz": m["bkg_rate_khz_fixed"] - m["bkg_rate_khz_float"]})
+                         "d_rate_khz": m["bkg_rate_khz_fixed"] - m["bkg_rate_khz_float"],
+                         "d_aa_matched_pp": m["aa_delta_pp"]})
             print("b:", rows[-1], flush=True)
     with open(res_dir / "exploratory_groups.csv", "w", newline="") as fh:
         wtr = csv.DictWriter(fh, fieldnames=list(rows[0]))
@@ -147,6 +148,23 @@ def part_c(cfg, vcfg, arrays, res_dir):
     print("c: wrote exploratory_npv_bins.csv, exploratory_chunks.csv", flush=True)
 
 
+def part_d(cfg, res_dir):
+    """Per model: float strength (PD rule a, own start), float cut, latent activity, DP_cal verdict."""
+    pe = {r["model"]: r for r in csv.DictReader(open(cfg["point_estimates"])) if r["variant"] == "float"}
+    ms = json.load(open(cfg["models_summary"]))
+    verdict = json.load(open(Path(cfg["results_dir"]) / "criterion_summary.json"))["verdict_all_metrics_per_model"]
+    rows = [{"model": m, "float_pd_a_cum_tt": float(pe[m]["pd_a_own_cum_tt"]),
+             "float_pd_a_cum_aa": float(pe[m]["pd_a_own_cum_aa"]), "float_cut_m": ms[m]["float_cut_m"],
+             "latent0_active": ms[m]["latent_active_fraction_val"][0],
+             "latent1_active": ms[m]["latent_active_fraction_val"][1],
+             "dp_cal_passes_all_metrics": verdict[cfg["h1_variant"]][m]} for m in ms]
+    with open(res_dir / "exploratory_float_strength.csv", "w", newline="") as fh:
+        wtr = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        wtr.writeheader()
+        wtr.writerows(rows)
+    print("d: wrote exploratory_float_strength.csv", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
@@ -157,6 +175,7 @@ def main():
     p1a = yaml.safe_load(open(vcfg["phase1a_config"]))
     res_dir = Path(cfg["results_dir"])
     part_a(cfg, res_dir)
+    part_d(cfg, res_dir)
     arrays, _, _ = load_events(base, vcfg["model"])
     part_c(cfg, vcfg, arrays, res_dir)
     jets, _, npv = read_data(p1a["train_files"][vcfg["model"]])

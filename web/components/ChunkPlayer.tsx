@@ -43,7 +43,7 @@ export function ChunkPlayer() {
 
   const i = count - 1;
   const btn =
-    "mono inline-flex h-9 items-center rounded-lg border border-rule bg-bg px-3 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)]";
+    "mono inline-flex min-h-11 items-center rounded-lg border border-rule bg-bg px-3 text-[13px] text-text transition-colors duration-150 hover:border-[var(--rule-strong)] md:min-h-9";
 
   return (
     <div>
@@ -71,13 +71,13 @@ export function ChunkPlayer() {
               setCount(Number(e.target.value));
             }}
             aria-valuetext={`chunk ${count} of ${N_CHUNKS}`}
-            className="w-full accent-[var(--fixed)]"
+            className="h-11 w-full accent-[var(--fixed)] md:h-8"
           />
           <span className="mono w-[64px] shrink-0 text-right text-[12px] text-muted">
             {count} / {N_CHUNKS}
           </span>
         </label>
-        <label className="flex items-center gap-2 text-[13px] text-text-2">
+        <label className="flex min-h-11 items-center gap-2 text-[13px] text-text-2 md:min-h-9">
           <input type="checkbox" checked={showDp} onChange={(e) => setShowDp(e.target.checked)} className="accent-[var(--fixed)]" />
           Show DP_main
         </label>
@@ -87,7 +87,8 @@ export function ChunkPlayer() {
         chunk {count}: rate {S.float.rate_khz[i].toFixed(1)} (float) and {S.SSE_wrap14.rate_khz[i].toFixed(1)} (wrap14) kHz;
         cumulative TT {S.float.cum_tt[i].toFixed(2)} and {S.SSE_wrap14.cum_tt[i].toFixed(2)} %
       </p>
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>Per-chunk values of the PD replay</caption>
         <thead>
           <tr>
@@ -110,6 +111,7 @@ export function ChunkPlayer() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

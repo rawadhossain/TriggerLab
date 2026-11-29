@@ -78,7 +78,7 @@ to wait for them.
 Deep dives:
 - `/sweep`: bit-width sweep;
 - `/engines`: engines and throughput;
-- `/phase7`: Phase 7 in full.
+- `/robustness/`: Phase 7 in full.
 
 ## 4. Section plan
 
@@ -273,7 +273,7 @@ panel (native `<details>`). Figure numbers are assigned in page order at build t
 - **Details.** The seed2 numbers ({p7_seed2_tt_matched_pp} pp, CI and sigma_cal from
   criterion.csv), the controls' outcome, and the margin caveat (sigma_cal estimated from data
   and treated as fixed).
-- **Exploratory pointer.** One line linking to `/phase7`: "The pattern that lower-score-scale
+- **Exploratory pointer.** One line linking to `/robustness/`: "The pattern that lower-score-scale
   models show larger effects is exploratory and confounded with latent usage."
 - **Animation.** Switching metric tweens CI bars over 300 ms. Reduced motion: instant.
 
@@ -310,7 +310,7 @@ panel (native `<details>`). Figure numbers are assigned in page order at build t
   - Axis E (4 points) as a table, not a chart.
 - **`/engines`.** Throughput on a log scale (horizontal bars, labelled values). Caption:
   "one laptop; emulation paths are not FPGA".
-- **`/phase7`.**
+- **`/robustness/`.**
   - The full criterion table.
   - The float-strength table.
   - The exploratory correlations, each labelled "exploratory, post hoc".
@@ -335,7 +335,7 @@ and vermilion for failures; float is a neutral grey. Contrast ratios were comput
 | `float` | #8a8984 | #7d7c78 | float series (graphics only, never body text) | 3.36 / 3.50 | 4.45 / 4.16 |
 | `fixed` | #0067a3 | #56b4e9 | fixed-point series; the one accent (links, focus ring) | 5.80 / 6.05 | 8.06 / 7.54 |
 | `warn` | #b84f00 | #f0884a | failures only: wrap, H1 failures | 4.84 / 5.05 | 7.37 / 6.90 |
-| `band` | #e9eef3 | #1d2733 | ±sigma_cal bands, CI backgrounds | fill | fill |
+| `band` | #e2e9f1 | #25334a | ±sigma_cal bands, ranges, active rows (W2: darker, with `muted` edge lines) | 1.22 vs surface; `muted` edge 4.42 | 1.37 vs surface; `muted` edge 3.83 |
 | `rule` | `text` at 10 % | `text` at 10 % | hairlines, gridlines | - | - |
 
 Notes:
@@ -390,18 +390,18 @@ Rules:
 - Side gutter: 16 px on phones, 32 px from 768 px.
 - Sticky TOC: a 200 px left margin column from 1280 px.
 - Vertical rhythm:
-  - 96 px between sections (64 on mobile);
+  - 64 px between sections (48 on mobile; W2 amendment);
   - 32 px from the figure to its caption block;
   - 16 px between paragraphs.
 
 ### Figures and captions
 
 - `Figure N.` in mono `muted`, then a caption sentence in `text-2`, at most 2 lines.
-- The caption then ends with a source line, for example `Source: results/phase2/replay_chunks.npz
+- The caption then ends with a source line, for example `Source: results/adaptive_replay/replay_chunks.npz
   @ d8fc2bf`.
   - The source path links to GitHub at the commit pinned in manifest.json.
 - **Build-only rule.** When a figure's source is build-only (only the score distributions), the
-  source line reads "Source: derived from build/phase7/scores/ref.npz (not in git; sha256 in
+  source line reads "Source: derived from build/robustness_study/scores/ref.npz (not in git; sha256 in
   manifest)".
   - It links the committed `score_hist.json` and `web/scripts/export_data.py` instead.
 - Illustrations (bit explorer, chain-to-tree drawing) carry the tag "Illustration" in place of a
@@ -411,7 +411,7 @@ Rules:
 
 ### Charts
 
-These rules apply to Observable Plot charts, wrapped as React components.
+These rules apply to every chart. All charts are plain SVG React components using d3-scale and d3-shape (W2: Observable Plot dropped).
 
 - **Axes and grid.**
   - Mono 12 px axis labels in `muted`, with units in brackets: "rate [kHz]".
@@ -457,9 +457,10 @@ These rules apply to Observable Plot charts, wrapped as React components.
   - follow `prefers-color-scheme`, with a manual toggle (`data-theme` on `<html>`);
   - tokens are redefined for dark under both selectors.
 - **Static first.** All prose and tables are static HTML.
-  - Charts hydrate as client components, loaded lazily below the fold (`next/dynamic`, no SSR
-    for Plot).
-  - The total JSON is about 0.13 MB; the forest JSON (72 KB) is loaded only with section 9.
+  - Charts render to SVG at build time, so they are in the static HTML. Interactive charts
+    hydrate on top of that.
+  - Each chart is rendered at two widths (phone and desktop) and CSS shows the one that fits,
+    so text in the SVG stays legible.
 - Lighthouse targets: Performance ≥ 95 on mobile, and Accessibility, Best Practices and SEO all
   100.
 
@@ -475,19 +476,21 @@ These rules apply to Observable Plot charts, wrapped as React components.
 | `Details` | Styled native `<details>` for "how we know" | - |
 | `FindingCard` | Hero card: one claim, one or two `Num`, link | headline.json |
 | `StatStrip` | Row of 3-4 labelled figures, no decoration | headline.json, hardware.json, boundacc.json |
-| `ThresholdSlider` | Section 2 slider + readout over survival table | score_hist.json |
-| `ScoreHistogram` | Section 2 distributions (Plot) | score_hist.json |
-| `BitExplorer` | Section 3 illustration | types.json (defaults) |
-| `NumberLine` | Wrap vs saturate animation | computed |
-| `ArchitectureDiagram` | Section 4 SVG | static |
+| `ThresholdExplorer` | Section 2: score histogram, slider over the exported edges, readout | score_hist.json |
+| `BitExplorer` | Section 3 illustration, computed in the browser | types.json (preset types only) |
+| `NumberLine` | Section 3 illustration: SAT vs WRAP, Web Animations API | none |
+| `WrappedEvent` | Section 3: one real wrapped event (Phase 1B demo) | wrap_examples.json |
+| `ArchitectureDiagram` | Section 4, HTML boxes | static |
 | `ExactnessStepper` | Section 5 | exactness.json |
-| `ChunkPlayer` | Section 6 showpiece (Plot + playback state) | replay.json |
-| `ChainToTree` | Section 7 animation (D3 for the node transition) | static geometry |
-| `HardwareTable` | Sections 7-8 tables | hardware.json, boundacc.json |
+| `ReplayChart` / `ChunkPlayer` | Hero figure (static) and Section 6 player | replay.json |
+| `ChainTree` | Section 7 illustration: chain to tree, Web Animations API | none (cycle counts passed in) |
+| `HardwareTable` | Sections 7-8 tables (phone: one block per row) | hardware.json, boundacc.json |
 | `PreregTimeline` | Section 9 | static (from PROTOCOL/DECISIONS) |
-| `ForestPlot` | Section 9 (Plot) | phase7_forest.json |
-| `SweepHeatmap` | `/sweep` | sweep.json |
+| `ForestPlot` | Section 9 | robustness_forest.json |
+| `SweepExplorer` | `/sweep`: axis C heatmap, small charts for A, B, D, D_cap | sweep.json |
 | `ThroughputChart` | `/engines` | engines.json |
+| `CriterionTable`, `JaccardChart` | `/robustness/` | robustness_forest.json, robustness_explore.json |
+| `SiteShell` | Header, contents, footer and theme switch on every page | manifest.json |
 | `Toc` | Sticky TOC with current-section highlight | headings |
 
 ## 7. Stack and versions
@@ -511,15 +514,16 @@ exactly in `package.json` at W1 and confirmed at install.
 - `remark-math` 6.0.0 + `rehype-katex` 7.0.1 + `katex` 0.19.1.
   - Formulas render at build time. Only the KaTeX CSS and fonts ship; no KaTeX JS runs on the
     client.
-- Charts (W1 decision): React SVG components that use the d3 submodules `d3-scale` and
-  `d3-shape` for scales and paths.
+- Charts: React SVG components that use the d3 submodules `d3-scale` 4.0.3 and `d3-shape`
+  3.2.1 for scales and paths.
   - They render to static HTML at build time, so every figure is visible without JavaScript
     and nothing shifts on load.
-  - Interactive charts (ChunkPlayer, ForestPlot) are the same SVG with React state.
-  - `@observablehq/plot` needs a DOM and would only render on the client. It is deferred to
-    W2, and used there only if a chart (histogram, heatmap) is clearly simpler with it.
-- `motion` 14.14.0: not installed in W1, which has no animation. W2 decides whether the
-  NumberLine and readout tweens need it or CSS transitions suffice.
+  - Interactive charts are the same SVG with React state.
+  - **Observable Plot is dropped (W2)** and not installed.
+- **Animation: no library (W2).**
+  - NumberLine and ChainTree use the Web Animations API.
+  - Number tweens use requestAnimationFrame; hovers use CSS transitions.
+  - `motion` is not installed.
 - `vitest`: deferred with the tests (section 8).
 
 Nothing else is added without asking.

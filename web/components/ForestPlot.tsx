@@ -2,20 +2,30 @@
 
 import { useId, useState } from "react";
 import { scaleLinear } from "d3-scale";
-import forest from "@/public/data/phase7_forest.json";
+import forest from "@/public/data/robustness_forest.json";
 import { minus } from "@/lib/data";
 
 type Row = (typeof forest.rows)[number];
 const VARIANTS = [
-  { key: "DP_cal", label: "DP_cal", note: "tested recipe" },
-  { key: "wide40", label: "wide40", note: "null control, expected to pass" },
-  { key: "wrap14", label: "wrap14", note: "negative control, expected to fail" },
+  { key: "DP_cal", label: "DP_cal", note: "calibrated, training-sized (H1)" },
+  { key: "wide40", label: "wide40", note: "high-precision control, expected to pass" },
+  { key: "wrap14", label: "wrap14", note: "14-bit wrapping control, expected to fail" },
 ] as const;
+
+const METRIC_LABEL: Record<string, string> = {
+  rate: "Rate at float threshold",
+  tt_matched: "Matched-rate dTT",
+  aa_matched: "Matched-rate dAA",
+  pd_a_tt: "Fixed-gain PD (PD(a)) dTT",
+  pd_a_aa: "Fixed-gain PD (PD(a)) dAA",
+  pd_b_tt: "Scale-adjusted PD (PD(b)) dTT",
+  pd_b_aa: "Scale-adjusted PD (PD(b)) dAA",
+};
 
 function rowsFor(variant: string, metric: string): Row[] {
   return forest.models.map((m) => {
     const r = forest.rows.find((x) => x.model === m && x.variant === variant && x.metric === metric);
-    if (!r) throw new Error(`phase7_forest.json: no row ${m} ${variant} ${metric}`);
+    if (!r) throw new Error(`robustness_forest.json: no row ${m} ${variant} ${metric}`);
     return r;
   });
 }
@@ -36,15 +46,29 @@ function Cross({ x, y, color }: { x: number; y: number; color: string }) {
   );
 }
 
-function Chart({ width, variant, metric, unit }: { width: number; variant: string; metric: string; unit: string }) {
+function Chart({
+  width,
+  variant,
+  metric,
+  unit,
+  activeModel,
+  onSelectModel,
+}: {
+  width: number;
+  variant: string;
+  metric: string;
+  unit: string;
+  activeModel: string;
+  onSelectModel: (m: string) => void;
+}) {
   const narrow = width < 480;
   const labelW = narrow ? 50 : 72;
-  const verdictW = narrow ? 44 : 72;
+  const verdictW = narrow ? 40 : 48;
   const rowH = narrow ? 28 : 32;
   const top = 8;
   const rows = rowsFor(variant, metric);
   const d = domainFor(metric);
-  const x = scaleLinear().domain([-d, d]).range([labelW, width - verdictW - 8]).nice();
+  const x = scaleLinear().domain([-d, d]).range([labelW, width - verdictW - 12]);
   const [lo, hi] = x.domain();
   const height = top + rows.length * rowH + 40;
   const clip = (v: number) => Math.min(hi, Math.max(lo, v));
@@ -71,10 +95,21 @@ function Chart({ width, variant, metric, unit }: { width: number; variant: strin
         const outHi = r.ci_hi > hi;
         const estOut = r.estimate < lo || r.estimate > hi;
         const ex = x(clip(r.estimate));
+        const isSel = r.model === activeModel;
         return (
-          <g key={r.model}>
-            <rect x={x(clip(-r.sigma_cal))} y={cy - 9} width={x(clip(r.sigma_cal)) - x(clip(-r.sigma_cal))} height={18} fill="var(--band)" rx={2} />
-            <text x={0} y={cy} dy="0.32em" className="fill-text-2 font-mono text-[12px]">
+          <g
+            key={r.model}
+            className="cursor-pointer"
+            onMouseEnter={() => onSelectModel(r.model)}
+            onClick={() => onSelectModel(r.model)}
+          >
+            {isSel && <rect x={0} y={cy - rowH / 2 + 1} width={width} height={rowH - 2} rx={4} fill="var(--bg)" opacity={0.75} />}
+            <rect x={x(clip(-r.sigma_cal))} y={cy - 9} width={x(clip(r.sigma_cal)) - x(clip(-r.sigma_cal))} height={18} fill="var(--band)" />
+            {/* Band edges carry the margin at full contrast; the fill alone is too faint against the surface. */}
+            {[-r.sigma_cal, r.sigma_cal].filter((v) => v >= lo && v <= hi).map((v) => (
+              <line key={v} x1={x(v)} x2={x(v)} y1={cy - 9} y2={cy + 9} stroke="var(--muted)" strokeWidth={1} />
+            ))}
+            <text x={4} y={cy} dy="0.32em" className={`font-mono text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
               {r.model}
             </text>
             <line x1={x(clip(r.ci_lo))} x2={x(clip(r.ci_hi))} y1={cy} y2={cy} stroke={color} strokeWidth={2} />
@@ -99,7 +134,7 @@ function Chart({ width, variant, metric, unit }: { width: number; variant: strin
                 {minus(r.estimate.toFixed(decimals))}
               </text>
             )}
-            <text x={width} y={cy} dy="0.32em" textAnchor="end" className="font-mono text-[12px]" fill={r.pass ? "var(--text-2)" : "var(--warn)"}>
+            <text x={width - verdictW + 4} y={cy} dy="0.32em" textAnchor="start" className="font-mono text-[12px]" fill={r.pass ? "var(--text-2)" : "var(--warn)"}>
               {r.pass ? "pass" : "fails"}
             </text>
           </g>
@@ -113,11 +148,13 @@ function Chart({ width, variant, metric, unit }: { width: number; variant: strin
 export function ForestPlot() {
   const [metric, setMetric] = useState(forest.metrics[1].key);
   const [variant, setVariant] = useState<string>("DP_cal");
+  const [activeModel, setActiveModel] = useState<string>("seed2");
   const id = useId();
   const m = forest.metrics.find((x) => x.key === metric)!;
   const v = VARIANTS.find((x) => x.key === variant)!;
   const passing = (forest.models_passing as Record<string, number>)[variant];
   const rows = rowsFor(variant, metric);
+  const activeRow = rows.find((r) => r.model === activeModel) ?? rows[0];
 
   return (
     <div>
@@ -128,11 +165,11 @@ export function ForestPlot() {
             id={`${id}-metric`}
             value={metric}
             onChange={(e) => setMetric(e.target.value)}
-            className="mono h-9 rounded-lg border border-rule bg-bg px-2 text-[13px] text-text"
+            className="mono h-11 rounded-lg border border-rule bg-bg px-2 text-[13px] text-text md:h-9"
           >
             {forest.metrics.map((x) => (
               <option key={x.key} value={x.key}>
-                {x.label} [{x.unit}]
+                {METRIC_LABEL[x.key] ?? x.label} [{x.unit}]
               </option>
             ))}
           </select>
@@ -141,11 +178,11 @@ export function ForestPlot() {
           <span id={`${id}-variant-label`} className="text-[13px] text-text-2">
             Variant
           </span>
-          <div role="radiogroup" aria-labelledby={`${id}-variant-label`} className="flex h-9 items-center rounded-lg border border-rule p-[3px]">
+          <div role="radiogroup" aria-labelledby={`${id}-variant-label`} className="flex h-11 items-center rounded-lg border border-rule p-[3px] md:h-9">
             {VARIANTS.map((x) => (
               <label
                 key={x.key}
-                className={`mono cursor-pointer rounded-[6px] px-3 py-[4px] text-[13px] transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fixed)] ${
+                className={`mono cursor-pointer rounded-[6px] px-3 py-[10px] text-[13px] md:py-[4px] transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fixed)] ${
                   variant === x.key ? "bg-[var(--band)] text-text" : "text-text-2 hover:text-text"
                 }`}
               >
@@ -164,14 +201,26 @@ export function ForestPlot() {
         models.
       </p>
       <div className="md:hidden">
-        <Chart width={340} variant={variant} metric={metric} unit={m.unit} />
+        <Chart width={340} variant={variant} metric={metric} unit={m.unit} activeModel={activeModel} onSelectModel={setActiveModel} />
       </div>
       <div className="hidden md:block">
-        <Chart width={860} variant={variant} metric={metric} unit={m.unit} />
+        <Chart width={860} variant={variant} metric={metric} unit={m.unit} activeModel={activeModel} onSelectModel={setActiveModel} />
       </div>
+      {activeRow && (
+        <p className="mt-3 rounded-lg border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
+          <span className="mono font-medium text-text">{activeRow.model}</span>: paired shift{" "}
+          <span className="mono text-text">{minus(activeRow.estimate.toFixed(3))} {m.unit}</span>, 90 % CI{" "}
+          <span className="mono text-text">
+            [{minus(activeRow.ci_lo.toFixed(3))}, {minus(activeRow.ci_hi.toFixed(3))}]
+          </span>{" "}
+          against margin <span className="mono text-text">±{activeRow.sigma_cal.toFixed(3)} {m.unit}</span> —{" "}
+          <span className={activeRow.pass ? "mono text-fixed" : "mono text-warn"}>{activeRow.pass ? "pass" : "fails"}</span>.{" "}
+          <span className="text-muted">(Hover or tap any row to inspect.)</span>
+        </p>
+      )}
       <div className="mono mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12px] leading-4 text-muted">
         <span className="flex items-center gap-2">
-          <span aria-hidden className="block h-3 w-6 rounded-[2px] bg-[var(--band)]" /> ±sigma_cal of that model
+          <span aria-hidden className="block h-3 w-6 border-x border-muted bg-[var(--band)]" /> ±sigma_cal of that model
         </span>
         <span className="flex items-center gap-2">
           <span aria-hidden className="block h-[2px] w-6 bg-text-2" /> 90 % CI
@@ -183,7 +232,8 @@ export function ForestPlot() {
           <span aria-hidden>✕</span> fails
         </span>
       </div>
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>
           {v.label}, {m.label} [{m.unit}]: estimate, 90 % CI and sigma_cal per model
         </caption>
@@ -210,6 +260,7 @@ export function ForestPlot() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

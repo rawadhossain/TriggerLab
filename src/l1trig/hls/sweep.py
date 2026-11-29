@@ -1,6 +1,6 @@
 """Bit-width sweep of the reference real-data AE (hls4ml C-sim + C++ score stage) vs the float score.
 
-Run: python -m l1trig.hls.sweep configs/phase1b_sweep.yaml
+Run: python -m l1trig.hls.sweep configs/precision_study_sweep.yaml
 """
 
 import argparse
@@ -22,7 +22,7 @@ from l1trig.hls import score
 from l1trig.hls.convert import build_hls_model
 
 SATURATION_PT = 1023.5
-OUT_DIR = Path("results/phase1b")
+OUT_DIR = Path("results/precision_study")
 
 
 def int_bits(m):

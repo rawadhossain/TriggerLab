@@ -1,6 +1,6 @@
 """Convert the float AE to an hls4ml model with per-layer precisions from the config, and compile it.
 
-Run: python -m l1trig.hls.convert configs/phase1b_hls.yaml
+Run: python -m l1trig.hls.convert configs/precision_study_hls.yaml
 """
 
 import argparse

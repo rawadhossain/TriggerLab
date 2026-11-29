@@ -4,3 +4,6 @@ out/
 screenshots/
 next-env.d.ts
 *.tsbuildinfo
+
+# Root .gitignore ignores every "data/" directory; the exported site data must be tracked.
+!/public/data/

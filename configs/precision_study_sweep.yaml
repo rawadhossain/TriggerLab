@@ -1,9 +1,9 @@
 # Phase 1B bit-width sweep for the reference real-data AE (ae_realdata.npz).
 # Integer bits come from the profiled maxima (signed, floor(log2 max|x|) + 2); only fractional
 # bits F are swept. Accum integer bits = result integer bits + 1. Default AP_TRN / AP_WRAP.
-base_config: configs/phase1b_hls.yaml   # weights, hls4ml settings, event files
-ranges: results/phase1a/ranges.json     # activation maxima (realdata model)
-seed_spread: results/phase1a/seed_spread_realdata.json
+base_config: configs/precision_study_hls.yaml   # weights, hls4ml settings, event files
+ranges: results/float_model/ranges.json     # activation maxima (realdata model)
+seed_spread: results/float_model/seed_spread_realdata.json
 sweep_dir: build/hls/sweep              # hls4ml projects + cached network outputs
 batch_size: 200000
 threshold_percentile: 99.75

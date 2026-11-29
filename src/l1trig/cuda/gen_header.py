@@ -1,6 +1,6 @@
 """Generate the variant header for the integer emulation (types + weight literals). Stdlib + pyyaml only.
 
-Run (CMake does this at configure): python src/l1trig/cuda/gen_header.py configs/phase4_cuda.yaml <out.h>
+Run (CMake does this at configure): python src/l1trig/cuda/gen_header.py configs/integer_emulation.yaml <out.h>
 """
 
 import json

@@ -1,4 +1,4 @@
-# Phase 1A: float autoencoder, reproducing upstream's recipe (results/phase0/upstream_notes.md)
+# Phase 7 (D27, D28): identical copy of configs/float_model.yaml except out_dir. Phase 1A: float autoencoder, reproducing upstream's recipe (results/data_and_baseline/upstream_notes.md)
 seed: 20251208          # upstream experiment_testae.py:306 (np.random.shuffle of background)
 split_random_state: 40  # upstream train_test_split random_state (experiment_testae.py:143)
 test_size: 0.2
@@ -34,4 +34,4 @@ validation:
   match_seed: 20251208  # upstream build_trigger_food.py:322
   threshold_percentile: 99.75
 
-out_dir: results/phase1a
+out_dir: results/robustness_study/models

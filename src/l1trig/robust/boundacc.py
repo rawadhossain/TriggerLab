@@ -1,9 +1,9 @@
 """Phase 7 addition (D32): bounded wrapping accumulators for DP_cal, reference model only.
 
-  bound       data-free worst-case accumulator bound -> results/phase7/boundacc_types.json, boundacc_bound.md
-  saturation  exact DP_cal saturation counts (cpp/robust/satcount.cpp) -> results/phase7/dpcal_saturation.csv
-  compare     DP_cal_boundacc (C-sim) vs DP_cal -> results/phase7/boundacc_vs_dpcal.csv
-Run: python -m l1trig.robust.boundacc configs/phase7_boundacc.yaml <step>
+  bound       data-free worst-case accumulator bound -> results/robustness_study/boundacc_types.json, boundacc_bound.md
+  saturation  exact DP_cal saturation counts (cpp/robust/satcount.cpp) -> results/robustness_study/dpcal_saturation.csv
+  compare     DP_cal_boundacc (C-sim) vs DP_cal -> results/robustness_study/boundacc_vs_dpcal.csv
+Run: python -m l1trig.robust.boundacc configs/robustness_study_boundacc.yaml <step>
 """
 
 import argparse
@@ -95,7 +95,7 @@ def bound(cfg):
                            "score": {**src["score"], "input_t": wrap(src["score"]["input_t"]),
                                      "xhat_t": wrap(src["score"]["xhat_t"])},
                            "note": "ablation, not a safe design: every network type AP_WRAP at DP_cal widths"}}}
-    res = Path(cfg["phase7_results"])
+    res = Path(cfg["robustness_study_results"])
     (res / "boundacc_types.json").write_text(json.dumps(types, indent=1))
     for name, d in info.items():
         lines.append(f"| {name} | {d['input_type']} | {d['xmax']} | {d['sum_abs_w_argmax']} | {d['abs_b_argmax']} | "
@@ -171,7 +171,7 @@ def saturation(cfg):
         rows.append({"sample": p, "layer": "all", "site": "any accumulator-path saturation (S)",
                      "group": "accumulator_path", "saturation_ops": sum(ops[k] for k in ACC_PATH),
                      "events_affected": int(acc.sum()), "n_events": int(len(acc))})
-    out = Path(cfg["phase7_results"]) / "dpcal_saturation.csv"
+    out = Path(cfg["robustness_study_results"]) / "dpcal_saturation.csv"
     with open(out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
@@ -207,7 +207,7 @@ def compare(cfg):
         new.update({k: v for k, v in row.items() if k.startswith("mismatch_") or k.endswith("_cuts_identical")})
         out_rows.append(new)
         print(new, flush=True)
-    out = Path(cfg["phase7_results"]) / "boundacc_vs_dpcal.csv"
+    out = Path(cfg["robustness_study_results"]) / "boundacc_vs_dpcal.csv"
     with open(out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out_rows[0]))
         w.writeheader()

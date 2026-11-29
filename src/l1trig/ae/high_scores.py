@@ -1,6 +1,6 @@
 """What the highest-score background events have in common (reference models).
 
-Run: python -m l1trig.ae.high_scores configs/phase1a_float_ae.yaml
+Run: python -m l1trig.ae.high_scores configs/float_model.yaml
 """
 
 import argparse

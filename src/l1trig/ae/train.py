@@ -1,6 +1,6 @@
 """Train the float AE on one background type, following upstream experiment_testae.py.
 
-Run: python -m l1trig.ae.train configs/phase1a_float_ae.yaml --bkg realdata
+Run: python -m l1trig.ae.train configs/float_model.yaml --bkg realdata
 """
 
 import argparse

@@ -1,7 +1,7 @@
 """Check the integer emulation (GPU and CPU) bit-exact and collect throughput (l1trig env).
 
 DP_main against the Phase 3 C++ engine; DP_main_TRN and SSE_wrap14 against the Python Phase 2 scores.
-Run: python -m l1trig.cuda.check configs/phase4_cuda.yaml
+Run: python -m l1trig.cuda.check configs/integer_emulation.yaml
 """
 
 import argparse
@@ -63,12 +63,12 @@ def main():
     summary["all_exact"] = bool(ok)
     (res_dir / "check_summary.json").write_text(json.dumps(summary, indent=1))
     if not ok:
-        print("mismatch: see results/phase4/check_summary.json")
+        print("mismatch: see results/integer_emulation/check_summary.json")
         sys.exit(1)
 
     gpu = {v: json.load(open(out_dir / f"timing_{v}_gpu.json")) for v in cfg["variants"]}
     cpu = {v: json.load(open(out_dir / f"timing_{v}_cpu.json")) for v in cfg["variants"]}
-    p3 = json.load(open(cfg["phase3_throughput"]))
+    p3 = json.load(open(cfg["cpp_engine_throughput"]))
     throughput = {
         "note": "this laptop only; one evaluation = network + score stage for one event; "
                 "3 x 1,662,241 evaluations (bkg, matched TT, matched AA) per pass",

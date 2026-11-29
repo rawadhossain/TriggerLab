@@ -1,10 +1,10 @@
-"""Phase 7 resampling for one model (docs/PROTOCOL_phase7.md Section 6, amendments 1-3).
+"""Phase 7 resampling for one model (docs/PROTOCOL_robustness_study.md Section 6, amendments 1-3).
 
 sigma_cal (static): background-only resamples, float, original signal events (the margin).
 dQuant (static): joint resamples of bkg, TT, AA, same indices for float and every variant.
 PD: within-chunk resampling of positions in chunk order (bkg and the position-aligned matched
 TT/AA), start cut from each variant's resampled calibration window, rules (a) Kp=15 and (b) Kp_m.
-Run: python -m l1trig.robust.resample configs/phase7_stats.yaml <model>
+Run: python -m l1trig.robust.resample configs/robustness_study_stats.yaml <model>
 """
 
 import argparse

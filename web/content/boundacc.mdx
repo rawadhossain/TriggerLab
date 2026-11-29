@@ -4,37 +4,46 @@ import { TypeChip } from "@/components/TypeChip";
 import { BoundaccTable } from "@/components/HardwareTable";
 import types from "@/public/data/types.json";
 
-Saturating every partial sum serialises the network's additions: DP_cal takes <Num k="dpcal_latency_cycles" /> cycles. A worst-case bound computed from the quantised weights and the layer input types, using no event data (<Num k="bound_enc" /> for the encoder), sizes wrapping accumulators that cannot overflow. The trigger takes <Num k="boundacc_latency_cycles" /> cycles (<Num k="boundacc_latency_ns" /> ns), with scores bit-identical to DP_cal on all <Num k="n_events_all" /> events. Reference model only.
+<div className="mt-10 border-t border-rule pt-8">
+  <h3 className="mb-3 font-serif text-[22px] leading-7 font-medium text-text">Removing accumulator serialisation with worst-case bounds</h3>
+  <div className="mb-6 max-w-[44rem] text-[16px] leading-[26px] text-text-2">
 
-<Figure
-  n={7}
-  width="wide"
-  sources={["results/phase7/dpcal_hw.csv"]}
-  caption={<>Reference model, tree score stage, 5 ns clock, xcku5p. The network accounts for the difference: <Num k="dpcal_network_cycles" /> cycles for DP_cal against <Num k="boundacc_network_cycles" /> with bounded accumulators.</>}
->
-  <BoundaccTable />
-  <div className="mt-6 grid gap-3 border-t border-rule pt-5 text-[13px] leading-5 text-text-2 md:grid-cols-2">
-    <div className="flex flex-col gap-2">
-      <span>Encoder accumulator, DP_cal</span>
-      <TypeChip t={types.accumulators_ref.enc.DP_cal} />
-    </div>
-    <div className="flex flex-col gap-2">
-      <span>Encoder accumulator, DP_cal_boundacc</span>
-      <TypeChip t={types.accumulators_ref.enc.DP_cal_boundacc} />
-    </div>
+Saturating every partial sum inside the neural network forces additions into a serial chain: the calibrated, training-sized fixed-point design (`DP_cal`) takes <Num k="dpcal_latency_cycles" /> cycles. Computing a worst-case bound directly from the quantized weights and layer input types—without using any event data (<Num k="bound_enc" /> for the encoder)—lets us size wrapping internal accumulators (`DP_cal_boundacc`) that cannot overflow while keeping saturation at layer outputs. That reduces trigger datapath latency from <Num k="dpcal_latency_cycles" /> to <Num k="boundacc_latency_cycles" /> cycles (<Num k="boundacc_latency_ns" /> ns at 5 ns), matching `DP_cal` bit for bit in HLS C-simulation on all <Num k="n_events_all" /> events (reference model only).
+
   </div>
-</Figure>
 
-<Details summary="What the bound guarantees, and what it does not">
+  <Figure
+    n={10}
+    width="wide"
+    sources={["results/robustness_study/dpcal_hw.csv"]}
+    caption={<><strong className="font-medium text-text">Cost of saturating network accumulators versus bounded wrapping accumulators.</strong> Synthesis comparison on the reference model (tree score stage, 5 ns clock, <code>xcku5p</code>), alongside <code>DP_main</code> and an unsafe all-wrapping ablation (<code>DP_cal_wrapall</code>). Network cycles account for the drop (<Num k="dpcal_network_cycles" /> cycles for <code>DP_cal</code> vs <Num k="boundacc_network_cycles" /> cycles with bounded accumulators).</>}
+  >
+    <BoundaccTable />
+    <div className="mt-6 grid gap-3 border-t border-rule pt-5 text-[13px] leading-5 text-text-2 md:grid-cols-2">
+      <div className="flex flex-col gap-2">
+        <span>Encoder accumulator, calibrated design (<code>DP_cal</code>)</span>
+        <TypeChip t={types.accumulators_ref.enc.DP_cal} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <span>Encoder accumulator, bounded-accumulator design (<code>DP_cal_boundacc</code>)</span>
+        <TypeChip t={types.accumulators_ref.enc.DP_cal_boundacc} />
+      </div>
+    </div>
+  </Figure>
 
-No accumulator-path saturation occurred in the tested data. This is a design result for the reference model, not evidence from events that saturated DP_cal's accumulators.
+  <Details summary="What the worst-case bound guarantees, and what it does not">
 
-The bound, from the quantised weights $w$, biases $b$ and the largest input magnitude $X_{\max}$ of each layer:
+    No accumulator-path saturation occurred in `DP_cal` across the <Num k="n_events_all" /> tested events. This result establishes the latency cost of saturating accumulators and a bit-exact, data-free alternative for the reference model only, not evidence from events that saturated `DP_cal`'s accumulators.
 
-$$
-B = \max_j \sum_i |w_{ij}|\, X_{\max} + |b_j| + (n_{\mathrm{in}} + 1)\,\tfrac{\mathrm{LSB}}{2}
-$$
+    RTL co-simulation: <Num k="boundacc_cosim_vectors" /> selected vectors, <Num k="boundacc_cosim_mismatches" /> mismatches.
 
-It is <Num k="bound_enc" /> for the encoder and <Num k="bound_dec" /> for the decoder. In the HLS schedule, DP_cal's encoder runs its additions as a serial chain of <Num k="dpcal_add_depth" /> adds, against <Num k="boundacc_add_depth" /> with bounded accumulators.
+    The worst-case bound, computed from the quantized weights $w$, biases $b$, largest input magnitude $X_{\max}$ of each layer, and least significant bit ($\mathrm{LSB}$):
 
-</Details>
+    $$
+    B = \max_j \left( \sum_i |w_{ij}|\, X_{\max} + |b_j| + (n_{\mathrm{in}} + 1)\,\tfrac{\mathrm{LSB}}{2} \right)
+    $$
+
+    This gives <Num k="bound_enc" /> for the encoder and <Num k="bound_dec" /> for the decoder. In the HLS schedule, `DP_cal`'s encoder forms a serial chain of <Num k="dpcal_add_depth" /> additions, compared with <Num k="boundacc_add_depth" /> with bounded accumulators.
+
+  </Details>
+</div>

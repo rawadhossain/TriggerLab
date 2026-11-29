@@ -1,9 +1,9 @@
 """Longest dependency path of 'add' operations in the HLS dense-module schedules (Phase 7, D32 evidence).
 
-Reads the committed Vitis HLS verbose schedule reports results/phase7/sched/<run>/dense_latency_*.verbose.sched.rpt
+Reads the committed Vitis HLS verbose schedule reports results/robustness_study/sched/<run>/dense_latency_*.verbose.sched.rpt
 and prints, per run and dense module, the number of add operations, the longest chain of dependent adds (through
 any intermediate operation, e.g. the saturation selects) and the number of FSM states.
-Run: python -m l1trig.robust.add_depth results/phase7/sched
+Run: python -m l1trig.robust.add_depth results/robustness_study/sched
 """
 
 import argparse

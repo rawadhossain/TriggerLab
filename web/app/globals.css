@@ -12,7 +12,8 @@
   --float: #8a8984;
   --fixed: #0067a3;
   --warn: #b84f00;
-  --band: #e9eef3;
+  --ok: #1f7a53;
+  --band: #e2e9f1;
   --rule: rgb(26 26 26 / 0.1);
   --rule-strong: rgb(26 26 26 / 0.4);
   color-scheme: light;
@@ -28,7 +29,8 @@
     --float: #7d7c78;
     --fixed: #56b4e9;
     --warn: #f0884a;
-    --band: #1d2733;
+    --ok: #52c48c;
+    --band: #25334a;
     --rule: rgb(236 235 231 / 0.1);
     --rule-strong: rgb(236 235 231 / 0.4);
     color-scheme: dark;
@@ -44,7 +46,8 @@
   --float: #7d7c78;
   --fixed: #56b4e9;
   --warn: #f0884a;
-  --band: #1d2733;
+  --ok: #52c48c;
+  --band: #25334a;
   --rule: rgb(236 235 231 / 0.1);
   --rule-strong: rgb(236 235 231 / 0.4);
   color-scheme: dark;
@@ -59,6 +62,7 @@
   --color-float: var(--float);
   --color-fixed: var(--fixed);
   --color-warn: var(--warn);
+  --color-ok: var(--ok);
   --color-band: var(--band);
   --color-rule: var(--rule);
   --font-serif: var(--font-newsreader), Georgia, serif;
@@ -127,8 +131,27 @@ a:hover {
 }
 
 .full {
-  max-width: 1040px;
+  max-width: 1120px;
   margin-inline: auto;
+}
+
+/* Editorial two-column act layout: reading column alongside a visual stage on desktop. */
+.act-grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .act-grid {
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    align-items: start;
+    gap: 3.5rem;
+  }
+
+  .act-sticky {
+    position: sticky;
+    top: 3.5rem;
+  }
 }
 
 /* Prose rendered from MDX. */
@@ -227,13 +250,24 @@ a:hover {
 
 /* Section rhythm: 96 px between sections, 64 on phones. */
 .section {
-  padding-block: 64px 0;
+  padding-block: 48px 0;
 }
 
 @media (min-width: 768px) {
   .section {
-    padding-block: 96px 0;
+    padding-block: 64px 0;
   }
+}
+
+/* A Details panel belongs to the figure above it. */
+figure + details.details {
+  margin-top: -16px;
+}
+
+/* Consecutive panels share one rule. */
+details.details + details.details {
+  margin-top: -24px;
+  border-top: 0;
 }
 
 .num {

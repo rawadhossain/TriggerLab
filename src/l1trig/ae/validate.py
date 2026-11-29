@@ -1,6 +1,6 @@
 """Compare our float AE scores with upstream's precomputed Trigger_food score02 arrays.
 
-Run: python -m l1trig.ae.validate configs/phase1a_float_ae.yaml
+Run: python -m l1trig.ae.validate configs/float_model.yaml
 """
 
 import argparse
@@ -70,7 +70,7 @@ def _assert_equal(name, ours, theirs):
 def compare(cfg, bkg, weights_path=None):
     """Return {array: {"ours": scores, "theirs": scores, "paired": bool, "note": str}}.
 
-    weights_path defaults to the reference model results/phase1a/ae_{bkg}.npz.
+    weights_path defaults to the reference model results/float_model/ae_{bkg}.npz.
     """
     vcfg = cfg["validation"][bkg]
     weights = load_weights(weights_path or Path(cfg["out_dir"]) / f"ae_{bkg}.npz")

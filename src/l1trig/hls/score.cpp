@@ -1,5 +1,5 @@
 // Score stage: SSE = saturating sum over 25 features of (x - xhat)^2, in ap_fixed types.
-// Types come from configs/phase1b_hls.yaml as -D macros (see l1trig.hls.score.build).
+// Types come from configs/precision_study_hls.yaml as -D macros (see l1trig.hls.score.build).
 #include "ap_fixed.h"
 
 #ifndef INPUT_T

@@ -1,6 +1,6 @@
 """Check the C++ engine against Phase 2 (exact) and time the Python path (l1trig env).
 
-Run: python -m l1trig.root.check configs/phase3_root.yaml
+Run: python -m l1trig.root.check configs/cpp_engine.yaml
 """
 
 import argparse
@@ -110,7 +110,7 @@ def main():
     (res_dir / "check_summary.json").write_text(json.dumps(summary, indent=1))
     print(f"indices equal to conversion: {indices_equal}; all exact: {ok}", flush=True)
     if not ok:
-        print("mismatch: see results/phase3/check_summary.json")
+        print("mismatch: see results/cpp_engine/check_summary.json")
         sys.exit(1)
 
     py_t, fixed = python_timing(rcfg, arrays, idx, cfg["py_timing_dir"], rcfg["batch_size"])

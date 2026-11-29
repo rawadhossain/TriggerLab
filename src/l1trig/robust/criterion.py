@@ -1,8 +1,8 @@
-"""Phase 7 criterion (docs/PROTOCOL_phase7.md Section 7): TOST-style equivalence per model, variant, metric.
+"""Phase 7 criterion (docs/PROTOCOL_robustness_study.md Section 7): TOST-style equivalence per model, variant, metric.
 
-Reads build/phase7/resample/<model>.npz; writes criterion.csv, summary_over_models.csv, jaccard.csv,
-forest_dcal.png and forest_controls.png in results/phase7.
-Run: python -m l1trig.robust.criterion configs/phase7_stats.yaml
+Reads build/robustness_study/resample/<model>.npz; writes criterion.csv, summary_over_models.csv, jaccard.csv,
+forest_dcal.png and forest_controls.png in results/robustness_study.
+Run: python -m l1trig.robust.criterion configs/robustness_study_stats.yaml
 """
 
 import argparse

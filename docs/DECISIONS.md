@@ -3,6 +3,21 @@
 Newest at the bottom. Each entry: date, decision, reason, and what it replaces (if anything).
 Agents: read this before proposing a change of direction.
 
+Stage names (2026-11-29). The entries below keep the old phase numbers and paths. Current names,
+and identifier meanings, are in `docs/NAMING.md`.
+
+| Formerly | Stage |
+|---|---|
+| Phase 0 (0A, 0B, 0C) | data_and_baseline |
+| Phase 1A | float_model |
+| Phase 1B | precision_study |
+| Phase 2 (2b) | adaptive_replay |
+| Phase 3 | cpp_engine |
+| Phase 4 | integer_emulation |
+| Phase 5 (5A, 5B) | hardware_flow |
+| Phase 6 | write_up (no code or results) |
+| Phase 7 | robustness_study |
+
 ## 2026-11-28
 
 **D1. Research question.** Study fixed-point (FPGA arithmetic) effects on an adaptive

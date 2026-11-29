@@ -6,7 +6,7 @@ find_package(ROOT REQUIRED COMPONENTS ROOTDataFrame ROOTNTuple)
 set(REPO_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 set(FIRMWARE_DIR ${REPO_DIR}/build/hls/design_points/realdata_DP_main/firmware
     CACHE PATH "hls4ml-generated firmware of the DP_main design point")
-set(TYPES_JSON ${REPO_DIR}/results/phase1b/design_points_types.json
+set(TYPES_JSON ${REPO_DIR}/results/precision_study/design_points_types.json
     CACHE FILEPATH "resolved design-point types (Phase 1B)")
 
 # score-stage types come from the design-point results, not typed by hand

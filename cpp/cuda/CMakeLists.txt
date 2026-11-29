@@ -5,12 +5,12 @@ option(WITH_CUDA "build the GPU executable" ON)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(REPO_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
-set(PHASE4_CONFIG ${REPO_DIR}/configs/phase4_cuda.yaml CACHE FILEPATH "Phase 4 config (variants, sources)")
+set(EMULATION_CONFIG ${REPO_DIR}/configs/integer_emulation.yaml CACHE FILEPATH "Phase 4 config (variants, sources)")
 set(GEN_DIR ${CMAKE_BINARY_DIR}/generated)
 
 # types and weight literals are generated from the firmware and result JSONs, not typed by hand
 execute_process(
-  COMMAND ${Python3_EXECUTABLE} ${REPO_DIR}/src/l1trig/cuda/gen_header.py ${PHASE4_CONFIG} ${GEN_DIR}/variants.h
+  COMMAND ${Python3_EXECUTABLE} ${REPO_DIR}/src/l1trig/cuda/gen_header.py ${EMULATION_CONFIG} ${GEN_DIR}/variants.h
   WORKING_DIRECTORY ${REPO_DIR} RESULT_VARIABLE gen_rc)
 if(NOT gen_rc EQUAL 0)
   message(FATAL_ERROR "gen_header.py failed")

@@ -1,7 +1,7 @@
 """Phase 7 Step 2a: every variant for every model through the hls4ml C-sim path, reference validation,
-point estimates (no resampling). docs/PROTOCOL_phase7.md, amendment 1.
+point estimates (no resampling). docs/PROTOCOL_robustness_study.md, amendment 1.
 
-Run: python -m l1trig.robust.run_variants configs/phase7_variants.yaml
+Run: python -m l1trig.robust.run_variants configs/robustness_study_variants.yaml
 """
 
 import argparse
@@ -70,12 +70,12 @@ def validate_reference(cfg, base, arrays, fscore, scores, nets, wr):
     q = cfg["threshold_percentile"]
     res = {}
     # oracle integer bits from this run's profile == Phase 1B ranges.json
-    phase1b_bits = profiled_bits(rc["ranges"], wr, cfg["model"])
+    oracle_bits = profiled_bits(rc["ranges"], wr, cfg["model"])
     ours = profiled_bits(Path(cfg["build_dir"]) / "ranges_ref.json", wr, cfg["model"])
-    res["oracle_bits_equal_ranges_json"] = phase1b_bits == ours
+    res["oracle_bits_equal_ranges_json"] = oracle_bits == ours
     # network output and scores vs Phase 1B cache, design_points.csv row and Phase 2 replay
     cached, _, _ = network_output(base, "realdata_DP_main", nets["DP_main_oracle"][0], arrays,
-                                  rc["phase1b_dp_cache_dir"], cfg["batch_size"])
+                                  rc["precision_study_dp_cache_dir"], cfg["batch_size"])
     res["oracle_xhat_equal_phase1b_cache"] = all(np.array_equal(nets["_xhat_DP_main_oracle"][p], cached[p]) for p in ARRAYS)
     thr = float(np.percentile(fscore["bkg"], q))
     row = metrics(fscore, scores["DP_main_oracle"], thr, q)
@@ -96,7 +96,7 @@ def validate_reference(cfg, base, arrays, fscore, scores, nets, wr):
     res["phase2_replay_mismatches"] = bad
     # wide40 vs Phase 1B wide (<32,16>)
     wide = next(c for c in json.load(open(rc["sweep_configs"])) if c["name"] == "wide")
-    x32, _, _ = network_output(base, "wide", wide["network"], arrays, rc["phase1b_sweep_dir"], cfg["batch_size"])
+    x32, _, _ = network_output(base, "wide", wide["network"], arrays, rc["precision_study_sweep_dir"], cfg["batch_size"])
     s32, _, _ = run_scores(arrays, x32, wide["network"], wide["score"])
     res["wide40_xhat_equal_phase1b_wide"] = all(np.array_equal(nets["_xhat_wide40"][p], x32[p]) for p in ARRAYS)
     res["wide40_scores_equal_phase1b_wide"] = all(np.array_equal(scores["wide40"][p], s32[p]) for p in ARRAYS)
@@ -113,7 +113,7 @@ def main():
     cfg = yaml.safe_load(open(args.config))
     base = yaml.safe_load(open(cfg["base_config"]))
     rcfg = yaml.safe_load(open(cfg["replay_config"]))
-    p1a = yaml.safe_load(open(cfg["phase1a_config"]))
+    p1a = yaml.safe_load(open(cfg["float_model_config"]))
     q = cfg["threshold_percentile"]
     res_dir, scores_dir = Path(cfg["results_dir"]), Path(cfg["scores_dir"])
     res_dir.mkdir(parents=True, exist_ok=True)

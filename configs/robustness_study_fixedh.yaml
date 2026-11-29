@@ -1,0 +1,12 @@
+# Phase 7 Step 2a item 7: Phase 4 fixed.h CPU emulation (unchanged code) on one new seed's
+# DP_main_oracle (and DP_cal, to test the AP_SAT accumulator semantics). gen_header.py format.
+variants:
+  s5_DP_main_oracle:
+    firmware: build/robustness_study/hls/seed5_DP_main_oracle/firmware
+    score_types: {json: results/robustness_study/variant_types.json, path: [seed5, DP_main_oracle, score]}
+  s5_DP_cal:
+    firmware: build/robustness_study/hls/seed5_DP_cal/firmware
+    score_types: {json: results/robustness_study/variant_types.json, path: [seed5, DP_cal, score]}
+inputs_dir: build/synth/csim/inputs     # unmatched bkg / TT / AA (= sweep.load_events arrays)
+out_dir: build/robustness_study/fixedh
+scores: build/robustness_study/scores/seed5.npz

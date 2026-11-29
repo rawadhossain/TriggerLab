@@ -1,13 +1,20 @@
 import { Figure } from "@/components/Figure";
 import { ExactnessStepper } from "@/components/ExactnessStepper";
 
-Each path must give the same score, bit for bit. Every step below compares two implementations of the same computation, and every count of mismatches is zero. RTL co-simulation is the weak link: <Num k="cosim_vectors" /> selected vectors per run, not every event.
+<div className="mt-10 border-t border-rule pt-8">
+  <h3 className="mb-3 font-serif text-[22px] leading-7 font-medium text-text">Verification across software and hardware-design paths</h3>
+  <div className="mb-6 max-w-[44rem] text-[16px] leading-[26px] text-text-2">
 
-<Figure
-  n={3}
-  width="wide"
-  sources={["results/phase2/sanity_check.json", "results/phase3/check_summary.json", "results/phase4/check_summary.json", "results/phase5/csim_summary.json", "results/phase5/cosim_summary.json", "results/phase7/dpcal_hw.csv"]}
-  caption={<>The exactness chain. Steps up to HLS C-simulation cover all events. The co-simulation vectors are the highest-scoring background events, saturated-jet events and random events.</>}
->
-  <ExactnessStepper />
-</Figure>
+Every implementation must compute identical score bits. All software replays, integer emulation checks, and HLS C-simulations cover the full datasets (up to 4,998,652 events) with zero mismatches. Separately, Verilog RTL co-simulation checks <Num k="cosim_vectors" /> selected test vectors per run (500 top-score background events, 500 saturated-jet events, and 1,000 random events) with zero mismatches.
+
+  </div>
+
+  <Figure
+    n={7}
+    width="wide"
+    sources={["results/adaptive_replay/sanity_check.json", "results/cpp_engine/check_summary.json", "results/integer_emulation/check_summary.json", "results/hardware_flow/csim_summary.json", "results/hardware_flow/cosim_summary.json", "results/robustness_study/dpcal_hw.csv"]}
+    caption={<><strong className="font-medium text-text">Validation pipeline across implementations.</strong> Select any verification question to see what was compared and why it matters. Full-event coverage extends through HLS C-simulation (4,998,652 events); RTL co-simulation verifies <Num k="cosim_vectors" /> selected vectors per run.</>}
+  >
+    <ExactnessStepper />
+  </Figure>
+</div>

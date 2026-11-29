@@ -1,6 +1,6 @@
 """Replay upstream's real-data AD trigger (constant menu + PD controller) with float and fixed scores.
 
-Run: python -m l1trig.control.replay configs/phase2_replay.yaml
+Run: python -m l1trig.control.replay configs/adaptive_replay.yaml
 """
 
 import argparse

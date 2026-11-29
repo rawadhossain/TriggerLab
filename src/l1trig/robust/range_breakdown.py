@@ -1,6 +1,6 @@
 """Max |value| per tensor for the existing models, separately on training, background stream, TT and AA.
 
-Run: python -m l1trig.robust.range_breakdown configs/phase7_ranges.yaml
+Run: python -m l1trig.robust.range_breakdown configs/robustness_study_ranges.yaml
 """
 
 import argparse
@@ -20,7 +20,7 @@ def main():
     ap.add_argument("config")
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config))
-    p1a = yaml.safe_load(open(cfg["phase1a_config"]))
+    p1a = yaml.safe_load(open(cfg["float_model_config"]))
     arrays, _, _ = load_events(yaml.safe_load(open(cfg["base_config"])), cfg["model"])
     jets, _, npv = read_data(p1a["train_files"][cfg["model"]])
     datasets = {"train": to_X(jets, npv), "bkg_stream": arrays["bkg"], "tt": arrays["tt"], "aa": arrays["aa"]}

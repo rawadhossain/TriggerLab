@@ -1,14 +1,14 @@
 import hardware from "@/public/data/hardware.json";
 import boundacc from "@/public/data/boundacc.json";
 
-type Col<T> = { head: string; cell: (r: T) => React.ReactNode; align?: "left" | "right" };
+export type Col<T> = { head: string; cell: (r: T) => React.ReactNode; align?: "left" | "right" };
 
 /** ns as REPORT prints it: whole numbers without decimals, otherwise one decimal (52.782 -> 52.8). */
 function ns(v: number): string {
   return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
 
-function Table<T>({ caption, cols, rows, rowKey }: { caption: string; cols: Col<T>[]; rows: T[]; rowKey: (r: T) => string }) {
+export function Table<T>({ caption, cols, rows, rowKey }: { caption: string; cols: Col<T>[]; rows: T[]; rowKey: (r: T) => string }) {
   return (
     <>
       {/* Phones: one block per row, so no column is hidden behind a horizontal scroll. */}
@@ -63,7 +63,7 @@ export function TreeHardwareTable() {
     if (!r) throw new Error(`hardware.json: no run ${id}`);
     return r;
   });
-  const name = (r: Run) => `${r.point === "wide" ? "wide (reference)" : r.point}, ${r.score_stage}`;
+  const name = (r: Run) => `${r.point === "wide" ? "wide (high-precision control)" : r.point}, ${r.score_stage}`;
   return (
     <Table<Run>
       caption="Latency and resources of trigger_top, sequential and tree score stage"
@@ -72,10 +72,10 @@ export function TreeHardwareTable() {
       cols={[
         { head: "Run", align: "left", cell: (r) => <span>{name(r)}</span> },
         { head: "Clock [ns]", cell: (r) => r.clock_ns },
-        { head: "Latency [cycles / ns]", cell: (r) => `${r.latency_cycles} / ${ns(r.latency_ns)}` },
+        { head: "Total latency [cycles / ns]", cell: (r) => `${r.latency_cycles} / ${ns(r.latency_ns)}` },
         { head: "Score stage [cycles]", cell: (r) => r.score_cycles },
-        { head: "LUT / FF / DSP", cell: (r) => `${r.synth_lut} / ${r.synth_ff} / ${r.synth_dsp}` },
-        { head: "WNS [ns] / Fmax [MHz]", cell: (r) => (r.route_wns_ns == null ? "synth only" : `${r.route_wns_ns} / ${r.route_fmax_mhz}`) },
+        { head: "Resources (LUT / FF / DSP)", cell: (r) => `${r.synth_lut} / ${r.synth_ff} / ${r.synth_dsp}` },
+        { head: "Timing margin WNS [ns] / Fmax [MHz]", cell: (r) => (r.route_wns_ns == null ? "synth only" : `${r.route_wns_ns} / ${r.route_fmax_mhz}`) },
       ]}
     />
   );
@@ -84,9 +84,9 @@ export function TreeHardwareTable() {
 type BRun = (typeof boundacc.runs)[number];
 const B_ORDER = ["DP_main", "DP_cal_ref", "DP_cal_boundacc", "DP_cal_wrapall"];
 const B_NAME: Record<string, string> = {
-  DP_main: "DP_main",
-  DP_cal_ref: "DP_cal",
-  DP_cal_boundacc: "DP_cal_boundacc",
+  DP_main: "DP_main (reference design)",
+  DP_cal_ref: "DP_cal (calibrated, training-sized)",
+  DP_cal_boundacc: "DP_cal_boundacc (bounded accumulators)",
   DP_cal_wrapall: "DP_cal_wrapall (ablation, not a safe design)",
 };
 
@@ -103,10 +103,10 @@ export function BoundaccTable() {
       rows={rows}
       cols={[
         { head: "Design point", align: "left", cell: (r) => <span className={r.point === "DP_cal_wrapall" ? "text-text-2" : ""}>{B_NAME[r.point]}</span> },
-        { head: "Network [cycles]", cell: (r) => r.network_latency_cycles },
-        { head: "Latency [cycles / ns]", cell: (r) => `${r.latency_cycles} / ${ns(r.latency_ns)}` },
-        { head: "LUT / FF / DSP", cell: (r) => `${r.synth_LUT} / ${r.synth_FF} / ${r.synth_DSP}` },
-        { head: "WNS [ns] / Fmax [MHz]", cell: (r) => (r.route_WNS_ns == null ? "synth only" : `${r.route_WNS_ns} / ${r.route_fmax_mhz}`) },
+        { head: "Network latency [cycles]", cell: (r) => r.network_latency_cycles },
+        { head: "Total latency [cycles / ns]", cell: (r) => `${r.latency_cycles} / ${ns(r.latency_ns)}` },
+        { head: "Resources (LUT / FF / DSP)", cell: (r) => `${r.synth_LUT} / ${r.synth_FF} / ${r.synth_DSP}` },
+        { head: "Timing margin WNS [ns] / Fmax [MHz]", cell: (r) => (r.route_WNS_ns == null ? "synth only" : `${r.route_WNS_ns} / ${r.route_fmax_mhz}`) },
       ]}
     />
   );

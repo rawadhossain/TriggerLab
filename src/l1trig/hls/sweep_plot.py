@@ -1,6 +1,6 @@
 """Plot matched-rate efficiency deltas and flips vs fractional bits (axes A, B, D) from sweep.csv.
 
-Run: python -m l1trig.hls.sweep_plot configs/phase1b_sweep.yaml
+Run: python -m l1trig.hls.sweep_plot configs/precision_study_sweep.yaml
 """
 
 import argparse
@@ -33,7 +33,7 @@ def main():
     ap.add_argument("config")
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config))
-    rows = list(csv.DictReader(open("results/phase1b/sweep.csv")))
+    rows = list(csv.DictReader(open("results/precision_study/sweep.csv")))
     band = seed_band(cfg["seed_spread"])
 
     fig = plt.figure(figsize=(15, 8))
@@ -59,8 +59,8 @@ def main():
         axf.set_ylabel("flips vs float (all arrays)")
     fig.suptitle("Bit-width sweep, reference real-data AE (seed band is NPV-matched TT/AA; sweep uses unmatched samples)")
     fig.tight_layout()
-    fig.savefig("results/phase1b/sweep.png", dpi=120)
-    print("wrote results/phase1b/sweep.png")
+    fig.savefig("results/precision_study/sweep.png", dpi=120)
+    print("wrote results/precision_study/sweep.png")
 
 
 if __name__ == "__main__":

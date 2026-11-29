@@ -1,6 +1,6 @@
 """Write the real-data stream (bkg + NPV-matched TT/AA model inputs) as one RNTuple (l1root env).
 
-Run: python -m l1trig.root.convert configs/phase3_root.yaml
+Run: python -m l1trig.root.convert configs/cpp_engine.yaml
 """
 
 import argparse

@@ -4,7 +4,7 @@
 3b: trigger_top SSE (g++ C-sim of the HLS sources) == Phase 4 fixed.h CPU emulation, and
     == Phase 1B Python score (cached network + ctypes score stage), all events; tree runs (D25)
     also == the sequential trigger_top of the same point.
-Run: python -m l1trig.synth.csim configs/phase5_synth.yaml
+Run: python -m l1trig.synth.csim configs/hardware_flow.yaml
 """
 
 import argparse
@@ -44,7 +44,7 @@ def check_network(cfg, base, arrays, lead_pt, n_sat):
                 output_dir=str(Path(c["build_dir"]) / f"vitis_network_{point}"))
     _, model = build_hls_model(hcfg)
     vivado, _, _ = network_output(base, f"realdata_{point}", net, arrays,
-                                  Path(c["phase1b_cache_dirs"]["design_points"]), c["batch_size"])
+                                  Path(c["precision_study_cache_dirs"]["design_points"]), c["batch_size"])
     out = {}
     for p in ARRAYS:
         X = arrays[p]
@@ -73,9 +73,9 @@ def python_reference(cfg, base, point, arrays):
     net, score = point_types(cfg, point)
     if point in yaml.safe_load(open(cfg["design_points_config"]))["points"]:
         xhat, _, _ = network_output(base, f"realdata_{point}", net, arrays,
-                                    Path(c["phase1b_cache_dirs"]["design_points"]), c["batch_size"])
+                                    Path(c["precision_study_cache_dirs"]["design_points"]), c["batch_size"])
     else:  # wide and SSE_wrap14 use the sweep's wide network
-        xhat, _, _ = network_output(base, "wide", net, arrays, Path(c["phase1b_cache_dirs"]["sweep"]),
+        xhat, _, _ = network_output(base, "wide", net, arrays, Path(c["precision_study_cache_dirs"]["sweep"]),
                                     c["batch_size"])
     st = {k: score[k] for k in ("diff_t", "sq_t", "sse_t")}
     fixed, _, _ = run_scores(arrays, xhat, net, st)

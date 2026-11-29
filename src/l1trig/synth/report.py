@@ -1,7 +1,7 @@
-"""Summarise the HLS C-synthesis report copied back from Ubuntu-24.04 into results/phase5.
+"""Summarise the HLS C-synthesis report copied back from Ubuntu-24.04 into results/hardware_flow.
 
-Run: python -m l1trig.synth.report configs/phase5_smoke.yaml   (smoke: smoke_csynth.*)
-     python -m l1trig.synth.report configs/phase5_synth.yaml   (Phase 5A/B: synth_summary.csv,
+Run: python -m l1trig.synth.report configs/hardware_flow_smoke.yaml   (smoke: smoke_csynth.*)
+     python -m l1trig.synth.report configs/hardware_flow.yaml   (Phase 5A/B: synth_summary.csv,
                                                                 vivado_summary.csv)
 """
 
@@ -56,7 +56,7 @@ def to_ns(text):
 
 
 def summary_csv(cfg):
-    """One row per synthesised (point, clock) -> results/phase5/synth_summary.csv."""
+    """One row per synthesised (point, clock) -> results/hardware_flow/synth_summary.csv."""
     from l1trig.synth.project import run_name
 
     csim = json.load(open(Path(cfg["results_dir"]) / "csim_summary.json"))["trigger_top"]
@@ -153,7 +153,7 @@ def vivado_hier_csv(cfg):
 
 
 def vivado_csv(cfg):
-    """Post-synthesis (and post-route where run) numbers -> results/phase5/vivado_summary.csv."""
+    """Post-synthesis (and post-route where run) numbers -> results/hardware_flow/vivado_summary.csv."""
     from l1trig.synth.project import run_name
 
     rows = []

@@ -1,9 +1,9 @@
 # Phase 1B design points: full fixed-point configs (network + score stage) vs the float score.
 # Integer bits = profiled (ranges.json group + weight profile) + guard_bits on every network
 # tensor; accum = guarded result + 1. Network overflow AP_WRAP; score stage AP_SAT.
-base_config: configs/phase1b_hls.yaml     # hls4ml settings, event files (weights overridden per model)
-sweep_config: configs/phase1b_sweep.yaml  # wide types and the sweep cache (SSE wrap demo, axis E)
-ranges: results/phase1a/ranges.json
+base_config: configs/precision_study_hls.yaml     # hls4ml settings, event files (weights overridden per model)
+sweep_config: configs/precision_study_sweep.yaml  # wide types and the sweep cache (SSE wrap demo, axis E)
+ranges: results/float_model/ranges.json
 out_dir: build/hls/design_points          # hls4ml projects + cached network outputs
 batch_size: 200000
 threshold_percentile: 99.75
@@ -19,8 +19,8 @@ points:
 score_stage: {F: 4, diff_guard_bits: 1, cap_log2: 14, overflow: AP_SAT}
 
 models:
-  realdata: {weights: results/phase1a/ae_realdata.npz, points: [DP_main, DP_inF2, DP_narrow, DP_main_TRN]}
-  mc:       {weights: results/phase1a/ae_mc.npz, points: [DP_main]}
+  realdata: {weights: results/float_model/ae_realdata.npz, points: [DP_main, DP_inF2, DP_narrow, DP_main_TRN]}
+  mc:       {weights: results/float_model/ae_mc.npz, points: [DP_main]}
 
 # realdata, wide network (sweep cache), score stage as the sweep's D_cap rows but SSE AP_WRAP
 sse_wrap_demo: {F: 4, cap_log2: [14, 16]}

@@ -1,11 +1,11 @@
-import forest from "@/public/data/phase7_forest.json";
+import forest from "@/public/data/robustness_forest.json";
 
-/** Section 9: order of the pre-registered steps (docs/PROTOCOL_phase7.md, DECISIONS D27-D29). */
+/** Section 9: order of the pre-registered steps (docs/PROTOCOL_robustness_study.md, DECISIONS D27-D29). */
 const STEPS = [
   { what: "Protocol fixed", detail: "hypothesis, models, metrics, criterion", ref: "D27" },
   { what: "Read-only checks", detail: "integer bits were sized on evaluation events", ref: "Step 1" },
   { what: "Amendment 1", detail: "tested recipe becomes DP_cal, sized on training data", ref: "before training" },
-  { what: "Five new models trained", detail: "torch seeds only; none dropped", ref: "D27" },
+  { what: "Five more models trained", detail: "new PyTorch seed variants; none dropped", ref: "D27" },
   { what: "Amendments 2 and 3", detail: "start cut and resampling scheme", ref: "before resampling" },
   { what: "Resampling", detail: `B = ${forest.resamples} per model and metric`, ref: "D29" },
   { what: "Verdict", detail: "H1 not supported", ref: "D29", warn: true },

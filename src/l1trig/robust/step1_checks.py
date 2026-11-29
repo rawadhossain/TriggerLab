@@ -1,8 +1,8 @@
-"""Phase 7 Step 1: read-only checks before any new model is trained (D27, docs/PROTOCOL_phase7.md).
+"""Phase 7 Step 1: read-only checks before any new model is trained (D27, docs/PROTOCOL_robustness_study.md).
 
-Reads existing code, results and caches; writes only results/phase7/step1_checks.json and a fresh
-hls4ml build under build/phase7/repro (check e).
-Run: python -m l1trig.robust.step1_checks configs/phase7_step1.yaml
+Reads existing code, results and caches; writes only results/robustness_study/step1_checks.json and a fresh
+hls4ml build under build/robustness_study/repro (check e).
+Run: python -m l1trig.robust.step1_checks configs/robustness_study_step1.yaml
 """
 
 import argparse
@@ -33,7 +33,7 @@ def ref(path, line, must_contain):
 
 
 def check_a(cfg):
-    p1a = yaml.safe_load(open(cfg["phase1a_config"]))
+    p1a = yaml.safe_load(open(cfg["float_model_config"]))
     return {
         "finding": "ranges.py profiles the integer bits on the EVALUATION files (cfg['validation']: the "
                    "Trigger_food data background stream + TT_1 + HToAATo4B), not on the training file; the "
@@ -51,7 +51,7 @@ def check_a(cfg):
 
 
 def check_b(cfg):
-    p1a = yaml.safe_load(open(cfg["phase1a_config"]))
+    p1a = yaml.safe_load(open(cfg["float_model_config"]))
     return {
         "finding": "Models differ only in the torch seed (weight initialisation and batch shuffling). The data "
                    "split (np seed + split_random_state) is the same for every model.",
@@ -69,7 +69,8 @@ def check_b(cfg):
 def check_c(cfg, fscores):
     q = cfg["threshold_percentile"]
     rcfg = yaml.safe_load(open(cfg["replay_config"]))
-    seed_rows = {(r["weights"], r["menu"]): r for r in csv.DictReader(open(cfg["phase2_seed_replay"]))}
+    # Match on file name: seed_replay.csv stores the weights paths from before the stage rename (docs/NAMING.md).
+    seed_rows = {(Path(r["weights"]).name, r["menu"]): r for r in csv.DictReader(open(cfg["adaptive_replay_seed_replay"]))}
     out = {"refs": [ref("src/l1trig/control/replay.py", 53, "cut = cut + kp * err + kd * (err - pre)"),
                     ref("src/l1trig/control/replay.py", 134, 'own = float(np.percentile(bkg[slice(*cfg["calib_window"])]'),
                     ref("third_party/Adaptive-ParticlePhysics-Triggers/controllers.py", 22, "Kp = 15"),
@@ -89,7 +90,7 @@ def check_c(cfg, fscores):
         target = cfg["wrap_cap_factor"] * 25 * float_cut
         log2_nearest = round(math.log2(target))
         lin_nearest = min((math.floor(math.log2(target)), math.ceil(math.log2(target))), key=lambda k: abs(2 ** k - target))
-        saved = seed_rows[(cfg["models"][name], "const_own")]["start_cut"]
+        saved = seed_rows[(Path(cfg["models"][name]).name, "const_own")]["start_cut"]
         out["models"][name] = {"float_cut_m": float_cut, "cut_m": cut_m, "cut_m_equals_phase2_seed_replay": cut_m == float(saved),
                                "Kp_m_rule_b": cfg["kp_ref"] * cut_m / cut_ref, "wrap_target_sse": target,
                                "wrap_cap_log2": log2_nearest, "wrap_cap_sse": 2 ** log2_nearest,
@@ -116,7 +117,7 @@ def max_abs_forward(X, w, batch):
 
 
 def check_d(cfg, weights, arrays, batch):
-    p1a = yaml.safe_load(open(cfg["phase1a_config"]))
+    p1a = yaml.safe_load(open(cfg["float_model_config"]))
     jets, _, npv = read_data(p1a["train_files"]["realdata"])
     X_train = to_X(jets, npv)
     X_eval = np.concatenate([arrays[p] for p in ARRAYS])
@@ -147,11 +148,11 @@ def check_e(cfg, base, arrays, fscore_ref):
     t0 = time.time()
     fresh, _, _ = network_output(base, "realdata_DP_main", net, arrays, cfg["repro_dir"], batch)  # new hls4ml build
     t_fresh = time.time() - t0
-    cached, _, _ = network_output(base, "realdata_DP_main", net, arrays, cfg["phase1b_dp_cache_dir"], batch)
+    cached, _, _ = network_output(base, "realdata_DP_main", net, arrays, cfg["precision_study_dp_cache_dir"], batch)
     st = {k: score[k] for k in ("diff_t", "sq_t", "sse_t")}
     fixed, _, _ = run_scores(arrays, fresh, net, st)
 
-    dp_row = next(r for r in csv.DictReader(open(cfg["phase1b_design_points_csv"]))
+    dp_row = next(r for r in csv.DictReader(open(cfg["precision_study_design_points_csv"]))
                   if r["model"] == cfg["model"] and r["name"] == "DP_main")
     thr = float(np.percentile(fscore_ref["bkg"], q))
     row = metrics(fscore_ref, fixed, thr, q)
@@ -159,7 +160,7 @@ def check_e(cfg, base, arrays, fscore_ref):
                     and float(dp_row[k]) != v}
 
     idx = dict(np.load(cfg["match_indices"]))
-    chunks = np.load(cfg["phase2_replay_chunks"])
+    chunks = np.load(cfg["adaptive_replay_chunks"])
     replay_diffs = []
     fruns, _ = run_menus(rcfg, fscore_ref, idx)
     druns, _ = run_menus(rcfg, fixed, idx, float(fruns["const_own"]["cuts"][0]))
@@ -201,7 +202,7 @@ def check_g(cfg, fscore, fixed, idx):
     t = cfg["timing"]
     rcfg = yaml.safe_load(open(cfg["replay_config"]))
     train_s = {name: sum(e["seconds"] for e in json.load(open(p))["history"]) for name, p in cfg["histories"].items()}
-    dp = list(csv.DictReader(open(cfg["phase1b_design_points_csv"])))
+    dp = list(csv.DictReader(open(cfg["precision_study_design_points_csv"])))
     rng = np.random.default_rng(0)
     variants = [fscore if i % 2 == 0 else fixed for i in range(t["n_variants"])]  # stand-ins with real sizes
     q = cfg["threshold_percentile"]

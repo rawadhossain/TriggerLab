@@ -1,6 +1,6 @@
 """Phase 1B design points (realdata + MC), SSE wrap demo and axis-E |float - fixed| re-rank.
 
-Run: python -m l1trig.hls.design_points configs/phase1b_design_points.yaml
+Run: python -m l1trig.hls.design_points configs/precision_study_design_points.yaml
 """
 
 import argparse
@@ -19,7 +19,7 @@ from l1trig.hls import score
 from l1trig.hls.sweep import (fx, load_events, metrics, network, network_output, profiled_bits, score_lib,
                               weight_ranges, width, worst_events)
 
-OUT_DIR = Path("results/phase1b")
+OUT_DIR = Path("results/precision_study")
 NETWORK_KEYS = ("x", "enc", "relu", "dec", "relu_1", "enc_w", "enc_b", "dec_w", "dec_b")
 # hls4ml typedef name in firmware/defines.h -> (layer, precision key)
 DEFINES = {"input_t": ("x", "result"), "layer2_t": ("enc", "result"), "layer3_t": ("relu", "result"),

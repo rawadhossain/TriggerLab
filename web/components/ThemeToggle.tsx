@@ -23,7 +23,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="mono inline-flex h-8 items-center gap-2 rounded-lg px-2 text-[12px] text-text-2 transition-colors duration-150 hover:text-text"
+      className="mono inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-[12px] text-text-2 transition-colors duration-150 hover:text-text md:min-h-8"
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
     >
       <span aria-hidden className="block h-3 w-3 rounded-full border border-current [background:linear-gradient(90deg,currentColor_50%,transparent_50%)]" />

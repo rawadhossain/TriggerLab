@@ -2,7 +2,7 @@
 
 Upstream saves rates (E2) but not the cut trajectory, so we replay its AD loop on
 Trigger_food_Data bkg_score02 and require the replayed rates to equal the saved E2 exactly.
-Run: python -m l1trig.hls.pd_thresholds configs/phase1b_hls.yaml
+Run: python -m l1trig.hls.pd_thresholds configs/precision_study_hls.yaml
 """
 
 import argparse
@@ -59,7 +59,7 @@ def main():
         "rough_rescaled_max_times_25": float(cuts.max() * scale * 25),
         "cuts": cuts.tolist(),
     }
-    path = Path("results/phase1b/pd_thresholds.json")
+    path = Path("results/precision_study/pd_thresholds.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1))
     print(f"replay matches saved E2 exactly over {len(cuts)} chunks")

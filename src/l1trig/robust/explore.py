@@ -1,9 +1,9 @@
-"""Phase 7 EXPLORATORY diagnostics (not part of H1; docs/PROTOCOL_phase7.md).
+"""Phase 7 EXPLORATORY diagnostics (not part of H1; docs/PROTOCOL_robustness_study.md).
 
 (a) Spearman over the 10 models: float_cut_m vs |dTT matched|, |rate shift|, 1 - Jaccard(bkg), for DP_cal and
     DP_TRN_cal, plus latent activity. (b) per-tensor-group diagnostic: from DP_cal, one group made wide at a time
     (seed7, seed1, seed2). (c) DP_cal NPV-binned and per-chunk deltas. (d) per-model float strength vs DP_cal verdict.
-Run: python -m l1trig.robust.explore configs/phase7_stats.yaml
+Run: python -m l1trig.robust.explore configs/robustness_study_stats.yaml
 """
 
 import argparse
@@ -172,7 +172,7 @@ def main():
     cfg = yaml.safe_load(open(args.config))
     vcfg = yaml.safe_load(open(cfg["variants_config"]))
     base = yaml.safe_load(open(vcfg["base_config"]))
-    p1a = yaml.safe_load(open(vcfg["phase1a_config"]))
+    p1a = yaml.safe_load(open(vcfg["float_model_config"]))
     res_dir = Path(cfg["results_dir"])
     part_a(cfg, res_dir)
     part_d(cfg, res_dir)

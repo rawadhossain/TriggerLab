@@ -1,6 +1,6 @@
 """Value ranges through the float AE, to size fixed-point types (reference models).
 
-Run: python -m l1trig.ae.ranges configs/phase1a_float_ae.yaml
+Run: python -m l1trig.ae.ranges configs/float_model.yaml
 """
 
 import argparse

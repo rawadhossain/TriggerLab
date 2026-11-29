@@ -1,0 +1,43 @@
+import { Figure } from "@/components/Figure";
+import { BitExplorer, NumberLine } from "@/components/FixedPoint";
+import { WrappedEvent } from "@/components/WrappedEvent";
+
+<div className="mt-10 border-t border-rule pt-8">
+  <h3 className="mb-4 font-serif text-[22px] leading-7 font-medium text-text">Inside fixed-point precision and overflow</h3>
+  <div className="mb-6 max-w-[42rem] text-[16px] leading-[26px] text-text-2">
+
+Explore how total bit width, integer bits, rounding (`AP_RND` vs `AP_TRN`), and overflow handling (`AP_SAT` vs `AP_WRAP`) alter binary storage and cause an extreme event score to wrap below threshold.
+
+  </div>
+
+  <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
+    <Figure
+      n={3}
+      width="full"
+      illustration
+      caption={<><strong className="font-medium text-text">Interactive fixed-point bit explorer.</strong> Browser illustration showing the binary cells, step size, and overflow state for any value. Presets load the score accumulators of the reference fixed-point design (<code>DP_main</code>) and the 14-bit wrapping control (<code>SSE_wrap14</code>).</>}
+    >
+      <BitExplorer />
+    </Figure>
+
+    <div className="flex flex-col gap-6">
+      <Figure
+        n={4}
+        width="full"
+        illustration
+        caption={<><strong className="font-medium text-text">Saturation versus wrapping on overflow.</strong> As a rising value crosses the unsigned ceiling, saturation (<code>AP_SAT</code>) clamps it at the maximum while wrapping (<code>AP_WRAP</code>) drops it back near zero.</>}
+      >
+        <NumberLine />
+      </Figure>
+
+      <Figure
+        n={5}
+        width="full"
+        sources={["results/precision_study/sse_wrap_demo.json"]}
+        caption={<><strong className="font-medium text-text">Real wrapped event from the static Phase 1B demonstration.</strong> High-precision network paired with a 14-bit wrapping score accumulator at a static matched threshold (separate from the 74-chunk PD replay above).</>}
+      >
+        <WrappedEvent />
+      </Figure>
+    </div>
+  </div>
+</div>

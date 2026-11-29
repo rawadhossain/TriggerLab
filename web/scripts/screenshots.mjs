@@ -26,12 +26,26 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 await mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch();
 const widths = (process.argv[2] ?? "390,1440").split(",").map(Number);
-for (const width of widths) {
+const PAGES = { home: "", sweep: "sweep/", engines: "engines/", robustness: "robustness/" };
+for (const [name, path] of Object.entries(PAGES)) for (const width of widths) {
   for (const scheme of ["light", "dark"]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme });
-    await page.goto(base, { waitUntil: "networkidle" });
+    await page.goto(base + path, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
-    const file = join(SHOTS, `page-${width}-${scheme}.png`);
+    if (width < 500 && scheme === "light") {
+      // Layout checks for phones: horizontal overflow and touch targets under 44 px.
+      const report = await page.evaluate(() => {
+        const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        const small = [...document.querySelectorAll("a, button, input, select, summary")]
+          .filter((el) => el.offsetParent !== null && !el.closest(".sr-only"))
+          .map((el) => ({ el, r: el.getBoundingClientRect() }))
+          .filter(({ el, r }) => r.height < 44 && !(el.tagName === "A" && el.closest("p, li, figcaption, td")))
+          .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+        return { over, small };
+      });
+      console.log(`${name} @${width}: horizontal overflow ${report.over}px; small targets: ${report.small.length ? report.small.join("; ") : "none"}`);
+    }
+    const file = join(SHOTS, `${name}-${width}-${scheme}.png`);
     await page.screenshot({ path: file, fullPage: true });
     console.log(file);
     if (process.argv.includes("--segments")) {
@@ -39,7 +53,7 @@ for (const width of widths) {
       const total = await page.evaluate(() => document.documentElement.scrollHeight);
       const h = 900;
       for (let y = 0, k = 0; y < total; y += h, k++) {
-        await page.screenshot({ path: join(SHOTS, `seg-${width}-${scheme}-${String(k).padStart(2, "0")}.png`), fullPage: true, clip: { x: 0, y, width, height: Math.min(h, total - y) } });
+        await page.screenshot({ path: join(SHOTS, `seg-${name}-${width}-${scheme}-${String(k).padStart(2, "0")}.png`), fullPage: true, clip: { x: 0, y, width, height: Math.min(h, total - y) } });
       }
     }
     await page.close();

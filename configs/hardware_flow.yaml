@@ -1,10 +1,10 @@
 # Phase 5A/5B (D24, D25): full trigger (hls4ml network + score stage, top trigger_top) for every design
 # point, C-sim equality checks, then C synthesis only (no vsynth, no cosim) in Ubuntu-24.04 (D21).
-base_config: configs/phase1b_hls.yaml               # weights path, io_type, strategy, reuse factor
-design_points_config: configs/phase1b_design_points.yaml
-sweep_configs: results/phase1b/sweep_configs.json   # "wide" network + score types
-sse_wrap_demo: results/phase1b/sse_wrap_demo.json   # SSE_wrap14 score types
-ranges: results/phase1a/ranges.json
+base_config: configs/precision_study_hls.yaml               # weights path, io_type, strategy, reuse factor
+design_points_config: configs/precision_study_design_points.yaml
+sweep_configs: results/precision_study/sweep_configs.json   # "wide" network + score types
+sse_wrap_demo: results/precision_study/sse_wrap_demo.json   # SSE_wrap14 score types
+ranges: results/float_model/ranges.json
 model: realdata
 
 backend: Vitis
@@ -34,7 +34,7 @@ csim:
   build_dir: build/synth/csim                 # dumped inputs, g++ C-sim builds and outputs
   fixed_h_exe: build/cuda/build/score_cpu     # Phase 4 CPU emulation (fixed.h), unchanged
   fixed_h_points: [DP_main, DP_main_TRN, SSE_wrap14]
-  phase1b_cache_dirs: {design_points: build/hls/design_points, sweep: build/hls/sweep}
+  precision_study_cache_dirs: {design_points: build/hls/design_points, sweep: build/hls/sweep}
   network_check_point: DP_main                # check 3a: Vitis vs Vivado backend network output
   batch_size: 200000
 
@@ -59,4 +59,4 @@ cosim:           # Phase 5B RTL co-simulation (xsim)
   seed: 20251208
   build_dir: build/synth/cosim
 
-results_dir: results/phase5
+results_dir: results/hardware_flow

@@ -1,7 +1,7 @@
 """Per Phase 5 run: LUT (HLS estimate vs Vivado post-synthesis) and latency (HLS estimate vs RTL
 co-simulation), each point's sequential and tree runs side by side.
 
-Run: python -m l1trig.synth.plot configs/phase5_synth.yaml
+Run: python -m l1trig.synth.plot configs/hardware_flow.yaml
 """
 
 import argparse

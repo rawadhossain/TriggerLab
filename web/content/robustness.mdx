@@ -3,32 +3,35 @@ import { Details } from "@/components/Details";
 import { ForestPlot } from "@/components/ForestPlot";
 import { PreregTimeline } from "@/components/PreregTimeline";
 
-Before training five more models (ten in all), we fixed the test: each model's quantisation effect must sit inside its own calibration noise on all seven metrics. **H1 is not supported.** The recipe is equivalent to float within calibration uncertainty in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> models; seed2 fails clearly, and seed3 and seed8 fail one metric narrowly.
+To test whether the fixed-point recipe holds beyond one model, we evaluated **ten trained models** built with the identical pipeline and different PyTorch random initialisation seeds (the reference model `ref` plus nine additional seed variants, `seed1`–`seed9`). Before training the five new models (`seed5`–`seed9`), we pre-registered hypothesis `H1`: that the calibrated, training-sized fixed-point design (`DP_cal`) would stay equivalent to float within each model's own background-calibration uncertainty (`±sigma_cal`) on all seven trigger checks.
+
+**H1 is not supported.** `DP_cal` passes all seven checks in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> trained models (`ref`, `seed1`, `seed4`, `seed5`, `seed6`, `seed7`, `seed9`). Because `H1` required every model to pass all seven checks, failures in `seed2` (6 of 7 checks) and narrow failures in `seed3` and `seed8` (matched-rate `AA` only) falsify `H1`.
 
 <Figure
-  n={8}
+  n={11}
   width="full"
-  sources={["docs/PROTOCOL_phase7.md", "docs/DECISIONS.md"]}
-  caption={<>Order of the pre-registered steps. Every amendment was dated before the step it affects.</>}
->
-  <PreregTimeline />
-</Figure>
-
-<Figure
-  n={9}
-  width="full"
-  sources={["results/phase7/criterion.csv", "results/phase7/criterion_summary.json"]}
-  caption={<>Paired effect of quantisation per model (variant minus float, same events): 90 % CI from joint resampling, against that model's calibration noise. A check passes if the CI lies inside the band.</>}
+  sources={["results/robustness_study/criterion.csv", "results/robustness_study/criterion_summary.json"]}
+  caption={<><strong className="font-medium text-text">Equivalence checks across ten trained models.</strong> Paired difference (<code>variant − float</code> on identical events) with its 90 % bootstrap confidence interval (<code>CI</code>) plotted against each model&apos;s calibration-noise margin (<code>±sigma_cal</code>, shaded band). A check passes when the entire 90 % CI lies inside the band; hover or tap any row for exact numbers. High-precision control <code>wide40</code> passes 10/10 models and wrapping control <code>wrap14</code> fails 10/10.</>}
 >
   <ForestPlot />
 </Figure>
 
-<Details summary="The failures, and the margin">
+<Details summary="Technical details: the seven checks, PD configurations, and failure breakdown">
 
-seed2 fails <Num k="p7_seed2_failing_metrics" /> of seven metrics; its matched-rate dTT is <Num k="p7_seed2_tt_matched_pp" /> pp, CI [<Num k="p7_seed2_tt_ci_lo" />, <Num k="p7_seed2_tt_ci_hi" />], far outside ±<Num k="p7_seed2_tt_sigma_cal" />. seed3 and seed8 fail matched AA only (<Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp against margins of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" />); a conjunction of seventy checks can produce such failures even for effects near the margin.
-
-The controls behaved as required: wide40 passed all metrics in all <Num k="p7_wide40_passing" /> models, and both wrap controls failed in every model. The margin sigma_cal comes from <Num k="p7_resamples" /> background-only resamples; it is estimated from data and then treated as fixed.
-
-The pattern that lower-score-scale models show larger effects is exploratory and confounded with latent usage.
+- **Seven checks per model (70 checks total):** (1) background rate at the float calibration threshold; (2–3) matched-rate `TT` and `AA` signal efficiency shifts (`dTT`, `dAA`); (4–5) cumulative `TT` and `AA` shifts under the **fixed-gain PD controller** (`PD(a)`, $K_p = 15$); and (6–7) cumulative `TT` and `AA` shifts under the **scale-adjusted-gain PD controller** (`PD(b)`, $K_{p,m} = 15 \times \mathrm{cut}_m / \mathrm{cut}_{\mathrm{ref}}$).
+- **Criterion:** `sigma_cal` is the standard deviation over <Num k="p7_resamples" /> background-only bootstrap resamples (treated as fixed); the 90 % `CI` comes from <Num k="p7_resamples" /> paired resamples across background and signal.
+- **Failures:** `seed2` fails <Num k="p7_seed2_failing_metrics" /> of 7 checks (matched-rate `dTT` is <Num k="p7_seed2_tt_matched_pp" /> pp, 90 % CI [<Num k="p7_seed2_tt_ci_lo" />, <Num k="p7_seed2_tt_ci_hi" />], outside `±`<Num k="p7_seed2_tt_sigma_cal" />). `seed3` and `seed8` fail matched-rate `AA` only (<Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp against margins of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" /> pp).
+- **Controls:** `wide40` passed all checks in all <Num k="p7_wide40_passing" /> models; `wrap14` and `wrap_m` failed in every model.
 
 </Details>
+
+<Figure
+  n={12}
+  width="full"
+  sources={["docs/PROTOCOL_robustness_study.md", "docs/DECISIONS.md"]}
+  caption={<><strong className="font-medium text-text">Pre-registered protocol timeline.</strong> Order of fixed decisions and dated amendments prior to training the five new models and running bootstrap resampling.</>}
+>
+  <PreregTimeline />
+</Figure>
+
+Post-hoc exploratory diagnostics (examining why models with lower float thresholds show larger `DP_cal` shifts, and why this is confounded with latent unit activity across ten models) are available on [the model robustness page](/robustness/).

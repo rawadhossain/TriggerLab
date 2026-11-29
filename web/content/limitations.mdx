@@ -1,8 +1,8 @@
-- Hardware results are HLS C synthesis, Vivado synthesis and implementation, and RTL co-simulation on xcku5p only. Nothing ran on FPGA hardware.
-- xcku5p (Kintex UltraScale+) is not a CMS L1 part; CMS L1 trigger hardware uses Virtex-family FPGAs.
-- Timing is out-of-context: register-to-register paths only, I/O not constrained.
-- The PD controller runs in software only; it is not in the synthesised design.
-- RTL co-simulation covers <Num k="cosim_vectors" /> selected vectors per run, not every event.
-- One model architecture (25 → 2 → 25 autoencoder), post-training quantisation only.
-- Phases 1B to 6 use integer bits profiled on the evaluation events, signal included. Phase 7 showed that sizing on training background only gives the same decisions in all <Num k="p7_models" /> models.
-- Phase 7 conclusions are scoped to the DP_cal recipe, this architecture and ten training runs of one pipeline that differ only in torch seed.
+- Hardware figures are High-Level Synthesis (HLS) C synthesis, Vivado synthesis and implementation, and Register-Transfer Level (RTL) co-simulation estimates on `xcku5p` only. Nothing ran on physical FPGA hardware.
+- `xcku5p` (Kintex UltraScale+) is not a CMS Level-1 trigger part; CMS Level-1 trigger hardware uses Virtex-family FPGAs.
+- Timing is out-of-context: register-to-register paths only, with chip I/O pins unconstrained.
+- The Proportional-Derivative (PD) adaptive controller and final threshold comparison remain in software; `trigger_top` outputs only the `SSE` score.
+- HLS C-simulation covers all <Num k="n_events_all" /> unmatched evaluation events, whereas RTL co-simulation covers <Num k="cosim_vectors" /> selected test vectors per run.
+- Results apply to one autoencoder architecture (`25 → 2 → 25`) with post-training quantization only.
+- Earlier design studies (Phases 1B–6) used evaluation-sized integer bits (`DP_main_oracle`), profiled on evaluation events including signal samples. The multi-model robustness study (Phase 7) verified that training-background sizing (`DP_cal`) produces identical decisions across all <Num k="p7_models" /> trained models.
+- Robustness conclusions are scoped to `DP_cal`, this architecture, and ten trained models from one training pipeline differing only in PyTorch random seed.

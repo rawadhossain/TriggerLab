@@ -1,19 +1,19 @@
 # Phase 2: replay upstream's real-data AD trigger (constant menu + PD) with float and fixed scores.
 # Upstream conventions: Control/singletrigger.py, controllers.py, triggers.py @ db3f0dc.
-base_config: configs/phase1b_hls.yaml             # event files, hls4ml settings
-sweep_config: configs/phase1b_sweep.yaml          # wide type, sweep cache dir
-design_points_config: configs/phase1b_design_points.yaml
-design_points_types: results/phase1b/design_points_types.json
-sweep_configs: results/phase1b/sweep_configs.json
-sse_wrap_demo: results/phase1b/sse_wrap_demo.json
-ranges: results/phase1a/ranges.json
+base_config: configs/precision_study_hls.yaml             # event files, hls4ml settings
+sweep_config: configs/precision_study_sweep.yaml          # wide type, sweep cache dir
+design_points_config: configs/precision_study_design_points.yaml
+design_points_types: results/precision_study/design_points_types.json
+sweep_configs: results/precision_study/sweep_configs.json
+sse_wrap_demo: results/precision_study/sse_wrap_demo.json
+ranges: results/float_model/ranges.json
 
-weights: results/phase1a/ae_realdata.npz
+weights: results/float_model/ae_realdata.npz
 seed_weights:
-  - results/phase1a/ae_realdata_seed1.npz
-  - results/phase1a/ae_realdata_seed2.npz
-  - results/phase1a/ae_realdata_seed3.npz
-  - results/phase1a/ae_realdata_seed4.npz
+  - results/float_model/ae_realdata_seed1.npz
+  - results/float_model/ae_realdata_seed2.npz
+  - results/float_model/ae_realdata_seed3.npz
+  - results/float_model/ae_realdata_seed4.npz
 
 variants: [float, DP_main, DP_main_TRN, A_wF4, SSE_wrap14]
 plot_variants: [float, DP_main, A_wF4, SSE_wrap14]
@@ -34,4 +34,4 @@ kp_scan:                    # pd_own from each variant's const_own cut, Kd = kd 
   variants: [float, DP_main, A_wF4, SSE_wrap14]   # float first: reference at the same Kp
   kp: [15, 20, 30, 50]
 batch_size: 200000
-out_dir: results/phase2
+out_dir: results/adaptive_replay

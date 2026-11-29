@@ -1,7 +1,7 @@
 # Phase 1B: hls4ml conversion of the reference real-data AE (D15-D17), "wide" precision run.
 # hls4ml layer names come from tracing l1trig.ae.model.AE: x (input), enc, relu, dec, relu_1.
-weights: results/phase1a/ae_realdata.npz
-ae_config: configs/phase1a_float_ae.yaml   # file paths and reader choice (realdata)
+weights: results/float_model/ae_realdata.npz
+ae_config: configs/float_model.yaml   # file paths and reader choice (realdata)
 output_dir: build/hls/realdata_wide
 project_name: ae_realdata
 

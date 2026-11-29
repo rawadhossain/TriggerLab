@@ -1,7 +1,7 @@
 """Write hls4ml projects (Vitis backend) into the folder shared with Ubuntu-24.04 (D21).
 
-With configs/phase5_synth.yaml each project gets the full trigger as synthesis top (trigger_top:
-network + score stage, D24); configs/phase5_smoke.yaml writes the network-only smoke project.
+With configs/hardware_flow.yaml each project gets the full trigger as synthesis top (trigger_top:
+network + score stage, D24); configs/hardware_flow_smoke.yaml writes the network-only smoke project.
 No build() here: C synthesis runs in Ubuntu-24.04 with csynth.sh.
 Run: python -m l1trig.synth.project <config>
 """
@@ -24,7 +24,7 @@ SCORE_KEYS = ("input_t", "xhat_t", "diff_t", "sq_t", "sse_t")
 
 def point_types(cfg, point):
     """(network precisions, score-stage types) of a design point, 'wide' or 'SSE_wrap14' (Phase 1B)."""
-    if point in cfg.get("variant_points", {}):  # Phase 7 per-model types (results/phase7/variant_types.json)
+    if point in cfg.get("variant_points", {}):  # Phase 7 per-model types (results/robustness_study/variant_types.json)
         v = cfg["variant_points"][point]
         types = json.load(open(v["json"]))[v["model"]][v["variant"]]
         net = {}

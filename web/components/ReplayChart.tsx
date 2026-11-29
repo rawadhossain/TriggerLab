@@ -11,9 +11,9 @@ const S = replay.series as Record<Key, Series>;
 export const N_CHUNKS = S.float.rate_khz.length;
 
 const STYLE: Record<Key, { stroke: string; width: number; dash?: string; label: string }> = {
-  float: { stroke: "var(--float)", width: 1.5, label: "float" },
+  float: { stroke: "var(--float)", width: 1, label: "float" },
   DP_main: { stroke: "var(--fixed)", width: 2, dash: "5 3", label: "DP_main" },
-  SSE_wrap14: { stroke: "var(--warn)", width: 2, dash: "0.5 4", label: "SSE_wrap14, wraps" },
+  SSE_wrap14: { stroke: "var(--warn)", width: 2.25, dash: "0.5 4", label: "SSE_wrap14, wraps" },
 };
 
 function Marker({ k, x, y }: { k: Key; x: number; y: number }) {
@@ -109,6 +109,7 @@ export function ReplayChart({
             stroke={STYLE[k].stroke}
             strokeWidth={STYLE[k].width}
             strokeDasharray={STYLE[k].dash}
+            strokeOpacity={k === "float" ? 0.8 : 1}
             strokeLinecap="round"
             strokeLinejoin="round"
           />

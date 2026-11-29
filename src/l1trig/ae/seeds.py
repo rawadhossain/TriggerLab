@@ -1,7 +1,7 @@
 """Seed spread: training and validation numbers for the reference model and the extra torch seeds.
 
 Run (after training the extra seeds with train.py --torch-seed N):
-    python -m l1trig.ae.seeds configs/phase1a_float_ae.yaml --bkg realdata
+    python -m l1trig.ae.seeds configs/float_model.yaml --bkg realdata
 """
 
 import argparse

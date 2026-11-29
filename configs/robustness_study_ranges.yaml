@@ -1,0 +1,14 @@
+# Phase 7 Step 2a item 3: max |value| per tensor for the 5 existing models, separately on the
+# training file, the background evaluation stream, TT and AA (read-only).
+float_model_config: configs/float_model.yaml
+base_config: configs/precision_study_hls.yaml
+model: realdata
+models:
+  ref: results/float_model/ae_realdata.npz
+  seed1: results/float_model/ae_realdata_seed1.npz
+  seed2: results/float_model/ae_realdata_seed2.npz
+  seed3: results/float_model/ae_realdata_seed3.npz
+  seed4: results/float_model/ae_realdata_seed4.npz
+wide32_limit: 32768.0
+batch_size: 200000
+out: results/robustness_study/range_breakdown.json

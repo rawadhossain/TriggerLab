@@ -22,7 +22,7 @@ export function Figure({
   bare?: boolean;
 }) {
   return (
-    <figure className={`${width} my-12`}>
+    <figure className={`${width} my-10`}>
       <div className={bare ? "" : "rounded-xl border border-rule bg-surface p-4 md:p-6"}>{children}</div>
       <figcaption className="col mt-4 text-[14px] leading-5 text-text-2">
         <span className="mono mr-2 text-[12px] text-muted">Figure {n}.</span>

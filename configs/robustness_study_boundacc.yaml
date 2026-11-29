@@ -1,29 +1,29 @@
 # Phase 7 addition (D32): DP_cal with statically bounded wrapping accumulators (DP_cal_boundacc), reference
 # model only, plus the ablation DP_cal_wrapall (every network type AP_WRAP; not a safe design).
-#   python -m l1trig.robust.boundacc configs/phase7_boundacc.yaml bound|saturation|compare
+#   python -m l1trig.robust.boundacc configs/robustness_study_boundacc.yaml bound|saturation|compare
 #   then the Phase 5 flow (l1trig.synth.project / csim / cosim / report) with this config.
-dpcal_types: results/phase7/variant_types.json
-dpcal_firmware: build/phase7/hls/ref_DP_cal/firmware     # Phase 7 Step 2a ref DP_cal (same weights as Phase 5 run)
+dpcal_types: results/robustness_study/variant_types.json
+dpcal_firmware: build/robustness_study/hls/ref_DP_cal/firmware     # Phase 7 Step 2a ref DP_cal (same weights as Phase 5 run)
 inputs_dir: build/synth/csim/inputs                     # unmatched bkg / TT / AA (= sweep.load_events arrays)
-satcount_dir: build/phase7/boundacc/satcount
-dpcal_scores: build/phase7/scores/ref.npz
+satcount_dir: build/robustness_study/boundacc/satcount
+dpcal_scores: build/robustness_study/scores/ref.npz
 variants:                        # gen_header.py input (Phase 4 generator, unchanged) for satcount
   ref_DP_cal:
-    firmware: build/phase7/hls/ref_DP_cal/firmware
-    score_types: {json: results/phase7/variant_types.json, path: [ref, DP_cal, score]}
+    firmware: build/robustness_study/hls/ref_DP_cal/firmware
+    score_types: {json: results/robustness_study/variant_types.json, path: [ref, DP_cal, score]}
 
-base_config: configs/phase1b_hls.yaml
-design_points_config: configs/phase1b_design_points.yaml   # ref weights (ae_realdata.npz); 3a network check
-sweep_configs: results/phase1b/sweep_configs.json
-sse_wrap_demo: results/phase1b/sse_wrap_demo.json
-ranges: results/phase1a/ranges.json
+base_config: configs/precision_study_hls.yaml
+design_points_config: configs/precision_study_design_points.yaml   # ref weights (ae_realdata.npz); 3a network check
+sweep_configs: results/precision_study/sweep_configs.json
+sse_wrap_demo: results/precision_study/sse_wrap_demo.json
+ranges: results/float_model/ranges.json
 model: realdata                  # = Phase 7 model "ref"
 
 variant_points:                  # C-sim reference = the Phase 7 DP_cal scores (differences expected only in S)
-  DP_cal_boundacc: {json: results/phase7/boundacc_types.json, model: ref, variant: DP_cal_boundacc,
-                    scores_dir: build/phase7/scores, scores_variant: DP_cal}
-  DP_cal_wrapall: {json: results/phase7/boundacc_types.json, model: ref, variant: DP_cal_wrapall,
-                   scores_dir: build/phase7/scores, scores_variant: DP_cal}
+  DP_cal_boundacc: {json: results/robustness_study/boundacc_types.json, model: ref, variant: DP_cal_boundacc,
+                    scores_dir: build/robustness_study/scores, scores_variant: DP_cal}
+  DP_cal_wrapall: {json: results/robustness_study/boundacc_types.json, model: ref, variant: DP_cal_wrapall,
+                   scores_dir: build/robustness_study/scores, scores_variant: DP_cal}
 
 backend: Vitis
 part: xcku5p-ffvb676-2-e
@@ -39,10 +39,10 @@ runs:            # sequential before tree: the tree C-sim is compared with it
 csim_only: []
 
 csim:
-  build_dir: build/phase7/boundacc/csim
+  build_dir: build/robustness_study/boundacc/csim
   fixed_h_exe: build/cuda/build/score_cpu
   fixed_h_points: []
-  phase1b_cache_dirs: {design_points: build/hls/design_points, sweep: build/hls/sweep}
+  precision_study_cache_dirs: {design_points: build/hls/design_points, sweep: build/hls/sweep}
   network_check_point: DP_main
   batch_size: 200000
 
@@ -58,13 +58,13 @@ cosim:           # same selection and seed as Phase 5, so the same 2,000 vectors
   n_saturated: 500
   n_random: 1000
   seed: 20251208
-  build_dir: build/phase7/boundacc/cosim
+  build_dir: build/robustness_study/boundacc/cosim
 
 # compare step (same thresholds and replays as compare_oracle / Phase 7)
-replay_config: configs/phase2_replay.yaml
-models_summary: results/phase7/models_summary.json
+replay_config: configs/adaptive_replay.yaml
+models_summary: results/robustness_study/models_summary.json
 match_indices: build/root/match_indices.npz
 threshold_percentile: 99.75
 
-results_dir: build/phase7/boundacc   # Phase 5-style summaries (report.py, cosim.py)
-phase7_results: results/phase7     # boundacc outputs
+results_dir: build/robustness_study/boundacc   # Phase 5-style summaries (report.py, cosim.py)
+robustness_study_results: results/robustness_study     # boundacc outputs

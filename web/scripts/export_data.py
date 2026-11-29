@@ -128,16 +128,16 @@ def headline(key, value, display, unit, source, phrase=None):
 def score_hist():
     """Survival counts (score > edge, strict) on a log grid plus the exact float-cut anchor.
 
-    Source is build-only (build/phase7/scores/ref.npz, reference model float scores); the checks
-    tie it to committed numbers in results/phase1b/design_points.csv and results/phase5/csim_summary.json.
+    Source is build-only (build/robustness_study/scores/ref.npz, reference model float scores); the checks
+    tie it to committed numbers in results/precision_study/design_points.csv and results/hardware_flow/csim_summary.json.
     """
-    src = "build/phase7/scores/ref.npz"
-    dp_csv = "results/phase1b/design_points.csv"
+    src = "build/robustness_study/scores/ref.npz"
+    dp_csv = "results/precision_study/design_points.csv"
     z = np.load(REPO / src)
     s = {k: z[f"float__{k}"] for k in ("bkg", "tt", "aa")}
     dp = row(read_csv(dp_csv), model="realdata", name="DP_main")
     cut = dp["float_threshold"]
-    csim = read_json("results/phase5/csim_summary.json")["events"]
+    csim = read_json("results/hardware_flow/csim_summary.json")["events"]
     for k in s:
         expect(f"ref.npz float__{k} event count = csim_summary events.{k}", len(s[k]), csim[k]["events"])
     expect("ref.npz float bkg p99.75 = design_points float_threshold", float(np.percentile(s["bkg"], 99.75)), cut, 1e-3)
@@ -170,11 +170,11 @@ def score_hist():
         "edges": edges, "survival": survival, "anchor_index": i, "float_cut": cut,
         "hist_bins": [float(f"{b:.4g}") for b in bins], "hist": hist,
         "rate_khz_per_event": 40000.0 / len(s["bkg"]),
-    }, [src, dp_csv, "results/phase5/csim_summary.json"], producer={
-        "command": "python -m l1trig.robust.run_variants configs/phase7_variants.yaml",
+    }, [src, dp_csv, "results/hardware_flow/csim_summary.json"], producer={
+        "command": "python -m l1trig.robust.run_variants configs/robustness_study_variants.yaml",
         "code": "src/l1trig/robust/run_variants.py",
-        "config": "configs/phase7_variants.yaml",
-        "weights": "results/phase1a/ae_realdata.npz",
+        "config": "configs/robustness_study_variants.yaml",
+        "weights": "results/float_model/ae_realdata.npz",
         "inputs": "data/raw/ (Zenodo 10.5281/zenodo.17399948, not in git)",
         "arrays": ["float__bkg", "float__tt", "float__aa"],
         "regenerate_at_commit": HEAD,
@@ -188,7 +188,7 @@ def score_hist():
 # ---------- section 5: PD replay chunk by chunk ----------
 
 def replay():
-    src, summ_csv = "results/phase2/replay_chunks.npz", "results/phase2/replay_summary.csv"
+    src, summ_csv = "results/adaptive_replay/replay_chunks.npz", "results/adaptive_replay/replay_summary.csv"
     z = np.load(REPO / src)
     summ = read_csv(summ_csv)
     out = {}
@@ -209,15 +209,15 @@ def replay():
     expect("SSE_wrap14 pd_own chunks with cut differing >1% from float = n_chunks_cut_diff_gt_1pct",
            n_moved, row(summ, variant="SSE_wrap14", menu="pd_own")["n_chunks_cut_diff_gt_1pct"])
     expect("SSE_wrap14 pd_own d_cum_tt_pp (rounded) = -11.919", rnd(out["SSE_wrap14"]["d_cum_tt_pp"], 3), -11.919)
-    write("replay.json", {"chunks": len(out["float"]["rate_khz"]), "events_per_chunk": yaml.safe_load((REPO / "configs/phase2_replay.yaml").read_text())["chunk_size"], "menu": "pd_own (PD controller, Kp = 15, own start cut)",
+    write("replay.json", {"chunks": len(out["float"]["rate_khz"]), "events_per_chunk": yaml.safe_load((REPO / "configs/adaptive_replay.yaml").read_text())["chunk_size"], "menu": "pd_own (PD controller, Kp = 15, own start cut)",
                           "series": out, "wrap14_chunks_cut_moved_gt_1pct": n_moved}, [src, summ_csv])
 
     fl, dm, wr = (row(summ, variant=v, menu="pd_own") for v in ("float", "DP_main", "SSE_wrap14"))
     headline("float_pd_rate_mean_khz", rnd(fl["rate_mean_khz"], 4), f"{fl['rate_mean_khz']:.2f}", "kHz", summ_csv, "81.80 kHz")
     n_chunks = len(z["float__pd_own__rates"])
     headline("replay_chunks", n_chunks, str(n_chunks), "chunks", src, f"{n_chunks} chunks of 20,000")
-    chunk = yaml.safe_load((REPO / "configs/phase2_replay.yaml").read_text())["chunk_size"]
-    headline("replay_events_per_chunk", chunk, f"{chunk:,}", "events", "configs/phase2_replay.yaml",
+    chunk = yaml.safe_load((REPO / "configs/adaptive_replay.yaml").read_text())["chunk_size"]
+    headline("replay_events_per_chunk", chunk, f"{chunk:,}", "events", "configs/adaptive_replay.yaml",
              f"{n_chunks} chunks of {chunk:,}")
     headline("wrap14_cut_moved_chunks", n_moved, str(n_moved), "chunks", summ_csv + " (n_chunks_cut_diff_gt_1pct)")
     headline("wrap14_pd_rate_mean_khz", rnd(wr["rate_mean_khz"], 4), f"{wr['rate_mean_khz']:.2f}", "kHz", summ_csv,
@@ -234,7 +234,7 @@ def replay():
 
 def wrap_examples():
     """Real events whose score wraps under a 14-bit wrapping SSE (Phase 1B demo, wide network)."""
-    src = "results/phase1b/sse_wrap_demo.json"
+    src = "results/precision_study/sse_wrap_demo.json"
     c = read_json(src)["configs"]["cap2^14_WRAP"]
     expect("sse_wrap_demo cap2^14_WRAP tt_delta_pp (rounded) = -11.907", rnd(c["metrics"]["tt_delta_pp"], 3), -11.907)
     write("wrap_examples.json", {
@@ -249,7 +249,7 @@ def wrap_examples():
 # ---------- sections 6 and hero: design points and hardware ----------
 
 def design_points():
-    src = "results/phase1b/design_points.csv"
+    src = "results/precision_study/design_points.csv"
     dp = row(read_csv(src), model="realdata", name="DP_main")
     headline("float_cut", rnd(dp["float_threshold"], 4), f"{dp['float_threshold']:.3f}", "", src, "192.823")
     headline("float_rate_khz_float_cut", rnd(dp["bkg_rate_khz_float"], 4), f"{dp['bkg_rate_khz_float']:.2f}", "kHz", src,
@@ -258,15 +258,15 @@ def design_points():
              f"matched-rate dTT / dAA {dp['tt_delta_pp']:.3f} / {dp['aa_delta_pp']:.3f} pp")
     headline("dp_main_matched_daa_pp", rnd(dp["aa_delta_pp"], 4), f"{dp['aa_delta_pp']:.3f}", "pp", src)
 
-    s1 = read_json("results/phase7/step1_checks.json")["f_selected_set_overlap"]["bkg"]
-    headline("dp_main_bkg_changed", s1["flips"], str(s1["flips"]), "events", "results/phase7/step1_checks.json",
+    s1 = read_json("results/robustness_study/step1_checks.json")["f_selected_set_overlap"]["bkg"]
+    headline("dp_main_bkg_changed", s1["flips"], str(s1["flips"]), "events", "results/robustness_study/step1_checks.json",
              f"{s1['flips']} of {s1['n_selected_float']} selected background events change")
-    headline("float_bkg_selected", s1["n_selected_float"], str(s1["n_selected_float"]), "events", "results/phase7/step1_checks.json")
+    headline("float_bkg_selected", s1["n_selected_float"], str(s1["n_selected_float"]), "events", "results/robustness_study/step1_checks.json")
 
 
 def hardware():
-    synth_csv, viv_csv, hier_csv = "results/phase5/synth_summary.csv", "results/phase5/vivado_summary.csv", "results/phase5/vivado_hierarchy.csv"
-    cosim_json = "results/phase5/cosim_summary.json"
+    synth_csv, viv_csv, hier_csv = "results/hardware_flow/synth_summary.csv", "results/hardware_flow/vivado_summary.csv", "results/hardware_flow/vivado_hierarchy.csv"
+    cosim_json = "results/hardware_flow/cosim_summary.json"
     synth, viv, hier = read_csv(synth_csv), read_csv(viv_csv), read_csv(hier_csv)
     cosim = read_json(cosim_json)
     seq, tree = row(synth, run="p5_DP_main_5ns"), row(synth, run="p5_DP_main_tree_5ns")
@@ -298,11 +298,14 @@ def hardware():
     headline("seq_score_cycles", seq["score_latency_cycles"], str(seq["score_latency_cycles"]), "cycles", synth_csv, "(14 of 21 cycles)")
     headline("tree_score_cycles", tree["score_latency_cycles"], str(tree["score_latency_cycles"]), "cycles", synth_csv, "cuts the score stage to 3 cycles")
     headline("cosim_vectors", cosim["vectors"], f"{cosim['vectors']:,}", "vectors", cosim_json, "2,000 selected vectors per run")
+    clock = tree["clock_ns"]
+    headline("clock_ns", clock, f"{clock:g}", "ns", synth_csv, f"{seq['latency_cycles']} cycles ({seq['latency_ns']:g} ns) to {tree['latency_cycles']} cycles")
+    headline("tree_ii", tree["ii"], str(tree["ii"]), "", synth_csv, f"II = {tree['ii']}")
 
 
 def boundacc():
-    hw_csv, vs_csv, sat_csv = "results/phase7/dpcal_hw.csv", "results/phase7/boundacc_vs_dpcal.csv", "results/phase7/dpcal_saturation.csv"
-    types_json, depth_txt = "results/phase7/boundacc_types.json", "results/phase7/add_depth.txt"
+    hw_csv, vs_csv, sat_csv = "results/robustness_study/dpcal_hw.csv", "results/robustness_study/boundacc_vs_dpcal.csv", "results/robustness_study/dpcal_saturation.csv"
+    types_json, depth_txt = "results/robustness_study/boundacc_types.json", "results/robustness_study/add_depth.txt"
     hw, vs, sat = read_csv(hw_csv), read_csv(vs_csv), read_csv(sat_csv)
     bound = read_json(types_json)["ref"]["DP_cal_boundacc"]["bound"]
     cal, ba = row(hw, point="DP_cal_ref"), row(hw, point="DP_cal_boundacc")
@@ -353,17 +356,19 @@ def boundacc():
     d_ba = depth["p5_DP_cal_boundacc_tree_5ns"]["enc"]["depth"]
     headline("dpcal_add_depth", d_cal, str(d_cal), "adds", depth_txt, f"{d_cal}\nadds for DP_cal")
     headline("boundacc_add_depth", d_ba, str(d_ba), "adds", depth_txt, f"{d_ba} (DP_cal_boundacc)")
+    headline("boundacc_cosim_vectors", ba["cosim_vectors"], f"{ba['cosim_vectors']:,}", "vectors", hw_csv)
+    headline("boundacc_cosim_mismatches", ba["cosim_rtl_vs_csim_mismatches"], str(ba["cosim_rtl_vs_csim_mismatches"]), "", hw_csv)
 
 
 # ---------- exactness chain ----------
 
 def exactness():
-    sanity = read_json("results/phase2/sanity_check.json")
-    p3 = read_json("results/phase3/check_summary.json")
-    p4 = read_json("results/phase4/check_summary.json")
-    csim = read_json("results/phase5/csim_summary.json")
-    cosim = read_json("results/phase5/cosim_summary.json")
-    hw = read_csv("results/phase7/dpcal_hw.csv")
+    sanity = read_json("results/adaptive_replay/sanity_check.json")
+    p3 = read_json("results/cpp_engine/check_summary.json")
+    p4 = read_json("results/integer_emulation/check_summary.json")
+    csim = read_json("results/hardware_flow/csim_summary.json")
+    cosim = read_json("results/hardware_flow/cosim_summary.json")
+    hw = read_csv("results/robustness_study/dpcal_hw.csv")
 
     def tally(d):
         """Sum n and mismatches over nested {n, mismatches|mismatching_events} leaves."""
@@ -385,25 +390,25 @@ def exactness():
     cos = cosim["runs"]
     steps = [
         {"check": "Python loop on upstream's score02 vs upstream's saved AD results", "events": f"{sanity['n_chunks']} chunks",
-         "mismatches": sum(not v for v in sanity["exact"].values()), "source": "results/phase2/sanity_check.json"},
+         "mismatches": sum(not v for v in sanity["exact"].values()), "source": "results/adaptive_replay/sanity_check.json"},
         {"check": "ROOT C++ engine vs Python Phase 2 (DP_main scores + per-chunk results)", "events": "3 x 1,662,241",
-         "n": p3n, "mismatches": p3m, "source": "results/phase3/check_summary.json"},
+         "n": p3n, "mismatches": p3m, "source": "results/cpp_engine/check_summary.json"},
         {"check": "CUDA and CPU integer emulation vs C++ engine / Python (DP_main, DP_main_TRN, SSE_wrap14)",
-         "events": "3 x 1,662,241 per variant", "n": p4n, "mismatches": p4m, "source": "results/phase4/check_summary.json",
+         "events": "3 x 1,662,241 per variant", "n": p4n, "mismatches": p4m, "source": "results/integer_emulation/check_summary.json",
          "note": "emulation, not FPGA"},
         {"check": "hls4ml Vitis vs Vivado backend network output (DP_main)", "events": "4,998,652", "n": nvv, "mismatches": nvm,
-         "source": "results/phase5/csim_summary.json"},
+         "source": "results/hardware_flow/csim_summary.json"},
         {"check": "HLS trigger_top C-sim vs fixed.h emulation and Phase 1B Python (all points, incl. tree)",
-         "events": "4,998,652 per point", "n": ccn, "mismatches": ccm, "source": "results/phase5/csim_summary.json"},
+         "events": "4,998,652 per point", "n": ccn, "mismatches": ccm, "source": "results/hardware_flow/csim_summary.json"},
         {"check": "Tree vs sequential trigger_top", "events": "4,998,652 per tree run", "n": trn, "mismatches": trm,
-         "source": "results/phase5/csim_summary.json"},
+         "source": "results/hardware_flow/csim_summary.json"},
         {"check": "RTL co-simulation vs C-sim (DP_main, DP_main tree, DP_main_TRN, DP_narrow)", "events": "2,000 vectors each",
          "n": sum(c["rtl_values"] for c in cos.values()), "mismatches": sum(c["rtl_vs_csim_mismatches"] for c in cos.values()),
-         "source": "results/phase5/cosim_summary.json", "note": "selected vectors, not every event"},
+         "source": "results/hardware_flow/cosim_summary.json", "note": "selected vectors, not every event"},
         {"check": "RTL co-simulation vs C-sim (DP_cal, DP_cal_boundacc; reference model)", "events": "2,000 vectors each",
          "n": sum(r["cosim_vectors"] for r in hw if r["cosim_vectors"] and r["point"] != "DP_main"),
          "mismatches": sum(r["cosim_rtl_vs_csim_mismatches"] for r in hw if r["cosim_vectors"] and r["point"] != "DP_main"),
-         "source": "results/phase7/dpcal_hw.csv", "note": "selected vectors, not every event"},
+         "source": "results/robustness_study/dpcal_hw.csv", "note": "selected vectors, not every event"},
     ]
     for s in steps:
         expect(f"exactness mismatches: {s['check']}", s["mismatches"], 0)
@@ -412,15 +417,17 @@ def exactness():
     expect("exactness: Vitis vs Vivado n", nvv, 4998652)
     write("exactness.json", {"steps": steps, "saturated_jet_events": {k: v["with_saturated_jet"] for k, v in csim["events"].items()},
                              "cosim_selection": cosim["selection"]},
-          ["results/phase2/sanity_check.json", "results/phase3/check_summary.json", "results/phase4/check_summary.json",
-           "results/phase5/csim_summary.json", "results/phase5/cosim_summary.json", "results/phase7/dpcal_hw.csv"])
-    headline("stream_events", p3["engine_runs"]["threads_arg_1"]["scores"]["bkg"]["n"], f'{p3["engine_runs"]["threads_arg_1"]["scores"]["bkg"]["n"]:,}', "events", "results/phase3/check_summary.json", "3 x 1,662,241")
+          ["results/adaptive_replay/sanity_check.json", "results/cpp_engine/check_summary.json", "results/integer_emulation/check_summary.json",
+           "results/hardware_flow/csim_summary.json", "results/hardware_flow/cosim_summary.json", "results/robustness_study/dpcal_hw.csv"])
+    tree_step = next(st for st in steps if st["check"] == "Tree vs sequential trigger_top")
+    headline("tree_vs_seq_mismatches", tree_step["mismatches"], str(tree_step["mismatches"]), "", "results/hardware_flow/csim_summary.json")
+    headline("stream_events", p3["engine_runs"]["threads_arg_1"]["scores"]["bkg"]["n"], f'{p3["engine_runs"]["threads_arg_1"]["scores"]["bkg"]["n"]:,}', "events", "results/cpp_engine/check_summary.json", "3 x 1,662,241")
 
 
 # ---------- Phase 7 ----------
 
-def phase7():
-    crit_csv, summ_json, over_csv = "results/phase7/criterion.csv", "results/phase7/criterion_summary.json", "results/phase7/summary_over_models.csv"
+def robustness():
+    crit_csv, summ_json, over_csv = "results/robustness_study/criterion.csv", "results/robustness_study/criterion_summary.json", "results/robustness_study/summary_over_models.csv"
     crit, summ, over = read_csv(crit_csv), read_json(summ_json), read_csv(over_csv)
     verdict = summ["verdict_all_metrics_per_model"]
     passing = {v: sum(m.values()) for v, m in verdict.items()}
@@ -434,7 +441,7 @@ def phase7():
     seed2_fails = sum(1 for r in crit if r["model"] == "seed2" and r["variant"] == "DP_cal" and not r["pass"])
     expect("seed2 DP_cal failing metrics", seed2_fails, 6)
     models = sorted({r["model"] for r in crit}, key=lambda m: (m != "ref", m))
-    write("phase7_forest.json", {
+    write("robustness_forest.json", {
         "criterion": "pass if the 90 % CI of the paired effect lies inside +-sigma_cal (TOST-style)",
         "models": models, "variants": sorted({r["variant"] for r in crit}),
         "metrics": [{"key": "rate", "label": "Rate at float cut", "unit": "kHz"},
@@ -450,7 +457,7 @@ def phase7():
         "verdict": verdict, "models_passing": passing, "h1_variant": summ["h1_variant"], "h1_holds": summ["h1_holds"],
         "resamples": crit[0]["B"],
     }, [crit_csv, summ_json])
-    write("phase7_summary.json", {"rows": [{k: (rnd(v, 5) if isinstance(v, float) else v) for k, v in r.items()}
+    write("robustness_summary.json", {"rows": [{k: (rnd(v, 5) if isinstance(v, float) else v) for k, v in r.items()}
                                            for r in over if r["variant"] == "DP_cal"]}, [over_csv])
 
     s2 = row(crit, model="seed2", variant="DP_cal", metric="tt_matched")
@@ -472,16 +479,17 @@ def phase7():
              f"wide40 passed all metrics in all {passing['wide40']} models")
 
 
-def phase7_explore():
-    fs_csv, sc_json, gr_csv, jac_csv = ("results/phase7/exploratory_float_strength.csv", "results/phase7/exploratory_scale.json",
-                                        "results/phase7/exploratory_groups.csv", "results/phase7/jaccard.csv")
+def robustness_explore():
+    fs_csv, sc_json, gr_csv, jac_csv = ("results/robustness_study/exploratory_float_strength.csv", "results/robustness_study/exploratory_scale.json",
+                                        "results/robustness_study/exploratory_groups.csv", "results/robustness_study/jaccard.csv")
     sc = read_json(sc_json)
     corr = {v: {m: {"spearman": rnd(c["spearman"], 4), "perm_p": rnd(c["perm_p"], 4)} for m, c in ms.items()}
             for v, ms in sc["correlations"].items()}
-    write("phase7_explore.json", {
+    write("robustness_explore.json", {
         "label": "exploratory, not part of H1; post hoc",
         "float_strength": [{k: (rnd(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in read_csv(fs_csv)],
         "correlations": corr, "correlation_note": sc["note"],
+        "confound": {k: rnd(v, 4) for k, v in sc["confound_float_cut_vs_min_latent_activity"].items()},
         "groups": [{k: (rnd(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in read_csv(gr_csv)],
         "jaccard_dpcal": [{k: rnd(r[k], 5) if isinstance(r[k], float) else r[k] for k in ("model", "jaccard_bkg", "jff_bkg_p5", "jff_bkg_p95")}
                           for r in read_csv(jac_csv) if r["variant"] == "DP_cal"],
@@ -491,7 +499,7 @@ def phase7_explore():
 # ---------- deep dives: sweep and engines ----------
 
 def sweep():
-    src = "results/phase1b/sweep.csv"
+    src = "results/precision_study/sweep.csv"
     rows = read_csv(src)
     wide = row(rows, name="wide")
     expect("sweep wide flips bkg/tt/aa", (wide["bkg_flips"], wide["tt_flips"], wide["aa_flips"]), (1, 11, 3))
@@ -516,7 +524,7 @@ def sweep():
 
 
 def engines():
-    p3, p4 = "results/phase3/throughput.json", "results/phase4/throughput.json"
+    p3, p4 = "results/cpp_engine/throughput.json", "results/integer_emulation/throughput.json"
     a, b = read_json(p3), read_json(p4)
     rows = [
         {"engine": "Python hls4ml + ctypes", "evaluations_per_s": a["python_hls4ml_predict_plus_ctypes_score"]["inferences_per_s"]},
@@ -544,7 +552,7 @@ def engines():
 
 def types():
     """ap_fixed types named on the site (bit explorer defaults, type chips)."""
-    dp_json, wrap_json, ba_json = "results/phase1b/design_points_types.json", "results/phase1b/sse_wrap_demo.json", "results/phase7/boundacc_types.json"
+    dp_json, wrap_json, ba_json = "results/precision_study/design_points_types.json", "results/precision_study/sse_wrap_demo.json", "results/robustness_study/boundacc_types.json"
     dp = read_json(dp_json)
     ba = read_json(ba_json)["ref"]["DP_cal_boundacc"]["bound"]
     write("types.json", {
@@ -555,7 +563,7 @@ def types():
 
 
 def upstream():
-    src = "results/phase2/sanity_check.json"
+    src = "results/adaptive_replay/sanity_check.json"
     f = read_json(src)["final"]
     headline("upstream_fixed_tt", rnd(f["E3"], 4), f"{f['E3']:.3f}", "%", src, f"{f['E3']:.3f} / {f['E5']:.3f} % fixed menu")
     headline("upstream_pd_tt", rnd(f["E4"], 4), f"{f['E4']:.3f}", "%", src, f"{f['E4']:.3f} / {f['E6']:.3f} % PD")
@@ -572,8 +580,8 @@ def main():
     hardware()
     boundacc()
     exactness()
-    phase7()
-    phase7_explore()
+    robustness()
+    robustness_explore()
     sweep()
     engines()
     types()

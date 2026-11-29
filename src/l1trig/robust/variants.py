@@ -1,4 +1,4 @@
-"""Phase 7 variant types (docs/PROTOCOL_phase7.md, amendment 1): DP_*_cal, DP_main_oracle, wide40, wraps."""
+"""Phase 7 variant types (docs/PROTOCOL_robustness_study.md, amendment 1): DP_*_cal, DP_main_oracle, wide40, wraps."""
 
 import json
 import math

@@ -1,0 +1,42 @@
+# Phase 7 Step 1 (D27): read-only checks before any new model is trained. Writes only
+# results/robustness_study/step1_checks.json (and a scratch hls4ml build under build/robustness_study/repro).
+float_model_config: configs/float_model.yaml
+base_config: configs/precision_study_hls.yaml          # event files and hls4ml settings
+design_points_config: configs/precision_study_design_points.yaml
+replay_config: configs/adaptive_replay.yaml
+ranges: results/float_model/ranges.json
+model: realdata
+
+models:                                        # the 5 existing realdata models (Phase 1A)
+  ref: results/float_model/ae_realdata.npz          # torch seed 20251208 (reference)
+  seed1: results/float_model/ae_realdata_seed1.npz
+  seed2: results/float_model/ae_realdata_seed2.npz
+  seed3: results/float_model/ae_realdata_seed3.npz
+  seed4: results/float_model/ae_realdata_seed4.npz
+histories:
+  ref: results/float_model/history_realdata.json
+  seed1: results/float_model/history_realdata_seed1.json
+  seed2: results/float_model/history_realdata_seed2.json
+  seed3: results/float_model/history_realdata_seed3.json
+  seed4: results/float_model/history_realdata_seed4.json
+
+precision_study_design_points_csv: results/precision_study/design_points.csv
+precision_study_dp_cache_dir: build/hls/design_points    # cached Phase 1B network outputs (read only)
+adaptive_replay_chunks: results/adaptive_replay/replay_chunks.npz
+adaptive_replay_seed_replay: results/adaptive_replay/seed_replay.csv
+match_indices: build/root/match_indices.npz       # Phase 2 matching indices (== Phase 3 check)
+repro_dir: build/robustness_study/repro                     # fresh hls4ml build for check 2e (scratch)
+
+threshold_percentile: 99.75
+kp_ref: 15
+wrap_cap_factor: 3.4        # per-model SSE wrap cap = 2^round(log2(3.4 * 25 * float_cut_m))
+wide_limits: {signed_32_16: 32768.0, unsigned_48_32: 4294967296.0}
+batch_size: 200000
+timing:                     # cost estimate (2g)
+  n_models: 10
+  n_variants: 7             # float, wide, DP_main, DP_main_TRN, DP_narrow, wrap 2^14, wrap per-model
+  reps: 3                   # timed prototype iterations
+  B: 1000
+  budget_hours: 10
+
+out: results/robustness_study/step1_checks.json

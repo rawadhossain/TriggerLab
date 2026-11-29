@@ -1,6 +1,6 @@
 """Correctness of the fixed-point chain (hls4ml model + C++ score stage) against the float reference.
 
-Run: python -m l1trig.hls.check_wide configs/phase1b_hls.yaml
+Run: python -m l1trig.hls.check_wide configs/precision_study_hls.yaml
 """
 
 import argparse
@@ -103,7 +103,7 @@ def main():
               f"score max rel {r['score_max_rel_diff']:.3g}  pass float {r['float_pass']} fixed {r['fixed_pass']}  flips {r['n_flips']}")
 
     out = {"threshold_float_p99.75_bkg": thr, "precision": cfg["precision"], "score_types": cfg["score"], "arrays": results}
-    path = Path("results/phase1b/wide_check.json")
+    path = Path("results/precision_study/wide_check.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1))
     print(f"threshold {thr:.6g}; wrote {path}")

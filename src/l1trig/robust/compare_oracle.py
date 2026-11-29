@@ -1,6 +1,6 @@
 """DP_cal vs DP_main_oracle: score differences and decision mismatches at every threshold the protocol uses.
 
-Run: python -m l1trig.robust.compare_oracle configs/phase7_stats.yaml
+Run: python -m l1trig.robust.compare_oracle configs/robustness_study_stats.yaml
 """
 
 import argparse

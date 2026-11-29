@@ -26,6 +26,7 @@ does the full trigger (network + score) cost in latency and resources when synth
   (DP_cal) and oracle-sized (DP_main_oracle) types make identical decisions at every threshold
   checked, although their scores differ at and above 655.36. The pattern that lower-score-scale
   models show larger effects is exploratory and confounded with latent usage.
+- **Bounded accumulators (reference model only).** Statically bounded wrapping accumulators bring DP_cal from 24 to 11 cycles (55 ns), bit-identical to DP_cal on all 4,998,652 events.
 
 Full write-up, interpretation and the source of every number: [docs/REPORT.md](docs/REPORT.md).
 

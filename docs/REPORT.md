@@ -25,6 +25,11 @@
   (DP_cal) and oracle-sized (DP_main_oracle) types make identical decisions at every threshold
   checked, although their scores differ at and above 655.36. The pattern that lower-score-scale
   models show larger effects is exploratory and confounded with latent usage.
+- **Bounded accumulators (reference model only).** Saturating accumulators cost DP_cal 24 against
+  10 cycles. Statically bounded wrapping accumulators (a worst-case bound computed from the
+  quantised weights and the layer input types, using no event data; the input types themselves are
+  sized on training background), with saturation kept at the layer-result casts, bring it to 11
+  cycles (55 ns), bit-identical to DP_cal on all 4,998,652 events.
 
 ## 1. Motivation
 
@@ -285,19 +290,26 @@ mismatches.
 | DP_cal_boundacc | 6 | 11 cyc / 55 ns | 4643 / 3565 / 80 | 2147 | 0.757 ns / 235.7 MHz |
 | DP_cal_wrapall (ablation, not a safe design) | 5 | 10 cyc / 50 ns | 4427 / 3482 / 80 | 1932 | synthesis only |
 
-Schedule evidence (HLS verbose schedule reports of the enc dense module,
-dense_latency_..._config2_s.verbose.sched.rpt, copied to /mnt/f/triggerlab_hls/<run>/sched/).
+Schedule evidence (HLS verbose schedule reports of the dense modules, committed unchanged as
+results/phase7/sched/<run>/dense_latency_*_config2_s.verbose.sched.rpt (enc) and *_config4_s (dec);
+line numbers below refer to the enc files).
 Direct: the pipeline depth (line 73) is 2 for DP_main, 14 for DP_cal, 3 for DP_cal_boundacc and 2 for
 DP_cal_wrapall. Direct: in DP_cal, each accumulation add (e.g. line 284, add_ln58) is followed by the
 saturation selects on its result (lines 295-297) and the next add takes the selected value as an
 operand (line 315, add_ln58_50 = add %select_ln58_2, ...). Derived from the same reports (longest
-dependency path of add operations, counted by a one-off script over the operation operands): 26
+dependency path of add operations over the operation operands, `python -m l1trig.robust.add_depth
+results/phase7/sched`, output in results/phase7/add_depth.txt): 26
 adds for DP_cal (25 products plus the bias, a serial chain) against 7 (DP_main), 8 (DP_cal_boundacc)
 and 7 (DP_cal_wrapall), which include the adds inside the constant multiplications. That these short
 paths are tree-like reassociations is inference: the reports show reordered operands (e.g.
 DP_cal_boundacc lines 426-428) but no explicit tree structure. The dec layer has 2 inputs and a short
 path (depth 4) in all four. Inference: the one remaining network cycle of DP_cal_boundacc over
 DP_main and DP_cal_wrapall comes from the saturating casts it keeps (inputs, layer results).
+
+The bounded accumulator preserves the full quantised sum within the statically established input
+and weight bounds, leaving saturation to the layer-result cast. This is a reference-model design
+result, not evidence from events that saturated DP_cal's accumulators: no accumulator-path saturation
+occurred in the tested data.
 
 Verdict: the accumulator-path hypothesis is supported. With statically bounded wrapping accumulators
 the network returns to 6 HLS cycles (DP_main 5) and the trigger to 11 cycles (55 ns), with scores and
@@ -429,7 +441,8 @@ and passes.
 | DP_cal saturation counts (S) | results/phase7/dpcal_saturation.csv |
 | DP_cal_boundacc vs DP_cal (D, decision mismatches) | results/phase7/boundacc_vs_dpcal.csv |
 | DP_cal_boundacc / wrapall hardware, network cycles | results/phase7/dpcal_hw.csv; network LUT: build/phase7/boundacc/vivado_hierarchy.csv |
-| Schedule evidence (pipeline depth, chain) | /mnt/f/triggerlab_hls/<run>/sched/*.verbose.sched.rpt |
+| Schedule evidence (pipeline depth, chain) | results/phase7/sched/<run>/*.verbose.sched.rpt |
+| Add-chain depths 26 / 7 / 8 / 7 (enc), 4 (dec) | results/phase7/add_depth.txt (src/l1trig/robust/add_depth.py) |
 | Jaccard vs float-vs-float resampled | results/phase7/jaccard.csv |
 | Spearman correlations, latent activity | results/phase7/exploratory_scale.json |
 | Group diagnostic (seed7, seed1, seed2) | results/phase7/exploratory_groups.csv |

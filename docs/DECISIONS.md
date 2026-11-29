@@ -185,6 +185,11 @@ mismatches. Network 19 -> 6 HLS cycles (DP_main 5, DP_cal_wrapall 5), trigger 24
 26-add serial chain through the saturation selects in DP_cal's enc layer against 7-8 for the others.
 Reference model only.
 
+**D33.** (2026-11-29) The scientific implementation, experimental results and conclusions are frozen
+at this commit, superseding D30's freeze point; later changes to code, results or conclusions are
+typo-only. Presentation material built on top (for example a project website) is outside the freeze
+and must not change any result or claim.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

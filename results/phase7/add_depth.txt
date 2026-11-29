@@ -1,0 +1,9 @@
+$ python -m l1trig.robust.add_depth results/phase7/sched
+p5_DP_cal_boundacc_tree_5ns dec (config4): adds 70, max add-chain depth 4, FSM states 2
+p5_DP_cal_boundacc_tree_5ns enc (config2): adds 108, max add-chain depth 8, FSM states 3
+p5_DP_cal_ref_tree_5ns dec (config4): adds 91, max add-chain depth 4, FSM states 3
+p5_DP_cal_ref_tree_5ns enc (config2): adds 154, max add-chain depth 26, FSM states 14
+p5_DP_cal_wrapall_tree_5ns dec (config4): adds 70, max add-chain depth 4, FSM states 2
+p5_DP_cal_wrapall_tree_5ns enc (config2): adds 106, max add-chain depth 7, FSM states 2
+p5_DP_main_tree_5ns dec (config4): adds 70, max add-chain depth 4, FSM states 2
+p5_DP_main_tree_5ns enc (config2): adds 106, max add-chain depth 7, FSM states 2

@@ -1,4 +1,4 @@
-"""Phase 7 variant types (docs/PROTOCOL_robustness_study.md, amendment 1): DP_*_cal, DP_main_oracle, wide40, wraps."""
+"""Robustness-study variant types (docs/PROTOCOL_robustness_study.md, amendment 1): DP_*_cal, DP_main_oracle, wide40, wraps."""
 
 import json
 import math
@@ -16,7 +16,7 @@ LAYERS = ("x", "enc", "relu", "dec", "relu_1")
 
 
 def unsigned_bits(m):
-    """Unsigned integer bits so that 2^I > m (Phase 1B ceil(log2 m), except at exact powers of 2)."""
+    """Unsigned integer bits so that 2^I > m (ceil(log2 m), except at exact powers of 2)."""
     return int(math.floor(math.log2(m))) + 1
 
 
@@ -45,7 +45,7 @@ def cal_types(maxes, wr, point, score_f, guard):
 
 
 def oracle_types(maxes_eval, wr, dcfg, scfg, ranges_path, guard):
-    """Phase 1B DP_main path, with integer bits from this model's evaluation events (ranges.json format)."""
+    """DP_main path, with integer bits from this model's evaluation events (ranges.json format)."""
     groups = {"input": maxes_eval["input"], "layer1_preact": maxes_eval["enc_preact"],
               "layer1_relu": maxes_eval["enc_relu"], "layer2_preact": maxes_eval["dec_preact"],
               "output": maxes_eval["output"]}
@@ -103,7 +103,7 @@ def out_of_range_counts(X, w, net, score, batch):
 
 
 def model_types(cfg, w, wr, X_train, X_eval, name):
-    """All Phase 7 variant types for one model: {variant: (network precisions, score types)}."""
+    """All robustness-study variant types for one model: {variant: (network precisions, score types)}."""
     dcfg = yaml.safe_load(open(cfg["design_points_config"]))
     scfg = yaml.safe_load(open(cfg["sweep_config"]))
     guard, batch = cfg["guard_bits"], cfg["batch_size"]

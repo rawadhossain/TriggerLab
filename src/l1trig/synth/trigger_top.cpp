@@ -19,7 +19,7 @@ void score_sse(input_t x[N_FEATURES], result_t xhat[N_FEATURES], score_sse_t &ss
 }
 
 #ifdef SCORE_TREE
-// Tree form of score_sse for unsigned, saturating sse_t (Phase 5B, D25). Bit-exact because sse is
+// Tree form of score_sse for unsigned, saturating sse_t. Bit-exact because sse is
 // always on its own grid (so rounding sse + sq equals sse + rounding sq to that grid, with
 // sse_t's rounding mode) and all terms are >= 0 (so saturating at every step equals saturating
 // once at the end). Each term gets one extra integer bit for a rounding carry; the accumulator

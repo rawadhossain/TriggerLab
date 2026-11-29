@@ -569,7 +569,7 @@ def upstream():
     headline("upstream_pd_tt", rnd(f["E4"], 4), f"{f['E4']:.3f}", "%", src, f"{f['E4']:.3f} / {f['E6']:.3f} % PD")
 
 
-# ---------- further numbers cited in the site copy (web/CONTENT.md, Appendix A) ----------
+# ---------- further numbers cited in the site copy ----------
 
 def extra_headlines():
     cfg = "configs/precision_study_design_points.yaml"

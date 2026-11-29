@@ -1,13 +1,13 @@
-# Phase 7 addition (D32): DP_cal with statically bounded wrapping accumulators (DP_cal_boundacc), reference
+# robustness study addition (D32): DP_cal with statically bounded wrapping accumulators (DP_cal_boundacc), reference
 # model only, plus the ablation DP_cal_wrapall (every network type AP_WRAP; not a safe design).
-#   python -m l1trig.robust.boundacc configs/robustness_study_boundacc.yaml bound|saturation|compare
-#   then the Phase 5 flow (l1trig.synth.project / csim / cosim / report) with this config.
+# python -m l1trig.robust.boundacc configs/robustness_study_boundacc.yaml bound|saturation|compare
+# then the hardware flow flow (l1trig.synth.project / csim / cosim / report) with this config.
 dpcal_types: results/robustness_study/variant_types.json
-dpcal_firmware: build/robustness_study/hls/ref_DP_cal/firmware     # Phase 7 Step 2a ref DP_cal (same weights as Phase 5 run)
+dpcal_firmware: build/robustness_study/hls/ref_DP_cal/firmware     # ref DP_cal (same weights as hardware flow run)
 inputs_dir: build/synth/csim/inputs                     # unmatched bkg / TT / AA (= sweep.load_events arrays)
 satcount_dir: build/robustness_study/boundacc/satcount
 dpcal_scores: build/robustness_study/scores/ref.npz
-variants:                        # gen_header.py input (Phase 4 generator, unchanged) for satcount
+variants:                        # gen_header.py input (integer emulation generator, unchanged) for satcount
   ref_DP_cal:
     firmware: build/robustness_study/hls/ref_DP_cal/firmware
     score_types: {json: results/robustness_study/variant_types.json, path: [ref, DP_cal, score]}
@@ -17,9 +17,9 @@ design_points_config: configs/precision_study_design_points.yaml   # ref weights
 sweep_configs: results/precision_study/sweep_configs.json
 sse_wrap_demo: results/precision_study/sse_wrap_demo.json
 ranges: results/float_model/ranges.json
-model: realdata                  # = Phase 7 model "ref"
+model: realdata                  # = robustness study model "ref"
 
-variant_points:                  # C-sim reference = the Phase 7 DP_cal scores (differences expected only in S)
+variant_points:                  # C-sim reference = the robustness study DP_cal scores (differences expected only in S)
   DP_cal_boundacc: {json: results/robustness_study/boundacc_types.json, model: ref, variant: DP_cal_boundacc,
                     scores_dir: build/robustness_study/scores, scores_variant: DP_cal}
   DP_cal_wrapall: {json: results/robustness_study/boundacc_types.json, model: ref, variant: DP_cal_wrapall,
@@ -51,7 +51,7 @@ vivado:
   pnr_runs:
     - {point: DP_cal_boundacc, clock: 5, tree: true}
 
-cosim:           # same selection and seed as Phase 5, so the same 2,000 vectors
+cosim:           # same selection and seed as hardware flow, so the same 2,000 vectors
   runs:
     - {point: DP_cal_boundacc, clock: 5, tree: true}
   n_top_bkg: 500
@@ -60,11 +60,11 @@ cosim:           # same selection and seed as Phase 5, so the same 2,000 vectors
   seed: 20251208
   build_dir: build/robustness_study/boundacc/cosim
 
-# compare step (same thresholds and replays as compare_oracle / Phase 7)
+# compare step (same thresholds and replays as compare_oracle / robustness study)
 replay_config: configs/adaptive_replay.yaml
 models_summary: results/robustness_study/models_summary.json
 match_indices: build/root/match_indices.npz
 threshold_percentile: 99.75
 
-results_dir: build/robustness_study/boundacc   # Phase 5-style summaries (report.py, cosim.py)
+results_dir: build/robustness_study/boundacc   # hardware flow-style summaries (report.py, cosim.py)
 robustness_study_results: results/robustness_study     # boundacc outputs

@@ -1,4 +1,4 @@
-"""Phase 7 resampling for one model (docs/PROTOCOL_robustness_study.md Section 6, amendments 1-3).
+"""Bootstrap resampling for one model (docs/PROTOCOL_robustness_study.md Section 6, amendments 1-3).
 
 sigma_cal (static): background-only resamples, float, original signal events (the margin).
 dQuant (static): joint resamples of bkg, TT, AA, same indices for float and every variant.
@@ -25,7 +25,7 @@ def pct(x, q):
 
 
 def static_estimate(f, v, ib, it, ia, fc, q):
-    """(rate, tt_matched, aa_matched) variant - float on the given indices (Phase 1B rules)."""
+    """(rate, tt_matched, aa_matched) variant - float on the given indices."""
     fb, vb = f["bkg"][ib], v["bkg"][ib]
     # same expression order as sweep.metrics, so the original-event estimates equal Step 2a bit for bit
     rate = 400 * 100 * float((vb > fc).mean()) - 400 * 100 * float((fb > fc).mean())

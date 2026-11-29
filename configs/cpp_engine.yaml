@@ -1,4 +1,4 @@
-# Phase 3: C++ RDataFrame engine over RNTuple, DP_main score, checked against Phase 2 (Python).
+# C++ RDataFrame engine over RNTuple, DP_main score, checked against adaptive replay (Python).
 ae_config: configs/float_model.yaml    # real-data event files
 trigger_food: data/raw/Trigger_food_Data.h5
 n_bkg: 1662241
@@ -7,7 +7,7 @@ stream_file: build/root/realdata_stream.root
 ntuple_name: events
 indices_file: build/root/match_indices.npz
 engine_out_dir: build/root                  # engine_scores_*.bin, engine_chunks.csv, engine_timing_t*.json
-replay_config: configs/adaptive_replay.yaml   # Phase 2 config (DP_main scores are rebuilt from it)
+replay_config: configs/adaptive_replay.yaml   # adaptive replay config (DP_main scores are rebuilt from it)
 replay_chunks: results/adaptive_replay/replay_chunks.npz
 menus: [const_own, const_float, pd_own]
 engine_threads: [1, 0]                      # 1 = no ImplicitMT, 0 = EnableImplicitMT() default

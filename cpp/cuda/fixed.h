@@ -1,7 +1,7 @@
 // Integer emulation of the hls4ml ap_fixed AE score (DP-style 25 -> 2 -> 25 dense/ReLU network plus the
 // src/l1trig/hls/score.cpp score stage). A value of type <W, I> is an int64 holding value * 2^(W - I).
 //
-// Order of casts follows the generated firmware (see the Phase 4 report for file:line references):
+// Order of casts follows the generated hls4ml firmware (see docs/REPORT.md):
 //   input  : double -> input_t                         ap_fixed(double)
 //   dense  : product a*w at full precision, assigned to accum_t; acc = (accum_t)bias;
 //            acc += product (exact sum, assigned to accum_t) in input order; result = (res_t)acc

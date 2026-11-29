@@ -7,3 +7,4 @@ next-env.d.ts
 
 # Root .gitignore ignores every "data/" directory; the exported site data must be tracked.
 !/public/data/
+.vercel

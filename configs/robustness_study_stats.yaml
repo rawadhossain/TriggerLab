@@ -1,4 +1,4 @@
-# Phase 7 Step 2b (docs/PROTOCOL_robustness_study.md Sections 6-7, amendments 1-3): resampling statistics,
+# (docs/PROTOCOL_robustness_study.md Sections 6-7, amendments 1-3): resampling statistics,
 # TOST criterion, DP_cal-vs-oracle comparison and exploratory diagnostics.
 variants_config: configs/robustness_study_variants.yaml   # models, recipes, build dirs
 replay_config: configs/adaptive_replay.yaml

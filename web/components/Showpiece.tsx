@@ -22,7 +22,7 @@ const btn =
   "min-h-11 rounded-xl border border-rule px-3 transition-[border-color,color,background-color,transform] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-[var(--rule-strong)] enabled:hover:text-text enabled:active:translate-y-0 enabled:active:bg-[var(--band)] disabled:opacity-40";
 
 /**
- * A figure told in steps (REDESIGN 4.3). Server and client render the same markup and CSS picks the
+ * A figure told in steps. Server and client render the same markup and CSS picks the
  * layout (see `.sp` in globals.css): without scripts, the steps as a list and the figure once in its
  * final state; on phones and with reduced motion, one figure with Previous / Next; at >= 1024 px with
  * motion, steps scroll past a pinned figure. Scripts only track which step is active.
@@ -50,7 +50,7 @@ export function Showpiece({ kind, steps, figure }: { kind: Kind; steps: ReactNod
     import("scrollama").then(({ default: scrollama }) => {
       if (cancelled || !root.current) return;
       const s = scrollama();
-      // scrollama's types list tenths only; any fraction works at runtime (REDESIGN 4.3 uses 55 %).
+      // scrollama's types list tenths only; 0.55 works at runtime.
       const offset = 0.55 as unknown as 0.5;
       s.setup({ step: Array.from(root.current.querySelectorAll<HTMLElement>("[data-step]")), offset }).onStepEnter(({ index }) => setStep(index));
       scroller = s;

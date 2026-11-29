@@ -1,4 +1,4 @@
-# RTL co-simulation of trigger_top with cosim_tb.cpp (Phase 5B). A separate project, cosim_prj, in
+# RTL co-simulation of trigger_top with cosim_tb.cpp. A separate project, cosim_prj, in
 # the same work dir: hls4ml's ae_realdata_prj carries hls4ml's own testbench (its own main), which
 # cannot be removed from the project. Same design files and the same settings as build_prj.tcl
 # (part, clock, uncertainty from project.tcl, config_* lines, network inline-off), so csynth here

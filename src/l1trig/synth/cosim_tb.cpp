@@ -1,4 +1,4 @@
-// RTL co-simulation testbench for trigger_top (Phase 5B). Reads cosim_vectors.f32 (N x 25 float32)
+// RTL co-simulation testbench for trigger_top. Reads cosim_vectors.f32 (N x 25 float32)
 // and cosim_expected.f64 (g++ C-sim SSE), both added with add_files -tb, calls trigger_top and
 // checks each SSE bit-exactly. Writes the SSEs to $COSIM_OUT and returns non-zero on any mismatch.
 #include <cstdio>

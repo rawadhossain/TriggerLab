@@ -1,4 +1,4 @@
-# Phase 5 smoke test (D21): hls4ml project for DP_main, Vitis backend, xcku5p, C synthesis only.
+# hardware flow smoke test (D21): hls4ml project for DP_main, Vitis backend, xcku5p, C synthesis only.
 base_config: configs/precision_study_hls.yaml               # weights, io_type, strategy, reuse factor
 design_points_config: configs/precision_study_design_points.yaml
 design_points_types: results/precision_study/design_points_types.json

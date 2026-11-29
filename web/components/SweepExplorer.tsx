@@ -1,6 +1,6 @@
 "use client";
 
-// /sweep: decision flips at the float cut for the Phase 1B bit-width sweep (sweep.json).
+// /sweep: decision flips at the float cut across the 46-config bit-width sweep (sweep.json).
 import { useId, useState } from "react";
 import { scaleLinear, scaleLog } from "d3-scale";
 import { line } from "d3-shape";

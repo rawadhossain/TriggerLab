@@ -1,4 +1,4 @@
-"""Rate and cumulative-efficiency plots of the Phase 2 replay (reads results/adaptive_replay/replay_chunks.npz).
+"""Rate and cumulative-efficiency plots of the adaptive PD replay (reads results/adaptive_replay/replay_chunks.npz).
 
 Run: python -m l1trig.control.plot configs/adaptive_replay.yaml
 """

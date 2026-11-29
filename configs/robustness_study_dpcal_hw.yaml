@@ -1,4 +1,4 @@
-# Phase 7 addition (D31): the Phase 5 flow (l1trig.synth, unchanged scripts) on the reference model's DP_cal
+# robustness study addition (D31): the hardware flow flow (l1trig.synth, unchanged scripts) on the reference model's DP_cal
 # types (results/robustness_study/variant_types.json), tree score stage, 5 ns. Reference model only: type widths differ
 # per model, so this is not a cross-model hardware claim. Intermediate outputs in build/robustness_study/dpcal_hw;
 # python -m l1trig.robust.dpcal_hw writes results/robustness_study/dpcal_hw.csv.
@@ -7,7 +7,7 @@ design_points_config: configs/precision_study_design_points.yaml   # ref weights
 sweep_configs: results/precision_study/sweep_configs.json
 sse_wrap_demo: results/precision_study/sse_wrap_demo.json
 ranges: results/float_model/ranges.json
-model: realdata                  # = Phase 7 model "ref"
+model: realdata                  # = robustness study model "ref"
 
 variant_points:
   DP_cal_ref: {json: results/robustness_study/variant_types.json, model: ref, variant: DP_cal, scores_dir: build/robustness_study/scores}
@@ -36,7 +36,7 @@ vivado:
   pnr_runs:
     - {point: DP_cal_ref, clock: 5, tree: true}
 
-cosim:           # same selection and seed as Phase 5, so the same 2,000 vectors
+cosim:           # same selection and seed as hardware flow, so the same 2,000 vectors
   runs:
     - {point: DP_cal_ref, clock: 5, tree: true}
   n_top_bkg: 500

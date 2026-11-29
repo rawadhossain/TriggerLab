@@ -1,4 +1,4 @@
-// Full trigger for HLS: hls4ml network + score stage (SSE), one synthesis top (Phase 5A, D24).
+// Full trigger for HLS: hls4ml network + score stage (SSE) under one synthesis top.
 #ifndef TRIGGER_TOP_H_
 #define TRIGGER_TOP_H_
 

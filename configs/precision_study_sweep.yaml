@@ -1,4 +1,4 @@
-# Phase 1B bit-width sweep for the reference real-data AE (ae_realdata.npz).
+# precision study bit-width sweep for the reference real-data AE (ae_realdata.npz).
 # Integer bits come from the profiled maxima (signed, floor(log2 max|x|) + 2); only fractional
 # bits F are swept. Accum integer bits = result integer bits + 1. Default AP_TRN / AP_WRAP.
 base_config: configs/precision_study_hls.yaml   # weights, hls4ml settings, event files

@@ -1,8 +1,8 @@
-"""Phase 5A C-simulation equality checks (before any synthesis).
+"""Hardware-flow C-simulation equality checks (before synthesis).
 
-3a: hls4ml Vitis-backend network output == Phase 1B Vivado-backend output (DP_main), all events.
-3b: trigger_top SSE (g++ C-sim of the HLS sources) == Phase 4 fixed.h CPU emulation, and
-    == Phase 1B Python score (cached network + ctypes score stage), all events; tree runs (D25)
+3a: hls4ml Vitis-backend network output == Vivado-backend precision-study output (DP_main), all events.
+3b: trigger_top SSE (g++ C-sim of the HLS sources) == fixed.h CPU emulation, and
+    == Python score (cached network + ctypes score stage), all events; tree runs
     also == the sequential trigger_top of the same point.
 Run: python -m l1trig.synth.csim configs/hardware_flow.yaml
 """
@@ -33,7 +33,7 @@ def compare(got, ref, lead_pt, n_sat, n=5):
 
 
 def check_network(cfg, base, arrays, lead_pt, n_sat):
-    """3a: compile the Vitis-backend network (g++) and compare with the Phase 1B cache, exactly."""
+    """3a: compile the Vitis-backend network (g++) and compare with the precision-study cache, exactly."""
     c = cfg["csim"]
     point = c["network_check_point"]
     net, _ = point_types(cfg, point)
@@ -64,9 +64,9 @@ def build_tb(project, exe):
 
 
 def python_reference(cfg, base, point, arrays):
-    """Phase 1B: cached hls4ml (Vivado backend) network output + ctypes score stage, SSE / 25."""
+    """Cached hls4ml (Vivado backend) network output + ctypes score stage, SSE / 25."""
     c = cfg["csim"]
-    if point in cfg.get("variant_points", {}):  # Phase 7: the saved DP_cal scores of that model
+    if point in cfg.get("variant_points", {}):  # saved DP_cal scores of that model
         v = cfg["variant_points"][point]
         saved = np.load(Path(v["scores_dir"]) / f"{v['model']}.npz")
         return {p: saved[f"{v.get('scores_variant', v['variant'])}__{p}"] for p in ARRAYS}

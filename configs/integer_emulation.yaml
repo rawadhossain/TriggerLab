@@ -1,7 +1,7 @@
-# Phase 4: integer emulation of the fixed-point AE score (CUDA + CPU), checked bit-exact.
+# integer emulation of the fixed-point AE score (CUDA + CPU), checked bit-exact.
 # Network types are read from each variant's generated firmware/defines.h (what hls4ml C-sim
 # compiled), weights from that firmware's weights/*.txt (hls4ml writes them with type-dependent
-# precision), score-stage types from the Phase 1B result JSONs.
+# precision), score-stage types from the precision study result JSONs.
 variants:
   DP_main:
     firmware: build/hls/design_points/realdata_DP_main/firmware
@@ -15,15 +15,15 @@ variants:
     firmware: build/hls/sweep/wide/firmware
     score_types: {json: results/precision_study/sse_wrap_demo.json, path: [configs, cap2^14_WRAP, types]}
 
-stream_file: build/root/realdata_stream.root   # Phase 3 RNTuple (input to dump_inputs, l1root env)
+stream_file: build/root/realdata_stream.root   # C++ engine RNTuple (input to dump_inputs, l1root env)
 ntuple_name: events
 inputs_dir: build/cuda                         # inputs_{bkg,tt,aa}.f32, N x 25 float32, entry order
 out_dir: build/cuda                            # scores_<variant>_<array>_{gpu,cpu}.bin, timing JSONs
 block_size: 256
 reps: 20
 
-engine_scores: build/root/engine_scores_{array}_t1.bin   # Phase 3 C++ engine (DP_main)
-replay_config: configs/adaptive_replay.yaml                # Python Phase 2 scores for the other variants
+engine_scores: build/root/engine_scores_{array}_t1.bin   # C++ engine C++ engine (DP_main)
+replay_config: configs/adaptive_replay.yaml                # Python adaptive replay scores for the other variants
 indices_file: build/root/match_indices.npz
 cpp_engine_throughput: results/cpp_engine/throughput.json
 results_dir: results/integer_emulation

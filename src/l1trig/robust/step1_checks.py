@@ -1,4 +1,4 @@
-"""Phase 7 Step 1: read-only checks before any new model is trained (D27, docs/PROTOCOL_robustness_study.md).
+"""Robustness study Step 1: read-only checks before any new model is trained (docs/PROTOCOL_robustness_study.md).
 
 Reads existing code, results and caches; writes only results/robustness_study/step1_checks.json and a fresh
 hls4ml build under build/robustness_study/repro (check e).
@@ -37,7 +37,7 @@ def check_a(cfg):
     return {
         "finding": "ranges.py profiles the integer bits on the EVALUATION files (cfg['validation']: the "
                    "Trigger_food data background stream + TT_1 + HToAATo4B), not on the training file; the "
-                   "Phase 1B-5 integer bits (sweep.profiled_bits reads ranges.json) therefore saw the "
+                   "profiled integer bits (sweep.profiled_bits reads ranges.json) therefore saw the "
                    "evaluation stream. Not fixed in Step 1.",
         "uses_evaluation_data": True,
         "profiled_files_realdata": [p1a["validation"]["realdata"][k] for k in ("bkg", "tt", "aa")],
@@ -77,9 +77,9 @@ def check_c(cfg, fscores):
                     ref("third_party/Adaptive-ParticlePhysics-Triggers/controllers.py", 27, "newcut_ = cut_ + Kp * error")],
            "finding": "PD update is cut += Kp * (rate% - target%) [+ Kd term, Kd=0], with cut in absolute score "
                       "units (SSE/25 of the model) and rate in percent: Kp is not scale-free across models.",
-           "definitions": {"float_cut_m": f"p{q} of model m's float background score (Phase 1B threshold)",
+           "definitions": {"float_cut_m": f"p{q} of model m's float background score",
                            "cut_m": f"PD/const start cut = p{q} of float bkg[{rcfg['calib_window'][0]}:"
-                                    f"{rcfg['calib_window'][1]}] (Phase 2 const_own)",
+                                    f"{rcfg['calib_window'][1]}] (const_own)",
                            "Kp_m (rule b)": "15 * cut_m / cut_ref",
                            "wrap_cap_m": f"2^round(log2({cfg['wrap_cap_factor']} * 25 * float_cut_m)) in SSE units"},
            "models": {}}
@@ -139,7 +139,7 @@ def check_d(cfg, weights, arrays, batch):
 
 
 def check_e(cfg, base, arrays, fscore_ref):
-    """Reference model: float and DP_main through the existing functions == cached Phase 1B/2 values."""
+    """Reference model: float and DP_main through the existing functions == cached baseline values."""
     q = cfg["threshold_percentile"]
     rcfg = yaml.safe_load(open(cfg["replay_config"]))
     pcfg = {"design_points_config": cfg["design_points_config"], "ranges": cfg["ranges"], "model": cfg["model"]}
@@ -186,8 +186,8 @@ def check_e(cfg, base, arrays, fscore_ref):
 
 
 def check_f(fscore, fixed, thr):
-    """Selected sets at the float cut (Phase 1B rule score > thr), DP_main vs float."""
-    out = {"rule": "score > float_cut (Phase 1B, strict); score = SSE/25", "float_cut": thr}
+    """Selected sets at the float cut (rule score > thr), DP_main vs float."""
+    out = {"rule": "score > float_cut (strict); score = SSE/25", "float_cut": thr}
     for p in ARRAYS:
         a, b = fscore[p] > thr, fixed[p] > thr
         inter, union, flips = int((a & b).sum()), int((a | b).sum()), int((a ^ b).sum())
@@ -198,7 +198,7 @@ def check_f(fscore, fixed, thr):
 
 
 def check_g(cfg, fscore, fixed, idx):
-    """Training cost from Phase 1A histories, Phase 1B cost, and timed resampling prototypes."""
+    """Training cost from training histories, precision-study cost, and timed resampling prototypes."""
     t = cfg["timing"]
     rcfg = yaml.safe_load(open(cfg["replay_config"]))
     train_s = {name: sum(e["seconds"] for e in json.load(open(p))["history"]) for name, p in cfg["histories"].items()}

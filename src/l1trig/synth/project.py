@@ -23,8 +23,8 @@ SCORE_KEYS = ("input_t", "xhat_t", "diff_t", "sq_t", "sse_t")
 
 
 def point_types(cfg, point):
-    """(network precisions, score-stage types) of a design point, 'wide' or 'SSE_wrap14' (Phase 1B)."""
-    if point in cfg.get("variant_points", {}):  # Phase 7 per-model types (results/robustness_study/variant_types.json)
+    """(network precisions, score-stage types) of a design point, 'wide' or 'SSE_wrap14'."""
+    if point in cfg.get("variant_points", {}):  # per-model variant types (results/robustness_study/variant_types.json)
         v = cfg["variant_points"][point]
         types = json.load(open(v["json"]))[v["model"]][v["variant"]]
         net = {}
@@ -99,7 +99,7 @@ def write_project(cfg, point, clock, out, with_trigger, tree=False):
     tcl = tcl.replace(old_top, "set_top trigger_top\n")
     tcl = tcl.replace(old_add, old_add + 'add_files firmware/trigger_top.cpp -cflags "-std=c++0x"\n')
     # keep the network a separate module: inlined into trigger_top, both dense layers share one
-    # function and hls4ml's per-layer ALLOCATION mul limits force II=2 (Phase 5A finding)
+    # function and hls4ml's per-layer ALLOCATION mul limits force II=2
     old_unc = "set_clock_uncertainty $clock_uncertainty default\n"
     assert tcl.count(old_unc) == 1, "unexpected build_prj.tcl layout"
     tcl = tcl.replace(old_unc, old_unc + f"set_directive_inline -off {cfg['project_name']}\n")

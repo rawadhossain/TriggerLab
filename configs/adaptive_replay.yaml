@@ -1,4 +1,4 @@
-# Phase 2: replay upstream's real-data AD trigger (constant menu + PD) with float and fixed scores.
+# replay upstream's real-data AD trigger (constant menu + PD) with float and fixed scores.
 # Upstream conventions: Control/singletrigger.py, controllers.py, triggers.py @ db3f0dc.
 base_config: configs/precision_study_hls.yaml             # event files, hls4ml settings
 sweep_config: configs/precision_study_sweep.yaml          # wide type, sweep cache dir

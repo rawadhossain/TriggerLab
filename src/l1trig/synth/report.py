@@ -1,7 +1,7 @@
 """Summarise the HLS C-synthesis report copied back from Ubuntu-24.04 into results/hardware_flow.
 
 Run: python -m l1trig.synth.report configs/hardware_flow_smoke.yaml   (smoke: smoke_csynth.*)
-     python -m l1trig.synth.report configs/hardware_flow.yaml   (Phase 5A/B: synth_summary.csv,
+     python -m l1trig.synth.report configs/hardware_flow.yaml   (synth_summary.csv,
                                                                 vivado_summary.csv)
 """
 

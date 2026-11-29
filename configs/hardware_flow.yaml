@@ -1,4 +1,4 @@
-# Phase 5A/5B (D24, D25): full trigger (hls4ml network + score stage, top trigger_top) for every design
+# full trigger (hls4ml network + score stage, top trigger_top) for every design
 # point, C-sim equality checks, then C synthesis only (no vsynth, no cosim) in Ubuntu-24.04 (D21).
 base_config: configs/precision_study_hls.yaml               # weights path, io_type, strategy, reuse factor
 design_points_config: configs/precision_study_design_points.yaml
@@ -20,7 +20,7 @@ runs:            # synthesised (point, clock in ns)
   - {point: DP_main_TRN, clock: 5}
   - {point: wide, clock: 5}
   - {point: DP_main, clock: 2.778}   # 360 MHz, report only
-  # Phase 5B (D25): tree score stage (bit-exact for unsigned saturating sse_t)
+  # tree score stage (bit-exact for unsigned saturating sse_t)
   - {point: DP_main, clock: 5, tree: true}
   - {point: DP_main_TRN, clock: 5, tree: true}
   - {point: DP_narrow, clock: 5, tree: true}
@@ -32,13 +32,13 @@ csim:
   # all real-data events, unmatched: Trigger_food_Data bkg + all TT_1 + all HToAATo4B
   # (4,998,652; contains every saturated-jet event and the highest scores by construction)
   build_dir: build/synth/csim                 # dumped inputs, g++ C-sim builds and outputs
-  fixed_h_exe: build/cuda/build/score_cpu     # Phase 4 CPU emulation (fixed.h), unchanged
+  fixed_h_exe: build/cuda/build/score_cpu     # integer emulation CPU emulation (fixed.h), unchanged
   fixed_h_points: [DP_main, DP_main_TRN, SSE_wrap14]
   precision_study_cache_dirs: {design_points: build/hls/design_points, sweep: build/hls/sweep}
   network_check_point: DP_main                # check 3a: Vitis vs Vivado backend network output
   batch_size: 200000
 
-vivado:          # Phase 5B: out-of-context synthesis for every run; place-and-route for these
+vivado:          # hardware flow: out-of-context synthesis for every run; place-and-route for these
   part: xcku5p-ffvb676-2-e
   pnr_runs:
     - {point: DP_main, clock: 5}
@@ -47,7 +47,7 @@ vivado:          # Phase 5B: out-of-context synthesis for every run; place-and-r
     - {point: DP_main, clock: 2.778}
     - {point: DP_main, clock: 2.778, tree: true}
 
-cosim:           # Phase 5B RTL co-simulation (xsim)
+cosim:           # hardware flow RTL co-simulation (xsim)
   runs:
     - {point: DP_main, clock: 5}
     - {point: DP_main, clock: 5, tree: true}

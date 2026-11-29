@@ -1,4 +1,4 @@
-# Phase 7 Step 2a item 3: max |value| per tensor for the 5 existing models, separately on the
+# max |value| per tensor for the 5 existing models, separately on the
 # training file, the background evaluation stream, TT and AA (read-only).
 float_model_config: configs/float_model.yaml
 base_config: configs/precision_study_hls.yaml

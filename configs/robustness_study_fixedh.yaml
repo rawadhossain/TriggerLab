@@ -1,4 +1,4 @@
-# Phase 7 Step 2a item 7: Phase 4 fixed.h CPU emulation (unchanged code) on one new seed's
+# integer emulation fixed.h CPU emulation (unchanged code) on one new seed's
 # DP_main_oracle (and DP_cal, to test the AP_SAT accumulator semantics). gen_header.py format.
 variants:
   s5_DP_main_oracle:

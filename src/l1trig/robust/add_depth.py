@@ -1,4 +1,4 @@
-"""Longest dependency path of 'add' operations in the HLS dense-module schedules (Phase 7, D32 evidence).
+"""Longest dependency path of 'add' operations in the HLS dense-module schedules.
 
 Reads the committed Vitis HLS verbose schedule reports results/robustness_study/sched/<run>/dense_latency_*.verbose.sched.rpt
 and prints, per run and dense module, the number of add operations, the longest chain of dependent adds (through

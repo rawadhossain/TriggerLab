@@ -1,6 +1,6 @@
 "use client";
 
-// Hero illustration (REDESIGN 3). Real float scores from hero_sample.json drift through the network
+// Hero illustration: real float scores from hero_sample.json drift through the network
 // to their height on a log score axis; only those above the threshold keep moving to "kept". The
 // server renders a static frame from the same seeded sample, so the first paint never changes.
 import { useEffect, useRef, useState } from "react";

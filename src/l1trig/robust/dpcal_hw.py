@@ -1,6 +1,6 @@
-"""DP_cal hardware for the reference model only (D31, D32) next to the Phase 5 DP_main tree 5 ns run.
+"""DP_cal hardware for the reference model only next to the DP_main tree 5 ns run.
 
-Reads the Phase 5-style summaries written by the l1trig.synth flow with configs/robustness_study_dpcal_hw.yaml
+Reads the synthesis summaries written by the l1trig.synth flow with configs/robustness_study_dpcal_hw.yaml
 (build/robustness_study/dpcal_hw), configs/robustness_study_boundacc.yaml (build/robustness_study/boundacc) and results/hardware_flow;
 writes results/robustness_study/dpcal_hw.csv. DP_cal_wrapall is an ablation, not a safe design (no P&R, no cosim).
 Run: python -m l1trig.robust.dpcal_hw configs/robustness_study_dpcal_hw.yaml configs/robustness_study_boundacc.yaml
@@ -40,7 +40,7 @@ def main():
     bcfg = yaml.safe_load(open(args.boundacc_config))
     rows = [row(cfg["results_dir"], "p5_DP_cal_ref_tree_5ns"), row("results/hardware_flow", "p5_DP_main_tree_5ns"),
             row(bcfg["results_dir"], "p5_DP_cal_boundacc_tree_5ns",
-                "csim_mismatches = score differences vs DP_cal (results/phase7/boundacc_vs_dpcal.csv)"),
+                "csim_mismatches = score differences vs DP_cal (results/robustness_study/boundacc_vs_dpcal.csv)"),
             row(bcfg["results_dir"], "p5_DP_cal_wrapall_tree_5ns",
                 "ablation (not a safe design); synthesis only; csim_mismatches = differences vs DP_cal")]
     with open("results/robustness_study/dpcal_hw.csv", "w", newline="") as fh:

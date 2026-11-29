@@ -1,4 +1,4 @@
-# Phase 1A: float autoencoder, reproducing upstream's recipe (results/data_and_baseline/upstream_notes.md)
+# float autoencoder, reproducing upstream's recipe (results/data_and_baseline/upstream_notes.md)
 seed: 20251208          # upstream experiment_testae.py:306 (np.random.shuffle of background)
 split_random_state: 40  # upstream train_test_split random_state (experiment_testae.py:143)
 test_size: 0.2

@@ -6,8 +6,7 @@ type Width = "col" | "wide" | "full";
 export type Citation = { label: string; href?: string };
 
 /**
- * Numbered figure (REDESIGN 4.4): the figure, then "Figure N." with a title, caption sentences,
- * an optional live "Notice" line, and one Source link that opens the provenance list.
+ * Numbered figure: visual body, "Figure N." title and caption, optional live notice, and a Source popover.
  */
 export function Figure({
   n,

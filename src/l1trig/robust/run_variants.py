@@ -1,4 +1,4 @@
-"""Phase 7 Step 2a: every variant for every model through the hls4ml C-sim path, reference validation,
+"""Run every variant for every model through the hls4ml C-sim path, reference validation,
 point estimates (no resampling). docs/PROTOCOL_robustness_study.md, amendment 1.
 
 Run: python -m l1trig.robust.run_variants configs/robustness_study_variants.yaml
@@ -29,7 +29,7 @@ NETWORK_VARIANTS = ("wide40", "DP_cal", "DP_TRN_cal", "DP_narrow_cal", "DP_main_
 
 
 def predict(cfg, base, weights_path, net, out_dir, arrays):
-    """hls4ml C-sim network output (Vivado backend, as Phase 1B), no disk cache."""
+    """hls4ml C-sim network output (Vivado backend), no disk cache."""
     hcfg = copy.deepcopy(base)
     hcfg.update(weights=weights_path, precision=net, output_dir=str(out_dir))
     if out_dir.exists():
@@ -47,7 +47,7 @@ MENU_NAMES = ("const_own", "pd_a_own", "pd_b_own", "const_float", "pd_a_float", 
 
 def replays(rcfg, s, idx, kp_b, cut_m):
     """Final cumulative TT/AA for the constant menu and PD rule (a) Kp=15 / rule (b) Kp_m, each started at
-    the variant's own calibrated cut ("own", Phase 2 convention) and at the float model's cut_m ("float")."""
+    the variant's own calibrated cut ("own") and at the float model's cut_m ("float")."""
     sig = {p: s[p][idx[p]] for p in ("tt", "aa")}
     own = float(np.percentile(s["bkg"][slice(*rcfg["calib_window"])], rcfg["percentile"]))
     out = {}
@@ -65,15 +65,15 @@ def jaccard(a, b):
 
 
 def validate_reference(cfg, base, arrays, fscore, scores, nets, wr):
-    """Reference model: DP_main_oracle == Phase 1B/2 exactly; wide40 == Phase 1B <32,16> wide exactly."""
+    """Reference model: DP_main_oracle == baseline DP_main/control exactly; wide40 == <32,16> wide exactly."""
     rc = cfg["reference_checks"]
     q = cfg["threshold_percentile"]
     res = {}
-    # oracle integer bits from this run's profile == Phase 1B ranges.json
+    # oracle integer bits from this run's profile == ranges.json
     oracle_bits = profiled_bits(rc["ranges"], wr, cfg["model"])
     ours = profiled_bits(Path(cfg["build_dir"]) / "ranges_ref.json", wr, cfg["model"])
     res["oracle_bits_equal_ranges_json"] = oracle_bits == ours
-    # network output and scores vs Phase 1B cache, design_points.csv row and Phase 2 replay
+    # network output and scores vs precision-study cache, design_points.csv row and control replay
     cached, _, _ = network_output(base, "realdata_DP_main", nets["DP_main_oracle"][0], arrays,
                                   rc["precision_study_dp_cache_dir"], cfg["batch_size"])
     res["oracle_xhat_equal_phase1b_cache"] = all(np.array_equal(nets["_xhat_DP_main_oracle"][p], cached[p]) for p in ARRAYS)
@@ -94,7 +94,7 @@ def validate_reference(cfg, base, arrays, fscore, scores, nets, wr):
                    "cum_aa": runs[menu]["cum"]["aa"]}
             bad += [f"{v}/{menu}/{k}" for k, a in got.items() if not np.array_equal(a, chunks[f"{v}__{menu}__{k}"])]
     res["phase2_replay_mismatches"] = bad
-    # wide40 vs Phase 1B wide (<32,16>)
+    # wide40 vs wide (<32,16>)
     wide = next(c for c in json.load(open(rc["sweep_configs"])) if c["name"] == "wide")
     x32, _, _ = network_output(base, "wide", wide["network"], arrays, rc["precision_study_sweep_dir"], cfg["batch_size"])
     s32, _, _ = run_scores(arrays, x32, wide["network"], wide["score"])

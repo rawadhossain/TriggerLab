@@ -1,4 +1,4 @@
-"""Phase 5B RTL co-simulation: pick the input vectors and expected SSEs, then summarise the results.
+"""RTL co-simulation: pick the input vectors and expected SSEs, then summarise the results.
 
   python -m l1trig.synth.cosim configs/hardware_flow.yaml prepare   # vectors + g++ C-sim expected SSE
   (Ubuntu-24.04) bash /mnt/f/triggerlab_hls/scripts/cosim.sh <run> ...

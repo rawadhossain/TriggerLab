@@ -1,4 +1,4 @@
-"""Check the C++ engine against Phase 2 (exact) and time the Python path (l1trig env).
+"""Check the ROOT C++ engine against the Python adaptive replay (exact) and time the Python path (l1trig env).
 
 Run: python -m l1trig.root.check configs/cpp_engine.yaml
 """

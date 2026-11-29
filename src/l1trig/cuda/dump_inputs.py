@@ -1,4 +1,4 @@
-"""Dump the Phase 3 RNTuple inputs (bkg, matched TT, matched AA) as flat float32 files (l1root env).
+"""Dump the ROOT RNTuple inputs (bkg, matched TT, matched AA) as flat float32 files (l1root env).
 
 Run: python -m l1trig.cuda.dump_inputs configs/integer_emulation.yaml
 """

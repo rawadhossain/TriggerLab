@@ -1,4 +1,4 @@
-// Phase 3 engine: RDataFrame over the real-data RNTuple, DP_main fixed-point score (hls4ml firmware +
+// RDataFrame scoring engine over the real-data RNTuple: DP_main fixed-point score (hls4ml firmware +
 // a copy of src/l1trig/hls/score.cpp), then upstream's AD menus (const_own, const_float, pd_own).
 //
 // Usage: engine <stream.root> <ntuple> <replay_summary.csv> <out_dir> <threads>
@@ -37,7 +37,7 @@ size_t trace_type_size = sizeof(double);
 
 static const int N_FEATURES = 25;
 
-// Same path as Phase 2 in Python: float32 input -> double -> hls4ml input_t; network output ->
+// Matches the Python scoring path: float32 input -> double -> hls4ml input_t; network output ->
 // double -> score xhat_t; then score.cpp's SSE, returned as SSE / 25.
 double dp_score(const std::array<float, N_FEATURES> &x) {
     double xd[N_FEATURES];
@@ -59,7 +59,7 @@ double dp_score(const std::array<float, N_FEATURES> &x) {
     return sse.to_double() / 25;
 }
 
-// start_cut of the (float, const_own) row of Phase 2's replay_summary.csv.
+// start_cut of the (float, const_own) row in replay_summary.csv.
 double float_const_cut(const std::string &path) {
     std::ifstream in(path);
     if (!in) throw std::runtime_error("cannot open " + path);

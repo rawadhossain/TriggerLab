@@ -1,4 +1,4 @@
-"""Per Phase 5 run: LUT (HLS estimate vs Vivado post-synthesis) and latency (HLS estimate vs RTL
+"""Per synthesis run: LUT (HLS estimate vs Vivado post-synthesis) and latency (HLS estimate vs RTL
 co-simulation), each point's sequential and tree runs side by side.
 
 Run: python -m l1trig.synth.plot configs/hardware_flow.yaml
@@ -53,7 +53,7 @@ def main():
     axes[1].set_ylabel("latency [ns] (cycles x clock)")
     axes[1].legend(fontsize=8)
     axes[1].set_xticks(x, labels, fontsize=7)
-    fig.suptitle("Phase 5 trigger_top on xcku5p-ffvb676-2-e: estimates from synthesis, not hardware")
+    fig.suptitle("trigger_top on xcku5p-ffvb676-2-e: estimates from synthesis, not hardware")
     fig.tight_layout()
     fig.savefig(res / "resources_latency.png", dpi=120)
     print(f"wrote {res / 'resources_latency.png'}")

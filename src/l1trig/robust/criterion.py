@@ -1,4 +1,4 @@
-"""Phase 7 criterion (docs/PROTOCOL_robustness_study.md Section 7): TOST-style equivalence per model, variant, metric.
+"""Robustness-study criterion (docs/PROTOCOL_robustness_study.md Section 7): TOST-style equivalence per model, variant, metric.
 
 Reads build/robustness_study/resample/<model>.npz; writes criterion.csv, summary_over_models.csv, jaccard.csv,
 forest_dcal.png and forest_controls.png in results/robustness_study.

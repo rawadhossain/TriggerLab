@@ -1,4 +1,4 @@
-"""Phase 1B design points (realdata + MC), SSE wrap demo and axis-E |float - fixed| re-rank.
+"""Fixed-point design points (realdata + MC), SSE wrap demo and axis-E |float - fixed| re-rank.
 
 Run: python -m l1trig.hls.design_points configs/precision_study_design_points.yaml
 """

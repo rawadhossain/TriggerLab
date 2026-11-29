@@ -1,4 +1,4 @@
-"""Phase 7 EXPLORATORY diagnostics (not part of H1; docs/PROTOCOL_robustness_study.md).
+"""Exploratory diagnostics for the robustness study (not part of H1; docs/PROTOCOL_robustness_study.md).
 
 (a) Spearman over the 10 models: float_cut_m vs |dTT matched|, |rate shift|, 1 - Jaccard(bkg), for DP_cal and
     DP_TRN_cal, plus latent activity. (b) per-tensor-group diagnostic: from DP_cal, one group made wide at a time

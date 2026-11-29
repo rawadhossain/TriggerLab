@@ -7,7 +7,7 @@ set(REPO_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 set(FIRMWARE_DIR ${REPO_DIR}/build/hls/design_points/realdata_DP_main/firmware
     CACHE PATH "hls4ml-generated firmware of the DP_main design point")
 set(TYPES_JSON ${REPO_DIR}/results/precision_study/design_points_types.json
-    CACHE FILEPATH "resolved design-point types (Phase 1B)")
+    CACHE FILEPATH "resolved design-point types")
 
 # score-stage types come from the design-point results, not typed by hand
 file(READ ${TYPES_JSON} types_json)

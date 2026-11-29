@@ -1,4 +1,4 @@
-# Phase 1B design points: full fixed-point configs (network + score stage) vs the float score.
+# precision study design points: full fixed-point configs (network + score stage) vs the float score.
 # Integer bits = profiled (ranges.json group + weight profile) + guard_bits on every network
 # tensor; accum = guarded result + 1. Network overflow AP_WRAP; score stage AP_SAT.
 base_config: configs/precision_study_hls.yaml     # hls4ml settings, event files (weights overridden per model)

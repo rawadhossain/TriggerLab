@@ -5,7 +5,7 @@ option(WITH_CUDA "build the GPU executable" ON)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(REPO_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../..)
-set(EMULATION_CONFIG ${REPO_DIR}/configs/integer_emulation.yaml CACHE FILEPATH "Phase 4 config (variants, sources)")
+set(EMULATION_CONFIG ${REPO_DIR}/configs/integer_emulation.yaml CACHE FILEPATH "Integer emulation config (variants, sources)")
 set(GEN_DIR ${CMAKE_BINARY_DIR}/generated)
 
 # types and weight literals are generated from the firmware and result JSONs, not typed by hand

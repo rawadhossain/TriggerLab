@@ -1,4 +1,4 @@
-# Phase 7 Step 2a (D27, D28; docs/PROTOCOL_robustness_study.md amendment 1): every variant for 10 models
+# (D27, D28; docs/PROTOCOL_robustness_study.md amendment 1): every variant for 10 models
 # through the hls4ml C-sim path, reference validation, point estimates (no resampling).
 float_model_config: configs/float_model.yaml
 base_config: configs/precision_study_hls.yaml
@@ -30,7 +30,7 @@ histories:
   seed8: results/robustness_study/models/history_realdata_seed8.json
   seed9: results/robustness_study/models/history_realdata_seed9.json
 
-# recipes (amendment 1): fractional bits / rounding taken from these Phase 1B design points
+# recipes (amendment 1): fractional bits / rounding taken from these precision study design points
 cal_recipes: {DP_cal: DP_main, DP_TRN_cal: DP_main_TRN, DP_narrow_cal: DP_narrow}
 guard_bits: 1
 wide40: "ap_fixed<40,24>"
@@ -39,14 +39,14 @@ fixed_wrap_cap_log2: 14
 kp_ref: 15
 threshold_percentile: 99.75
 
-reference_checks:             # Phase 1B/2 values the reference model must reproduce exactly
+reference_checks:             # precision study/2 values the reference model must reproduce exactly
   precision_study_dp_cache_dir: build/hls/design_points
   precision_study_sweep_dir: build/hls/sweep
   sweep_configs: results/precision_study/sweep_configs.json
   design_points_csv: results/precision_study/design_points.csv
   replay_chunks: results/adaptive_replay/replay_chunks.npz
   ranges: results/float_model/ranges.json
-match_indices: build/root/match_indices.npz   # Phase 2 NPV matching (model independent)
+match_indices: build/root/match_indices.npz   # adaptive replay NPV matching (model independent)
 
 build_dir: build/robustness_study/hls        # hls4ml projects (no network-output cache: disk is tight)
 scores_dir: build/robustness_study/scores    # per-model scores of every variant (input to Step 2b)

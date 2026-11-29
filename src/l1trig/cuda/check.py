@@ -1,6 +1,6 @@
 """Check the integer emulation (GPU and CPU) bit-exact and collect throughput (l1trig env).
 
-DP_main against the Phase 3 C++ engine; DP_main_TRN and SSE_wrap14 against the Python Phase 2 scores.
+DP_main against the ROOT C++ engine; DP_main_TRN and SSE_wrap14 against the Python adaptive replay scores.
 Run: python -m l1trig.cuda.check configs/integer_emulation.yaml
 """
 
@@ -37,7 +37,7 @@ def main():
 
     arrays, _, _ = load_events(yaml.safe_load(open(rcfg["base_config"])), "realdata")
     idx = dict(np.load(cfg["indices_file"]))
-    # the dumped GPU inputs must be the Phase 2 inputs on the matched indices
+    # the dumped GPU inputs must match the adaptive replay inputs on the matched indices
     for p in ARRAYS:
         x = np.fromfile(Path(cfg["inputs_dir"]) / f"inputs_{p}.f32", dtype=np.float32).reshape(-1, 25)
         assert np.array_equal(x, arrays[p] if p == "bkg" else arrays[p][idx[p]]), f"dumped inputs differ: {p}"
@@ -47,7 +47,7 @@ def main():
     py = variant_scores(dict(rcfg, variants=others), arrays)
     for v in others:
         refs[v] = {"bkg": py[v]["bkg"], "tt": py[v]["tt"][idx["tt"]], "aa": py[v]["aa"][idx["aa"]]}
-    ref_source = {v: "Phase 3 C++ engine (hls4ml C-sim firmware)" if v == "DP_main" else "Python Phase 2 variant_scores"
+    ref_source = {v: "ROOT C++ engine (hls4ml C-sim firmware)" if v == "DP_main" else "Python adaptive replay variant_scores"
                   for v in cfg["variants"]}
 
     summary, ok = {}, True

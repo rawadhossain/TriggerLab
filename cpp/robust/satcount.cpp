@@ -1,4 +1,4 @@
-// Exact saturation counts of the Phase 4 integer emulation (cpp/cuda/fixed.h, included unchanged) for one
+// Exact saturation counts of the integer emulation (cpp/cuda/fixed.h, included unchanged) for one
 // variant: dense()/relu() below make the same quantize() calls in the same order as fixed.h, and record a
 // saturation when the exactly rounded value (same frac and rounding, wide type) lies outside the target type.
 // Usage: satcount <variant> <inputs_dir> <out_dir>

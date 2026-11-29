@@ -1,51 +1,51 @@
 # TriggerLab
 
-Fixed-point verification and FPGA synthesis of a CMS-style Level-1 anomaly-detection trigger, from PyTorch training on CMS open data to Vivado out-of-context place-and-route and RTL co-simulation on `xcku5p`.
-
+At the LHC, the Level-1 trigger runs on FPGAs with fixed-point arithmetic and must decide in nanoseconds which collisions to keep. TriggerLab asks what happens when a CMS-style autoencoder anomaly trigger moves from 32-bit float to `ap_fixed` hardware, from training on CMS open data down to Vivado place-and-route and RTL co-simulation on an `xcku5p` FPGA.
 
 <p align="center">
   <img src="docs/assets/hero-demo.gif" alt="TriggerLab dark-mode collision visualizer toggling between saturating and 14-bit wrapping accumulators" width="880" />
 </p>
 
-## What this repository does
+## Why fixed point can fail silently
 
-At the LHC, the Level-1 trigger runs on FPGAs using fixed-point arithmetic instead of floating point. Recent self-driving trigger work scores incoming collisions with a small autoencoder (`25 -> 2 -> 25`, ReLU, per-event MSE) and tunes the threshold online with a proportional-derivative (PD) rate controller, passing only about 0.25% of background events in the upper tail of the score distribution.
+A Level-1 anomaly trigger passes only about 0.25% of background collisions (`p99.75` cut at `192.823`), sitting deep in the tail of the score distribution. When an online proportional-derivative (PD) controller adjusts that threshold to hold a target background rate, you might expect any numerical bug in the FPGA arithmetic to show up immediately as a rate spike or drop.
 
-Because the threshold sits that deep in the tail, small rounding shifts or integer overflows decide which collisions pass. This repository carries one end-to-end study across the full software and hardware stack: training and validating the autoencoder on CMS 2016 Open Data, sweeping 46 `hls4ml` fixed-point precision and rounding configs, replaying the adaptive PD rate controller, matching scores bit-for-bit across Python, ROOT (`RNTuple` and `RDataFrame`), CUDA, and CPU `int64` integer emulation, running Vitis HLS synthesis, Vivado out-of-context place-and-route, and RTL co-simulation on an AMD/Xilinx Kintex UltraScale+ `xcku5p-ffvb676-2-e`, and testing equivalence across ten retrained models.
+With a 14-bit wrapping sum-of-squared-errors accumulator (`SSE_wrap14`, ceiling `655.36`), the highest-scoring collisions wrap modulo `2^14` down to small numbers and get rejected. Under PD rate replay, `TT` signal efficiency drops by `11.919 pp`, while the background rate stays normal at a `82.32 kHz` mean (compared with `81.80 kHz` for float). Looking at trigger rates alone gives no sign that signal efficiency collapsed.
 
-## Stack and target hardware
+<p align="center">
+  <img src="docs/assets/diagram-hardware-and-overflow.png" alt="Wrapping accumulator silent failure and tree vs sequential latency comparison" width="940" />
+</p>
 
-| Layer | Tools and target |
+## What works, and what breaks across seeds
+
+When intermediate types are sized properly and overflow saturates cleanly (`DP_main`), fixed point tracks float closely across `4,998,652` CMS 2016 Open Data collisions (`100.01 kHz` background rate at the float cut, `-0.043 / -0.009 pp` matched-rate `TT / AA` shift, `-0.028 / -0.005 pp` final PD replay shift). Reordering the 25-term saturating score chain into an adder tree keeps every score bit-identical while cutting latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) on `xcku5p-ffvb676-2-e`.
+
+To see if one quantisation recipe holds across training runs, we fixed a TOST-style equivalence test before training five additional PyTorch seeds alongside the first five (`10` models total). Using training-background-sized integer bits (`DP_cal`), `7 of 10` models pass all seven physics and rate metrics within calibration uncertainty: `seed2` fails clearly on 6 of 7 metrics (`-0.248 pp` matched `TT`), and `seed3` and `seed8` miss matched `AA` by `0.004 pp` and `0.002 pp`. On the reference model, replacing saturating MAC accumulators with data-free worst-case bounded wrapping accumulators (`DP_cal_boundacc`) recovers the latency penalty of saturation (`24` down to `11` cycles, `55 ns`) with identical bits on every event.
+
+## Pipeline and verification
+
+Every stage computes the same `25 -> 2 -> 25` autoencoder and SSE score across five implementations, checking each link against the others with zero mismatches.
+
+<p align="center">
+  <img src="docs/assets/diagram-architecture.png" alt="TriggerLab pipeline and zero-mismatch verification chain" width="940" />
+</p>
+
+## Key numbers at a glance
+
+| Comparison (`DP_main` vs float, reference model) | Result |
 |---|---|
-| Training and data | Python, PyTorch, NumPy, HDF5, `pytest`, CMS 2016 Open Data |
-| Fixed-point and synthesis | `hls4ml` (`1.3.1`), C++, AMD Vitis HLS (`2025.2.1`), AMD Vivado (`2025.2.1`), RTL co-simulation |
-| Streaming and emulation | CERN ROOT (`6.40.04`, `RNTuple`, `RDataFrame`), CUDA (`13.1`), CPU `int64` emulation |
-| Target FPGA (OOC) | AMD/Xilinx Kintex UltraScale+ `xcku5p-ffvb676-2-e` |
-| OS and web app | Linux / Ubuntu (WSL2), Next.js, TypeScript, MDX, Tailwind CSS |
+| Background rate at float cut (`192.823`) | `100.01 kHz` (`float`: `100.01 kHz`) |
+| Decision flips at float cut (`bkg / TT / AA`) | `28 / 1,526 / 255` (`28` of `4,156` bkg) |
+| Matched-rate efficiency shift (`dTT / dAA`) | `-0.043 / -0.009 pp` |
+| PD replay cumulative shift (`dTT / dAA`) | `-0.028 / -0.005 pp` (`Kp = 15`) |
+| `SSE_wrap14` PD shift / mean bkg rate | `-11.919 pp` `TT` / `82.32 kHz` (`float`: `81.80 kHz`) |
+| `DP_main` tree hardware (`xcku5p`, `5 ns`, `II = 1`) | `10 cyc / 50 ns`, `4,454 LUT / 3,722 FF / 80 DSP`, `248.9 MHz` |
+| Exactness checks (Python, ROOT C++, CUDA/CPU, HLS C-sim) | `0` mismatches across `4,998,652` events (`2,000` vecs in RTL co-sim) |
 
-## Architecture and verification chain
+<details>
+<summary>Full physics comparison and Vivado synthesis/routing tables (7 hardware runs)</summary>
 
-Every implementation computes the same fixed-point network and sum-of-squared-errors (SSE) score, matching with zero mismatches across all tested comparisons.
-
-<p align="center">
-  <img src="docs/assets/diagram-architecture.png" alt="TriggerLab pipeline and zero-mismatch verification chain" width="960" />
-</p>
-
-## Key findings
-
-1. On the reference model, `DP_main` keeps the background rate at the float threshold (`192.823`) at `100.01 kHz`, identical to float. Matched-rate signal shifts are `-0.043 pp` (TT) and `-0.009 pp` (AA), and final PD-controller cumulative shifts are `-0.028 pp` (TT) and `-0.005 pp` (AA). Out of `4,156` selected background collisions at the float cut, `28` (`0.67%`) flip.
-2. With a 14-bit wrapping SSE accumulator (`SSE_wrap14`, ceiling `655.36`), high-score events wrap modulo `2^14` down to low scores and get rejected. Under PD rate control, TT efficiency drops by `11.919 pp` while the background rate stays normal (`82.32 kHz` mean vs `81.80 kHz` in float), so rate-only monitoring misses the signal loss.
-3. Reordering the 25-term saturating SSE into an adder tree keeps every score bit-identical across all `4,998,652` events while cutting `DP_main` trigger latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) with `4,454` LUTs, `3,722` FFs, `80` DSPs, and `248.9 MHz` post-route Fmax.
-4. Under a pre-registered 10-model TOST-style check (`ref` plus seeds `1..9`) using training-background-sized types (`DP_cal`), `7` models pass all 7 metrics inside calibration uncertainty. `seed2` fails 6 of 7 metrics (matched TT `-0.248 pp`), while `seed3` and `seed8` miss matched AA narrowly (`0.004 pp` and `0.002 pp` past the margin).
-5. On the reference model, replacing saturating network accumulators with data-free worst-case bounded wrapping accumulators (`DP_cal_boundacc`) cuts latency from `24` cycles (`120 ns`) to `11` cycles (`55 ns`) with bit-identical scores on all `4,998,652` events.
-
-<p align="center">
-  <img src="docs/assets/diagram-hardware-and-overflow.png" alt="Wrapping accumulator silent failure and tree vs sequential latency comparison" width="960" />
-</p>
-
-## Headline numbers
-
-### Physics parity (real-data stream, float cut `192.823`)
+Physics parity (real-data stream, float cut `192.823`):
 
 | Design | Bkg rate at float cut | Flips (bkg / TT / AA) | Matched-rate dTT / dAA | PD replay cum. TT / AA | PD delta vs float |
 |---|---:|---:|---:|---:|---:|
@@ -54,7 +54,7 @@ Every implementation computes the same fixed-point network and sum-of-squared-er
 | `DP_main_TRN` (TRN) | `101.14 kHz` | `117 / 8,301 / 1,416` | `-0.313 / -0.072 pp` | `83.582% / 12.491%` | `-0.254 / -0.050 pp` |
 | `wide` (`<32,16>`) | `99.99 kHz` | `1 / 11 / 3` | `-0.000 / +0.000 pp` | not replayed | not replayed |
 
-### Hardware synthesis and routing (`xcku5p-ffvb676-2-e`, `II = 1`, out-of-context)
+Hardware synthesis and routing (`xcku5p-ffvb676-2-e`, `II = 1`, out-of-context):
 
 | Run | Clock | Latency (cycles / ns) | Post-synth LUT / FF / DSP | Post-route WNS / Fmax |
 |---|---:|---:|---:|---:|
@@ -66,11 +66,11 @@ Every implementation computes the same fixed-point network and sum-of-squared-er
 | `DP_cal_boundacc` (ref, tree) | `5.0 ns` | `11 / 55 ns` | `4,643 / 3,565 / 80` | `0.757 ns / 235.7 MHz` |
 | `wide` (sequential) | `5.0 ns` | `15 / 75 ns` | `22,769 / 7,687 / 102` | `0.446 ns / 219.6 MHz` |
 
-These are synthesis, Vivado out-of-context place-and-route, and RTL co-simulation results on `xcku5p`, not measurements on physical FPGA hardware.
+</details>
 
 ## Interactive website
 
-The `web/` directory holds a static Next.js site with interactive threshold sliders, bit-width heatmaps, PD chunk playback, and the 10-model forest plots.
+The `web/` directory builds a static Next.js site where you can drag the anomaly threshold over the score distributions, inspect the 46-config precision heatmap, step through the 74-chunk PD replay, and examine all 70 checks across the ten retrained models.
 
 <table>
   <tr>
@@ -91,15 +91,21 @@ The `web/` directory holds a static Next.js site with interactive threshold slid
   </tr>
 </table>
 
-Run the site locally:
-
 ```bash
-cd web
-npm install
-npm run dev
+cd web && npm install && npm run dev
 ```
 
-Open `http://localhost:3000` (or `npm run build` to generate the static export in `web/out/`). See [web/README.md](web/README.md) for screenshot and data export scripts.
+Open `http://localhost:3000` (or run `npm run build` for the static export in `web/out/`). See [web/README.md](web/README.md) for screenshot and data export scripts.
+
+## Stack and target hardware
+
+| Layer | Tools and target |
+|---|---|
+| Training and data | Python, PyTorch, NumPy, HDF5, `pytest`, CMS 2016 Open Data |
+| Fixed-point and synthesis | `hls4ml` (`1.3.1`), C++, AMD Vitis HLS (`2025.2.1`), AMD Vivado (`2025.2.1`), RTL co-simulation |
+| Streaming and emulation | ROOT (`6.40.04`, `RNTuple`, `RDataFrame`), CUDA (`13.1`), CPU `int64` emulation |
+| Target FPGA (OOC) | AMD/Xilinx Kintex UltraScale+ `xcku5p-ffvb676-2-e` |
+| OS and web app | Linux / Ubuntu (WSL2), Next.js, TypeScript, MDX, Tailwind CSS |
 
 ## Repository layout
 
@@ -116,10 +122,10 @@ Open `http://localhost:3000` (or `npm run build` to generate the static export i
 
 ## Reproducing the study
 
-Conda environment files live in `env/` (`l1trig` for Python/PyTorch/`hls4ml`, `l1root` for ROOT 6.40.04, `l1cuda` for CUDA 13.1, and `autotrig` for upstream baseline checks). AMD Vitis/Vivado 2025.2.1 runs in an `Ubuntu-24.04` WSL distro via `/mnt/f/triggerlab_hls`.
+Conda environments live in `env/` (`l1trig`, `l1root`, `l1cuda`, and `autotrig` for upstream baseline checks). AMD Vitis/Vivado `2025.2.1` runs in a separate `Ubuntu-24.04` WSL distro via `/mnt/f/triggerlab_hls`.
 
 <details>
-<summary>All commands to build environments, run pipelines, and execute tests</summary>
+<summary>Step-by-step commands to build environments, run all stages, and execute tests</summary>
 
 ```bash
 # Main environment and tests
@@ -174,16 +180,20 @@ python -m l1trig.synth.report configs/hardware_flow.yaml && python -m l1trig.syn
 
 </details>
 
-## Claims boundary
+<details>
+<summary>Scope notes and claims boundary</summary>
 
 - Hardware results come from HLS C synthesis, Vivado out-of-context synthesis and implementation, and RTL co-simulation on `xcku5p-ffvb676-2-e`. Nothing ran on a physical FPGA, and `xcku5p` is a Kintex UltraScale+ part while CMS L1 hardware uses Virtex-family FPGAs.
 - `trigger_top` outputs the raw SSE score (`sse_t`); threshold comparison and the PD controller run in software only.
 - Post-route Fmax values (`1 / (period - WNS)`) are for register-to-register paths at a single constrained clock period (`5 ns` or `2.778 ns`) without I/O constraints.
-- HLS LUT estimates overstate Vivado post-synthesis LUTs by `2.5-3.3x` for the `DP_*` runs (`~1.0x` for `wide`); use the Vivado numbers when comparing resource cost.
+- HLS LUT estimates overstate Vivado post-synthesis LUTs by `2.5-3.3x` for the `DP_*` runs (`~1.0x` for `wide`); quote the Vivado numbers.
 - Earlier fixed-point stages (`DP_main`, `DP_main_TRN`, `wide`) used oracle-sized integer bits profiled on evaluation events (`src/l1trig/ae/ranges.py:68-77`). The 10-model study verified that training-background sizing (`DP_cal`) makes zero decision differences relative to `DP_main_oracle` across all 10 models and every tested threshold.
+
+</details>
 
 ## References
 
-- Dataset: CMS 2016 Open Data derived L1 jet samples, Zenodo `10.5281/zenodo.17399948` (CC BY 4.0)
-- Emami et al., "Towards a Self-Driving Trigger at the LHC: Adaptive Response in Real Time", `arXiv:2601.08910`
-- Ding et al., "Learning to Trigger: Reinforcement Learning at the Large Hadron Collider", `arXiv:2606.23993`
+- Dataset: [CMS 2016 Open Data derived L1 jet samples](https://zenodo.org/records/17399948) (`10.5281/zenodo.17399948`, CC BY 4.0)
+- Upstream repository: [Shaghayegh-E/Adaptive-ParticlePhysics-Triggers](https://github.com/Shaghayegh-E/Adaptive-ParticlePhysics-Triggers)
+- Emami et al., "Towards a Self-Driving Trigger at the LHC: Adaptive Response in Real Time", [arXiv:2601.08910](https://arxiv.org/abs/2601.08910)
+- Ding et al., "Learning to Trigger: Reinforcement Learning at the Large Hadron Collider", [arXiv:2606.23993](https://arxiv.org/abs/2606.23993)

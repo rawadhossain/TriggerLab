@@ -242,6 +242,24 @@ scores differ only for events at or above 655.36, where the oracle's 2^14 SSE sa
 is above every model's float cut. So the evaluation-sized integer bits of Phases 1B-6 did not
 change any decision for this recipe.
 
+DP_cal hardware, reference model only. The Phase 5 flow, unchanged apart from reading the types
+from results/phase7/variant_types.json, was run on the reference model's DP_cal types (tree score
+stage, 5 ns, xcku5p-ffvb676-2-e). First, trigger_top C-simulation reproduced the Phase 7 DP_cal
+scores bit for bit on all 4,998,652 events, and the tree equalled the sequential form. RTL
+co-simulation on the same 2,000 Phase 5 vectors gave 0 mismatches.
+
+| Tree, 5 ns | HLS latency, II | Post-synth LUT / FF / DSP | Post-route WNS / Fmax |
+|---|---|---|---|
+| DP_cal (ref) | 24 cyc / 120 ns, 1 | 7013 / 5631 / 80 | 1.254 ns / 267.0 MHz |
+| DP_main (Phase 5) | 10 cyc / 50 ns, 1 | 4454 / 3722 / 80 | 0.982 ns / 248.9 MHz |
+
+The extra latency is in the network module: 19 HLS cycles against 5 for DP_main, and 4361 against
+2080 post-synthesis LUTs (score stage 3 cycles in both). The network types of DP_cal are as wide
+as DP_main's or up to 2 bits narrower, but saturate (AP_SAT, amendment 1) where DP_main's wrap,
+so the extra cost is attributable to the saturation logic rather than to wider types (inferred
+from the type comparison; no separate wrap-only DP_cal build was run). Type widths differ per model,
+so this is not a cross-model hardware claim.
+
 Selected sets (descriptive). The DP_cal-versus-float background Jaccard (0.984 to 0.9995) lies
 inside the float-versus-float-resampled range in every model (5th-95th percentile about 0.97 to
 0.999).
@@ -314,7 +332,8 @@ and passes.
 - The PD resampling keeps chunk order and run conditions fixed, so it excludes uncertainty from
   changing run conditions.
 - sigma_cal is estimated from data and then treated as a fixed margin.
-- The Phase 5 hardware numbers are for DP_main, not DP_cal.
+- The Phase 5 hardware numbers are for DP_main; DP_cal was synthesised for the reference model
+  only (Section 3.8), and its integer bits, so its cost, differ per model.
 - Timing is out-of-context (register-to-register, I/O unconstrained); Fmax comes from WNS at one
   constrained period.
 - xcku5p is not a CMS L1 part, and nothing ran on hardware.
@@ -328,8 +347,8 @@ and passes.
   confound (for example by reporting latent activity per model, or by adding models with
   controlled latent use).
 - Separating score scale from latent usage.
-- Hardware cost of DP_cal (saturation logic, smaller integer bits): not synthesised; the Phase 5
-  numbers are for DP_main.
+- Hardware cost of DP_cal beyond the reference model, where saturating every network type cost
+  14 extra network cycles (24 against 10 cycles in total).
 - RL / GFPO controllers (Ding et al.) driven by fixed-point scores.
 - Quantisation-aware training (QAT) for narrower types.
 - Synthesis on a Virtex UltraScale+ part as used by CMS, with I/O-constrained implementation.
@@ -358,6 +377,8 @@ and passes.
 | Phase 7 per-model CIs, sigma_cal, pass/fail; models passing per recipe; controls | results/phase7/criterion.csv, results/phase7/criterion_summary.json |
 | Phase 7 signed and absolute medians, signed worst cases, across-model intervals | results/phase7/summary_over_models.csv |
 | DP_cal vs DP_main_oracle: 0 decision mismatches, differences at >= 655.36 | results/phase7/dpcal_vs_oracle.csv |
+| DP_cal (ref) hardware next to DP_main tree 5 ns | results/phase7/dpcal_hw.csv |
+| DP_cal (ref) C-sim equality, network / score module split | build/phase7/dpcal_hw/csim_summary.json, synth_summary.csv, vivado_hierarchy.csv |
 | Jaccard vs float-vs-float resampled | results/phase7/jaccard.csv |
 | Spearman correlations, latent activity | results/phase7/exploratory_scale.json |
 | Group diagnostic (seed7, seed1, seed2) | results/phase7/exploratory_groups.csv |

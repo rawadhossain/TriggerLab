@@ -29,6 +29,28 @@ does the full trigger (network + score) cost in latency and resources when synth
 
 Full write-up, interpretation and the source of every number: [docs/REPORT.md](docs/REPORT.md).
 
+## Architecture
+
+```mermaid
+flowchart TD
+    D["CMS 2016 open data"] --> A1["1A float autoencoder<br/>PyTorch, training only"]
+    A1 --> B1["1B hls4ml fixed-point PTQ<br/>bit-width sweep, design points"]
+    B1 --> P2["2 Python replay with PD controller<br/>float, DP_main, DP_main_TRN, SSE_wrap14, A_wF4"]
+    B1 --> P3["3 ROOT RNTuple C++ engine with PD replay<br/>DP_main"]
+    B1 --> P4["4 CUDA and CPU integer emulation<br/>emulation, not FPGA<br/>DP_main, DP_main_TRN, SSE_wrap14"]
+    B1 --> P5["5 FPGA flow: HLS trigger_top, Vivado OOC synthesis and place-and-route, RTL cosim<br/>C-sim: all design points incl. tree<br/>cosim: DP_main, DP_main tree, DP_main_TRN, DP_narrow"]
+    P2 --> Z["Zero mismatches across the tested comparisons,<br/>with RTL co-simulation on 2,000 selected vectors per run."]
+    P3 --> Z
+    P4 --> Z
+    P5 --> Z
+    A1 -. "reruns 1A training, the 1B hls4ml flow and the Python replay;<br/>Phase 4 CPU emulation as a cross-check on one model" .-> R7["7 robustness study<br/>10 retrained models, TOST-style"]
+    R7 -. "reference-model DP_cal only" .-> P5
+```
+
+CUDA and CPU are emulation paths, not FPGA implementations. trigger_top outputs the SSE score and
+implements no comparison. The PD controller runs in software only and is not in the synthesised
+design. RTL co-simulation covers 2,000 selected vectors per run, not every event.
+
 ## Headline numbers
 
 Physics (real-data stream; float cut = p99.75 of float background score):
@@ -135,7 +157,9 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
   (`results/phase7/criterion.csv`). seed2 fails clearly; seed3 and seed8 fail one metric narrowly,
   which a conjunction of 70 checks can produce even for effects near the margin. The margin
   (sigma_cal) is estimated from data and treated as fixed.
-- Phase 7 hardware cost was not synthesised; the hardware numbers above are for DP_main, not DP_cal.
+- The hardware numbers above are for DP_main. DP_cal was synthesised for the reference model only
+  (`results/phase7/dpcal_hw.csv`: 24 cycles / 120 ns at 5 ns, 7013 LUT / 5631 FF / 80 DSP); type
+  widths differ per model, so this is not a cross-model hardware claim.
 - HLS LUT estimates are 2.5-3.3x Vivado's post-synthesis LUT count for the DP points
   (about 1.0x for wide); quote the Vivado numbers.
 

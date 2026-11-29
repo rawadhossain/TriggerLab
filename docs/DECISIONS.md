@@ -157,6 +157,13 @@ interpretation of the H1 failures, exploratory seed2 group diagnostic and float-
 limitations, next steps). The project is frozen at this commit apart from typo fixes; the
 proposed follow-up (scale-aware precision rule on held-out torch seeds 10-14) is not run.
 
+**D31.** (2026-11-29) DP_cal synthesised for the reference model only, with the Phase 5 flow
+(configs/phase7_dpcal_hw.yaml; point_types and the C-sim reference read the Phase 7 types and
+scores, nothing else changed): tree score stage, 5 ns, xcku5p-ffvb676-2-e. C-sim equals the Phase 7
+DP_cal scores on all 4,998,652 events; RTL co-simulation on the same 2,000 Phase 5 vectors gives 0
+mismatches. Results in results/phase7/dpcal_hw.csv. Type widths differ per model, so this is not a
+cross-model hardware claim.
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

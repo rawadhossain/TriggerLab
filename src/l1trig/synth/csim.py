@@ -66,6 +66,10 @@ def build_tb(project, exe):
 def python_reference(cfg, base, point, arrays):
     """Phase 1B: cached hls4ml (Vivado backend) network output + ctypes score stage, SSE / 25."""
     c = cfg["csim"]
+    if point in cfg.get("variant_points", {}):  # Phase 7: the saved DP_cal scores of that model
+        v = cfg["variant_points"][point]
+        saved = np.load(Path(v["scores_dir"]) / f"{v['model']}.npz")
+        return {p: saved[f"{v['variant']}__{p}"] for p in ARRAYS}
     net, score = point_types(cfg, point)
     if point in yaml.safe_load(open(cfg["design_points_config"]))["points"]:
         xhat, _, _ = network_output(base, f"realdata_{point}", net, arrays,

@@ -24,6 +24,14 @@ SCORE_KEYS = ("input_t", "xhat_t", "diff_t", "sq_t", "sse_t")
 
 def point_types(cfg, point):
     """(network precisions, score-stage types) of a design point, 'wide' or 'SSE_wrap14' (Phase 1B)."""
+    if point in cfg.get("variant_points", {}):  # Phase 7 per-model types (results/phase7/variant_types.json)
+        v = cfg["variant_points"][point]
+        types = json.load(open(v["json"]))[v["model"]][v["variant"]]
+        net = {}
+        for k, t in types["network_defines_h"].items():
+            layer, key = k.split(".")
+            net.setdefault(layer, {})[key] = t
+        return net, types["score"]
     dcfg = yaml.safe_load(open(cfg["design_points_config"]))
     if point in dcfg["points"]:
         scfg = yaml.safe_load(open(dcfg["sweep_config"]))

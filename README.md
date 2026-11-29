@@ -11,8 +11,11 @@ and changes the matched-rate TT/AA efficiency by -0.043 / -0.009 pp. In a replay
 PD rate controller it differs from float by -0.028 / -0.005 pp in final cumulative efficiency,
 with event-level decision agreement >= 0.999; at the float cut, 28 of the 4156 selected
 background events change (0.67 %; Jaccard 0.993 for background, 0.999 for TT, 0.998 for AA).
-These are paired effects within one model: the current results cover one reference model
-(n = 1); a multi-model study is planned in Phase 7. Badly chosen types do matter: a wrapping 14-bit
+Across 10 independently trained models (Phase 7), the same recipe with integer bits sized on the
+training background only (DP_cal) is equivalent to float within calibration uncertainty at the
+5 % level in 7 of 10 models; the pre-registered hypothesis that this holds for every model is not
+supported (seed2 fails 6 of 7 metrics, seed3 and seed8 the matched AA efficiency). DP_cal makes
+the same trigger decisions as the evaluation-sized types in all 10 models. Badly chosen types do matter: a wrapping 14-bit
 score accumulator loses 11.919 pp TT under the PD controller. The full trigger synthesises on
 xcku5p at II=1. In the sequential design the saturating score stage, not the network, dominated
 the latency (14 of 21 cycles at 5 ns); the bit-exact tree form cut it to 3 cycles, so the full
@@ -116,8 +119,12 @@ The shell scripts the Ubuntu-24.04 distro runs (`csynth.sh`, `run_all.sh`, `viva
 - Timing is out-of-context: register-to-register paths only, I/O not constrained.
 - Fmax is 1 / (period - WNS) at one constrained period (5 ns or 2.778 ns).
 - The Phase 1B-6 integer bits were profiled on the evaluation events, signal samples included
-  (`src/l1trig/ae/ranges.py:68-77`), so those results use oracle-sized integer bits. Phase 7
-  tests a recipe whose integer bits are sized on the training background only.
+  (`src/l1trig/ae/ranges.py:68-77`). Phase 7 tested sizing on the training background only
+  (DP_cal): it gives the same decisions as the evaluation-sized types in all 10 models at every
+  threshold checked (`results/phase7/dpcal_vs_oracle.csv`), so the oracle sizing did not change
+  any decision.
+- Equivalence results are per model and scoped to this recipe, this architecture and these 10
+  training runs; DP_cal passed in 7 of 10 models (`results/phase7/criterion.csv`).
 - HLS LUT estimates are 2.5-3.3x Vivado's post-synthesis LUT count for the DP points
   (about 1.0x for wide); quote the Vivado numbers.
 

@@ -38,8 +38,9 @@ no comparison.
 
 Integer bits. In Phases 1B-6 the integer bits of every tensor were profiled on the evaluation
 events, signal samples included (src/l1trig/ae/ranges.py:68-77): those results use
-oracle-sized integer bits. Phase 7 tests a recipe whose integer bits are sized on the training
-background only.
+oracle-sized integer bits. Phase 7 tested a recipe sized on the training background only
+(DP_cal); it gives the same decisions as the oracle sizing in all 10 models at every threshold
+checked (Section 3.8), so the oracle sizing did not change any decision.
 
 Design points (types in `results/phase1b/design_points_types.json`): **DP_main** (inputs F=5,
 other activations F=2, weights F=8, AP_RND, one guard integer bit; score diff/sq F=4, saturating
@@ -86,9 +87,7 @@ the DP_main and float selections is 0.993 / 0.999 / 0.998 (bkg / TT / AA). DP_ma
 -0.254 / -0.050 pp. Failure modes are visible: SSE_wrap14 (wrapping 14-bit SSE) loses
 11.919 pp TT under PD, and A_wF4 (4 weight fraction bits) run at the float cut reaches 166.0 kHz
 in a chunk. A Kp scan (15-50) keeps DP_main within 0.034 pp TT of float at every Kp. These quantisation
-effects are measured paired within one model; the results cover one reference model (n = 1).
-A multi-model study with a within-model calibration-noise yardstick is planned in Phase 7
-(docs/PROTOCOL_phase7.md).
+effects are measured paired within one model; the multi-model study is Section 3.8.
 
 ![rates](../results/phase2/rate_vs_chunk.png)
 ![cumulative efficiency](../results/phase2/cum_eff.png)
@@ -160,14 +159,68 @@ estimates. The 2,000 vectors are the 500 highest-scoring background events, 500 
 events and 1,000 random events. The Phase 5 event set (4,998,652) is the full unmatched
 background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3,600).
 
+### 3.8 Robustness across models (Phase 7)
+
+Protocol (docs/PROTOCOL_phase7.md, fixed before training; amendments 1-3 dated before the
+relevant steps). Ten models: the 5 existing ones and torch seeds 5-9 trained with the identical
+Phase 1A pipeline, none dropped. Tested recipe DP_cal: DP_main's fractional bits and rounding,
+integer bits profiled per model on the training file + 1 guard bit, saturation on every type.
+Controls: wide40 (null) and SSE wrap at 2^14 and at a per-model cap (negative). Seven metrics
+per model, all paired against float: rate at the float cut, matched-rate dTT and dAA, and the
+PD-controller final cumulative dTT and dAA under rule (a) Kp = 15 and rule (b) Kp_m = 15
+cut_m/cut_ref. Margin sigma_cal from 1000 background-only resamples; 90 % CI of the effect from
+1000 joint paired resamples (within-chunk for PD); TOST-style pass if the CI lies inside
++-sigma_cal. H1: DP_cal passes every metric in every model.
+
+Controls. wide40 passed all metrics in all 10 models; wrap14 and wrap_m failed in all 10.
+
+Verdict. **H1 is not supported.** DP_cal is equivalent to float within calibration uncertainty at
+the 5 % level on all seven metrics in 7 of 10 models (ref, seed1, seed4, seed5, seed6, seed7,
+seed9). It fails in seed2 (6 of 7 metrics; matched dTT -0.248 pp, 90 % CI [-0.293, -0.233],
+sigma_cal 0.120), seed3 (matched dAA -0.026 pp, CI [-0.033, -0.015], sigma_cal 0.028) and seed8
+(matched dAA -0.018 pp, CI [-0.027, -0.012], sigma_cal 0.025). Over models, the DP_cal matched
+dTT has median +0.023 pp (CI 0.006 to 0.027) and worst case 0.248 pp (seed2, CI 0.233 to 0.293);
+the rate shift has median 0.072 kHz and worst case 0.794 kHz (seed7) against sigma_cal(rate) of
+1.48 to 1.56 kHz. The other recipes pass in fewer models: DP_narrow_cal 6, DP_TRN_cal 2, and
+DP_main_oracle 7 (the same models as DP_cal).
+
+DP_cal versus oracle sizing. DP_cal and DP_main_oracle give 0 decision mismatches at the float
+cut, at each variant's own matched cut, and at every per-chunk cut of the constant menu and both
+PD rules, in all 10 models and all three samples; their per-chunk cut sequences are equal. Their
+scores differ only for events at or above 655.36, where the oracle's 2^14 SSE saturates, which
+is above every model's float cut. So the evaluation-sized integer bits of Phases 1B-6 did not
+change any decision for this recipe.
+
+Selected sets (descriptive). The DP_cal-versus-float background Jaccard (0.984 to 0.9995) lies
+inside the float-versus-float-resampled range in every model (5th-95th percentile about 0.97 to
+0.999).
+
+Exploratory (not part of H1). Models with a lower float cut show larger DP_cal effects: Spearman
+correlation over the 10 models between the float cut and 1 - Jaccard(bkg) is -0.988
+(permutation p 0.0001), with |rate shift| -0.669 (p 0.037) and with |matched dTT| -0.527
+(p 0.12); for DP_TRN_cal the three correlations are -0.903 to -0.927 (p <= 0.004). This is
+confounded with latent usage: the float cut correlates with the smaller latent's activity at
+-0.733 (p 0.021); the four lowest-cut models (seed7, seed2, seed8, seed3) have both latents at
+least 0.879 active, while seed1 and seed5 (high cut) have one latent at 0.603 and 0.662. With 10
+models the two cannot be separated. In seed7, making the weights and biases wide reduces the
+DP_cal background flips from 67 to 39, matched dTT from 0.116 to 0.017 pp and the rate shift from
+0.794 to 0.120 kHz; widening the layer results and accumulators reduces flips to 44; widening the
+input or the score stage does not reduce them, so weight quantisation is the main driver there.
+In seed2 the TT deficit is uniform across NPV quintiles (-0.207 to -0.241 pp); per-chunk rate
+differences under PD rule (a) are at most 6 kHz except one chunk each in seed7 and seed8
+(17.85 kHz).
+
+![DP_cal forest](../results/phase7/forest_dcal.png)
+![controls](../results/phase7/forest_controls.png)
+
 ## 4. Limitations
 
 - One model architecture (25 -> 2 -> 25 autoencoder), post-training quantisation only.
 - Phases 1B-6 use oracle-sized integer bits, profiled on the evaluation events including the
-  signal samples (src/l1trig/ae/ranges.py:68-77); Phase 7 tests sizing on the training
-  background only.
-- Quantisation effects are measured paired within one model, and all results cover one
-  reference model (n = 1); the multi-model study is Phase 7.
+  signal samples (src/l1trig/ae/ranges.py:68-77); Phase 7 showed that sizing on the training
+  background only gives the same decisions in all 10 models.
+- Phase 7 conclusions are scoped to the DP_cal recipe, this architecture and 10 training runs of
+  one pipeline; the equivalence criterion passed in 7 of 10 models, so H1 is not supported.
 - Timing is out-of-context (register-to-register, I/O unconstrained); Fmax comes from WNS at one
   constrained period.
 - xcku5p is not a CMS L1 part, and nothing ran on hardware.
@@ -199,3 +252,10 @@ background + TT + AA set and contains every saturated-jet event (29 / 26,805 / 3
 | Post-synth/post-route LUT/FF/DSP, WNS, Fmax | results/phase5/vivado_summary.csv |
 | Network / score module LUT/FF/DSP | results/phase5/vivado_hierarchy.csv |
 | Cosim 2,000 vectors, 0 mismatches, 21/10/18/20 cycles, II 1 | results/phase5/cosim_summary.json |
+| Phase 7 per-model CIs, sigma_cal, pass/fail; models passing per recipe; controls | results/phase7/criterion.csv, results/phase7/criterion_summary.json |
+| Phase 7 medians, worst cases with CIs | results/phase7/summary_over_models.csv |
+| DP_cal vs DP_main_oracle: 0 decision mismatches, differences at >= 655.36 | results/phase7/dpcal_vs_oracle.csv |
+| Jaccard vs float-vs-float resampled | results/phase7/jaccard.csv |
+| Spearman correlations, latent activity | results/phase7/exploratory_scale.json |
+| Group diagnostic (seed7, seed1) | results/phase7/exploratory_groups.csv |
+| NPV-binned and per-chunk deltas | results/phase7/exploratory_npv_bins.csv, results/phase7/exploratory_chunks.csv |

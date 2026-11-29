@@ -1,0 +1,204 @@
+{
+ "h1_variant": "DP_cal",
+ "h1_holds": false,
+ "verdict_all_metrics_per_model": {
+  "wide40": {
+   "ref": true,
+   "seed1": true,
+   "seed2": true,
+   "seed3": true,
+   "seed4": true,
+   "seed5": true,
+   "seed6": true,
+   "seed7": true,
+   "seed8": true,
+   "seed9": true
+  },
+  "DP_cal": {
+   "ref": true,
+   "seed1": true,
+   "seed2": false,
+   "seed3": false,
+   "seed4": true,
+   "seed5": true,
+   "seed6": true,
+   "seed7": true,
+   "seed8": false,
+   "seed9": true
+  },
+  "DP_TRN_cal": {
+   "ref": false,
+   "seed1": false,
+   "seed2": false,
+   "seed3": false,
+   "seed4": true,
+   "seed5": false,
+   "seed6": false,
+   "seed7": false,
+   "seed8": false,
+   "seed9": true
+  },
+  "DP_narrow_cal": {
+   "ref": true,
+   "seed1": true,
+   "seed2": false,
+   "seed3": false,
+   "seed4": true,
+   "seed5": true,
+   "seed6": true,
+   "seed7": false,
+   "seed8": false,
+   "seed9": true
+  },
+  "DP_main_oracle": {
+   "ref": true,
+   "seed1": true,
+   "seed2": false,
+   "seed3": false,
+   "seed4": true,
+   "seed5": true,
+   "seed6": true,
+   "seed7": true,
+   "seed8": false,
+   "seed9": true
+  },
+  "wrap14": {
+   "ref": false,
+   "seed1": false,
+   "seed2": false,
+   "seed3": false,
+   "seed4": false,
+   "seed5": false,
+   "seed6": false,
+   "seed7": false,
+   "seed8": false,
+   "seed9": false
+  },
+  "wrap_m": {
+   "ref": false,
+   "seed1": false,
+   "seed2": false,
+   "seed3": false,
+   "seed4": false,
+   "seed5": false,
+   "seed6": false,
+   "seed7": false,
+   "seed8": false,
+   "seed9": false
+  }
+ },
+ "controls_violations": {
+  "null_must_pass": {
+   "wide40": []
+  },
+  "negative_must_fail": {
+   "wrap14": [],
+   "wrap_m": []
+  }
+ },
+ "estimates_differing_from_point_estimates_csv": [],
+ "rng": {
+  "ref": {
+   "base_seed": 20251129,
+   "model_index": 0,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed1": {
+   "base_seed": 20251129,
+   "model_index": 1,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed2": {
+   "base_seed": 20251129,
+   "model_index": 2,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed3": {
+   "base_seed": 20251129,
+   "model_index": 3,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed4": {
+   "base_seed": 20251129,
+   "model_index": 4,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed5": {
+   "base_seed": 20251129,
+   "model_index": 5,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed6": {
+   "base_seed": 20251129,
+   "model_index": 6,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed7": {
+   "base_seed": 20251129,
+   "model_index": 7,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed8": {
+   "base_seed": 20251129,
+   "model_index": 8,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  },
+  "seed9": {
+   "base_seed": 20251129,
+   "model_index": 9,
+   "streams": {
+    "sigma_cal": 0,
+    "static": 1,
+    "pd": 2
+   }
+  }
+ },
+ "seconds_per_model": {
+  "ref": 1320.823386669159,
+  "seed1": 1321.2012395858765,
+  "seed2": 1319.9781241416931,
+  "seed3": 1320.7764613628387,
+  "seed4": 1320.4669473171234,
+  "seed5": 1318.8937170505524,
+  "seed6": 1319.8689997196198,
+  "seed7": 1316.9401359558105,
+  "seed8": 1317.5973691940308,
+  "seed9": 1315.787121772766
+ }
+}

@@ -142,6 +142,16 @@ not H1). The wide null control becomes ap_fixed<40,24> (wide40), validated again
 wide outputs for the reference model. Added: rate noise at the fixed float cut and per-variant
 saturation/range counts.
 
+**D29.** (2026-11-29) Phase 7 Step 2b. Protocol amendments 2 (constant-menu and PD runs start at
+each variant's own calibrated cut, decided after the Step 2a point estimates differed little;
+float-start runs secondary) and 3 (sigma_cal resamples background only with signal fixed; the
+dQuant CI resamples bkg, TT and AA jointly; conservative combination), both before any resampling.
+Result with B = 1000 (results/phase7/criterion.csv): the controls behaved as required (wide40
+passed in all 10 models, wrap14 and wrap_m failed in all 10). H1 is not supported: DP_cal passes
+all 7 metrics in 7 of 10 models; seed2 fails 6 metrics, seed3 and seed8 fail matched AA. DP_cal
+and DP_main_oracle make the same decisions at every threshold checked in all 10 models
+(results/phase7/dpcal_vs_oracle.csv, 0 mismatches).
+
 ## Open questions
 
 - Upstream commit SHAs to pin: answered by D12.

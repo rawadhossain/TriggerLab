@@ -153,3 +153,22 @@ h. The SSE wrap negative controls use the wide40 network, the Phase 1B wide diff
 i. The saturation / range counts of (f) are computed from the float forward pass against each
    tensor's type range: approximate within one rounding step of a boundary, and partial
    accumulator sums are not checked (only the final layer sums).
+
+### Amendment 2 (2026-11-29, before any resampling)
+
+The constant-menu and PD runs start at the variant's own calibrated cut (p99.75 of the variant's
+scores in background events [200000:240000]), as in Phase 2, because a deployed fixed-point
+trigger is calibrated on its own scores. Runs started at the float model's cut_m are reported as
+secondary. This was decided after seeing the Step 2a point estimates
+(results/phase7/point_estimates.csv, columns *_own and *_float), in which the two choices
+differed little. H1, the metrics and the margins are unchanged.
+
+### Amendment 3 (2026-11-29, before any resampling; documentation only)
+
+The two resampling procedures of Section 6 differ on purpose; H1 and the margins are unchanged.
+sigma_cal is the equivalence margin and measures background-calibration uncertainty, so it
+resamples the background only and keeps the original signal events fixed (resampling the signal
+as well would widen the margin and make the test easier to pass). The dQuant CI is the estimation
+uncertainty of the paired quantisation effect, so it resamples background, TT and AA jointly with
+the same indices for float and variant (which signal events flip is part of that uncertainty).
+Using signal-fixed margins with signal-resampled CIs is the conservative combination.

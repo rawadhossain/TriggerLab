@@ -1,34 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
-import { MotionProvider } from "@/components/Motion";
 
 const serif = Newsreader({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-newsreader", display: "swap" });
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-sans", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-plex-mono", display: "swap" });
 
-// og:image needs an absolute URL; set NEXT_PUBLIC_SITE_URL to the deployed address (TODO_SITE_URL).
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// og:image needs an absolute URL. Without NEXT_PUBLIC_SITE_URL the build emits no image tags, so
+// nothing points at localhost; set it to the deployed address to publish the social image.
+const site = process.env.NEXT_PUBLIC_SITE_URL;
+const ogTitle = "What changes when a particle-physics trigger computes with fewer bits";
+const ogDescription =
+  "An open-data study of an LHC anomaly-detection trigger moved into FPGA fixed-point arithmetic, with every implementation checked bit by bit and the hardware latency estimated.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site),
+  ...(site ? { metadataBase: new URL(site) } : {}),
   title: "TriggerLab",
   description:
     "An anomaly-detection trigger on CMS open data, moved from floating point into FPGA fixed-point arithmetic and checked bit by bit.",
   openGraph: {
-    title: "What changes when a particle-physics trigger computes with fewer bits",
-    description:
-      "An open-data study of an LHC anomaly-detection trigger moved into FPGA fixed-point arithmetic, with every implementation checked bit by bit and the hardware latency estimated.",
+    title: ogTitle,
+    description: ogDescription,
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "An LHC anomaly trigger in fixed point: collision scores against a threshold" }],
+    ...(site ? { images: [{ url: "/og.png", width: 1200, height: 630, alt: "An LHC anomaly trigger in fixed point: collision scores against a threshold" }] } : {}),
   },
   twitter: {
-    card: "summary_large_image",
-    images: ["/og.png"],
-    title: "What changes when a particle-physics trigger computes with fewer bits",
-    description:
-      "An open-data study of an LHC anomaly-detection trigger moved into FPGA fixed-point arithmetic, with every implementation checked bit by bit and the hardware latency estimated.",
+    card: site ? "summary_large_image" : "summary",
+    ...(site ? { images: ["/og.png"] } : {}),
+    title: ogTitle,
+    description: ogDescription,
   },
 };
 
@@ -39,17 +39,19 @@ export const viewport: Viewport = {
   ],
 };
 
-// Applies a stored theme choice before first paint, so the page does not flash.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// Before first paint: apply a stored theme choice, and mark that scripts run, so CSS can pick the
+// scripted layout of the showpieces without a switch after hydration.
+const themeScript = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Inline and blocking on purpose: next/script queues beforeInteractive code until the runtime loads. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeScript}
-        </Script>
-        <MotionProvider>{children}</MotionProvider>
+        {children}
       </body>
     </html>
   );

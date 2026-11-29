@@ -86,8 +86,8 @@ export function CriterionTable() {
               const u = METRIC[r.metric].unit;
               return (
                 <tr key={`${r.model}-${r.metric}`} className="border-b border-rule last:border-b-0">
-                  <td className="px-3 py-2 whitespace-nowrap text-text-2">
-                    {modelName(r.model)} <span className="mono text-[12px] text-muted">{r.model}</span>
+                  <td className="px-3 py-2 text-text-2 sm:whitespace-nowrap">
+                    {modelName(r.model)} <span className="mono block text-[12px] text-muted sm:inline">{r.model}</span>
                   </td>
                   <td className="px-3 py-2">
                     {METRIC_LABEL[r.metric] ?? METRIC[r.metric].label} <span className="whitespace-nowrap text-muted">[{u}]</span>

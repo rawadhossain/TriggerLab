@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { m as motion, useReducedMotion } from "motion/react";
 import { scaleLinear } from "d3-scale";
 import forest from "@/public/data/robustness_forest.json";
 import { minus } from "@/lib/data";
@@ -49,8 +48,10 @@ function Cross({ x, y, color }: { x: number; y: number; color: string }) {
   );
 }
 
-// Intervals and bands slide to their new values when the measure or design changes.
-const MOVE_T = { duration: 0.24, ease: [0.22, 1, 0.36, 1] } as const;
+// Intervals and bands slide to their new values when the measure or design changes: each is drawn
+// one unit wide at 0 and placed with a CSS transform, which (unlike SVG geometry) can transition.
+const MOVE = { transition: "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)" } as const;
+const span = (x0: number, x1: number) => ({ ...MOVE, transform: `translateX(${x0}px) scaleX(${Math.max(0, x1 - x0)})` });
 
 /** Showpiece steps: design, measure and the highlighted model for each scroll step. */
 export const FOREST_STEPS: { variant: string; metric: string; model: string }[] = [
@@ -89,7 +90,6 @@ function Chart({
   const clip = (v: number) => Math.min(hi, Math.max(lo, v));
   const ticks = x.ticks(narrow ? 4 : 6);
   const decimals = unit === "kHz" ? 2 : 3;
-  const MOVE = useReducedMotion() ? { duration: 0 } : MOVE_T;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" aria-hidden className="block overflow-visible">
@@ -120,7 +120,7 @@ function Chart({
             onClick={() => onSelectModel(r.model)}
           >
             {isSel && <rect x={0} y={cy - rowH / 2 + 1} width={width} height={rowH - 2} rx={4} fill="var(--bg)" opacity={0.75} />}
-            <motion.rect initial={false} animate={{ x: x(clip(-r.sigma_cal)), width: x(clip(r.sigma_cal)) - x(clip(-r.sigma_cal)) }} transition={MOVE} y={cy - 9} height={18} fill="var(--band)" />
+            <rect x={0} width={1} style={span(x(clip(-r.sigma_cal)), x(clip(r.sigma_cal)))} y={cy - 9} height={18} fill="var(--band)" />
             {/* Band edges carry the margin at full contrast; the fill alone is too faint against the surface. */}
             {[-r.sigma_cal, r.sigma_cal].filter((v) => v >= lo && v <= hi).map((v) => (
               <line key={v} x1={x(v)} x2={x(v)} y1={cy - 9} y2={cy + 9} stroke="var(--muted)" strokeWidth={1} />
@@ -128,7 +128,7 @@ function Chart({
             <text x={4} y={cy} dy="0.32em" className={`text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
               {r.model === "ref" ? "Ref." : `Model ${r.model.slice(4)}`}
             </text>
-            <motion.line initial={false} animate={{ x1: x(clip(r.ci_lo)), x2: x(clip(r.ci_hi)) }} transition={MOVE} y1={cy} y2={cy} stroke={color} strokeWidth={2} />
+            <line x1={0} x2={1} style={span(x(clip(r.ci_lo)), x(clip(r.ci_hi)))} y1={cy} y2={cy} stroke={color} strokeWidth={2} />
             {!outLo && <line x1={x(r.ci_lo)} x2={x(r.ci_lo)} y1={cy - 4} y2={cy + 4} stroke={color} strokeWidth={1.5} />}
             {!outHi && <line x1={x(r.ci_hi)} x2={x(r.ci_hi)} y1={cy - 4} y2={cy + 4} stroke={color} strokeWidth={1.5} />}
             {(outLo || outHi) && (
@@ -139,9 +139,9 @@ function Chart({
                 strokeWidth={1.5}
               />
             )}
-            <motion.g initial={false} animate={{ x: ex }} transition={MOVE}>
+            <g style={{ ...MOVE, transform: `translateX(${ex}px)` }}>
               {r.pass ? <rect x={-4} y={cy - 4} width={8} height={8} fill={color} /> : <Cross x={0} y={cy} color={color} />}
-            </motion.g>
+            </g>
             {estOut && (
               <text
                 x={r.estimate < lo ? x(lo) + 12 : x(hi) - 12}
@@ -218,7 +218,7 @@ export function ForestPlot({ step }: { step?: number }) {
           </div>
         </div>
       </div>
-      <p className="mb-4 text-[14px] leading-[22px] text-text" aria-live="polite">
+      <p className="mb-4 min-h-[44px] text-[14px] leading-[22px] text-text" aria-live="polite">
         <span className="mr-1.5 text-muted">Notice</span>
         {METRIC_LABEL[metric]}, {v.label.toLowerCase()} ({v.note}): {rows.filter((r) => r.pass).length} of {forest.models.length} models pass. Across all
         seven measures it passes in {passing} of {forest.models.length}.
@@ -230,7 +230,7 @@ export function ForestPlot({ step }: { step?: number }) {
         <Chart width={860} variant={variant} metric={metric} unit={m.unit} activeModel={activeModel} onSelectModel={setActiveModel} />
       </div>
       {activeRow && (
-        <p className="mt-3 rounded-xl border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
+        <p className="mt-3 min-h-[58px] rounded-xl border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
           <span className="font-medium text-text">{modelName(activeRow.model)}</span>
           <span className="mono ml-1 text-[12px] text-muted">{activeRow.model}</span>: paired shift{" "}
           <span className="mono text-text">{minus(activeRow.estimate.toFixed(3))} {m.unit}</span>, 90 % interval{" "}

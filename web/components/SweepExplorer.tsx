@@ -184,7 +184,7 @@ export function SweepExplorer({ part, axes }: { part: "heatmap" | "axes"; axes?:
       <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
         {AXES.filter((a) => !axes || axes.includes(a.axis)).map((a) => (
           <div key={a.axis}>
-            <h4 className="text-[16px] leading-6 font-medium text-text">{a.title}</h4>
+            <h3 className="text-[16px] leading-6 font-medium text-text">{a.title}</h3>
             <p className="mb-2 text-[13px] leading-5 text-muted">Dashed line: wide control</p>
             <SmallChart axis={a.axis} metric={metric} w={400} />
             <div className="sr-only">

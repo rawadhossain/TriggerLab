@@ -92,7 +92,7 @@ function BuiltStrip() {
   const items: [string, string][] = [
     ["model", "Retrained the model"],
     ["convert", "Converted with hls4ml"],
-    ["check", "Four implementations, 0 mismatches"],
+    ["check", "Five implementations, 0 mismatches"],
     ["chip", "Synthesised for an AMD FPGA"],
   ];
   return (
@@ -127,7 +127,7 @@ function Findings() {
           </FindingCard>
         </Reveal>
         <Reveal delay={0.12}>
-          <FindingCard href="#trust" title="Every implementation computes the same bits" number="0" numberNote="mismatches between implementations">
+          <FindingCard href="#trust" title="Five implementations compute the same bits" number="0" numberNote="mismatches across the five implementations">
             Python, a C++ engine, integer emulation and HLS C-simulation agree on every score; the circuit agrees on <Num k="cosim_vectors" /> selected vectors per run.
           </FindingCard>
         </Reveal>
@@ -197,7 +197,10 @@ const LIMITS_SHOWN: { t: string; d: ReactNode }[] = [
 
 const LIMITS_MORE: ReactNode[] = [
   "Chip inputs and outputs are unconstrained, and the maximum clock is computed from the timing margin at one clock period.",
-  "CMS Level-1 trigger boards use Virtex-family FPGAs.",
+  <>
+    CMS deploys its anomaly-detection trigger networks on Xilinx Virtex-7 FPGAs (<a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a>, section
+    2.2), a different family from the xcku5p used here.
+  </>,
   "The stages before the ten-model study sized integer bits on the evaluation collisions, signal included; the ten-model study showed that sizing on training background gives the same decisions.",
   "The ten models share the data split and the training pipeline, so the result is scoped to this recipe, this architecture and these ten training runs.",
   "The controller resampling keeps the chunk order and run conditions fixed, and the calibration band is estimated from data, then treated as fixed.",
@@ -228,7 +231,7 @@ const CREDITS: ReactNode[] = [
     CMS context: A. Gandrakota for the CMS Collaboration, &ldquo;Real-time Anomaly Detection at the L1 Trigger of CMS Experiment&rdquo;,{" "}
     <a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a>.
   </>,
-  <>Tools: PyTorch; hls4ml 1.3.1; ROOT 6.40 (RNTuple, RDataFrame); CUDA 13.1; AMD Vitis HLS and Vivado 2025.2.1; Next.js, d3, Motion, scrollama and KaTeX for this site.</>,
+  <>Tools: PyTorch; hls4ml 1.3.1; ROOT 6.40 (RNTuple, RDataFrame); CUDA 13.1; AMD Vitis HLS and Vivado 2025.2.1; Next.js, d3, scrollama and KaTeX for this site.</>,
   <>Type: IBM Plex Sans and IBM Plex Mono (SIL Open Font License), Newsreader (SIL Open Font License).</>,
 ];
 

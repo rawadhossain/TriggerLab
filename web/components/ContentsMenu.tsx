@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import type { TocItem } from "./Toc";
-import { EASE } from "./Motion";
 
 /** Contents as a header menu below 1680 px, where the margin list does not fit. */
 export function ContentsMenu({ items, pages = [], current }: { items: TocItem[]; pages?: { href: string; label: string }[]; current?: string }) {
@@ -12,7 +10,6 @@ export function ContentsMenu({ items, pages = [], current }: { items: TocItem[];
   const id = useId();
   const btn = useRef<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLDivElement | null>(null);
-  const still = useReducedMotion();
 
   useEffect(() => {
     const els = items.map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[];
@@ -64,16 +61,11 @@ export function ContentsMenu({ items, pages = [], current }: { items: TocItem[];
           <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <AnimatePresence>
-        {open && (
-          <m.div
+      {open && (
+          <div
             ref={panel}
             id={`${id}-menu`}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: still ? 0 : 0.14, ease: EASE }}
-            className="absolute right-0 z-40 mt-2 w-[min(300px,calc(100vw-32px))] rounded-xl border border-rule bg-surface p-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+            className="popover absolute right-0 z-40 mt-2 w-[min(300px,calc(100vw-32px))] rounded-xl border border-rule bg-surface p-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
           >
             <nav aria-label="Contents">
               <ol className="flex flex-col">
@@ -101,7 +93,7 @@ export function ContentsMenu({ items, pages = [], current }: { items: TocItem[];
                       <a
                         href={p.href}
                         aria-current={current === p.href ? "page" : undefined}
-                        className={`flex min-h-11 items-center rounded-lg px-3 text-[14px] no-underline transition-colors duration-150 ${
+                        className={`flex min-h-11 items-center rounded-xl px-3 text-[14px] no-underline transition-colors duration-150 ${
                           current === p.href ? "text-fixed" : "text-text-2 hover:bg-[var(--band)] hover:text-text"
                         }`}
                       >
@@ -112,9 +104,8 @@ export function ContentsMenu({ items, pages = [], current }: { items: TocItem[];
                 </ul>
               </nav>
             )}
-          </m.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

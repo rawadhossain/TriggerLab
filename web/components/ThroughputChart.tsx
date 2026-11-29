@@ -41,7 +41,8 @@ function Bars({ w }: { w: number }) {
               {label}
             </text>
             <rect x={x.range()[0]} y={barY} width={bw} height={narrow ? 14 : 18} fill={emu ? "none" : "var(--float)"} stroke={emu ? "var(--fixed)" : "none"} strokeWidth={1.5} strokeDasharray={emu ? "4 2" : undefined} opacity={emu ? 1 : 0.55} />
-            <text x={x.range()[0] + bw + 6} y={barY + (narrow ? 7 : 9)} dy="0.32em" className="fill-text font-mono text-[12px]">
+            {/* On phones the value sits at the right end of the name line, so the longest bar cannot push it off the edge. */}
+            <text x={narrow ? w - 8 : x.range()[0] + bw + 6} y={narrow ? y + 12 : barY + 9} dy="0.32em" textAnchor={narrow ? "end" : "start"} className="fill-text font-mono text-[12px]">
               {r.display}
             </text>
           </g>

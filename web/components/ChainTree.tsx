@@ -3,7 +3,6 @@
 // Illustration: the 25 additions of the score stage as a chain, then pairs, then a tree.
 // Not an experimental result; cycle counts beside it come from exported synthesis data.
 import { useState } from "react";
-import { m } from "motion/react";
 import { px } from "@/lib/svg";
 
 const N = 25;
@@ -27,7 +26,8 @@ function treeLayout(w: number, h: number): Pt[][] {
   return levels.map((n, l) => Array.from({ length: n }, (_, i) => [px(((i + 0.5) / n) * (w - 16) + 8), px(h - 10 - l * rowH)] as const));
 }
 
-const SPRING = { type: "spring", stiffness: 170, damping: 24, mass: 0.8 } as const;
+// A slight overshoot on the way in, like a soft spring; the reduced-motion rule sets it to zero.
+const SPRING = "transform 600ms cubic-bezier(0.34, 1.3, 0.64, 1)";
 
 export const TREE_STEPS = [
   { label: "Chain", desc: "Each addition rounds and saturates before the next one can start." },
@@ -69,9 +69,9 @@ function Morph({ w, step }: { w: number; step: TreeStep }) {
       )}
       {step >= 3 && <circle cx={root[0]} cy={root[1]} r={6.5} fill={rootColor} stroke={step === 4 ? "var(--warn)" : "var(--fixed)"} strokeWidth={1.5} />}
       {pts.map(([x, y], i) => (
-        <m.g key={i} initial={false} animate={{ x, y }} transition={{ ...SPRING, delay: i * 0.008 }}>
+        <g key={i} style={{ transform: `translate(${x}px, ${y}px)`, transition: `${SPRING} ${i * 8}ms` }}>
           <circle r={4.2} fill="var(--surface)" stroke="var(--text-2)" strokeWidth={1.5} />
-        </m.g>
+        </g>
       ))}
     </svg>
   );

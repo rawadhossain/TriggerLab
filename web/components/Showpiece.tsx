@@ -9,37 +9,42 @@ import { ForestPlot } from "./ForestPlot";
 type Kind = "silent" | "tree" | "forest";
 type Meta = { n: number; title: string; caption: ReactNode; sources?: string[]; citations?: Citation[]; illustration?: boolean };
 
+// Same condition as the scrolling layout in globals.css (.js .sp at >= 1024 px with motion).
+const SCROLLY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+
 function Visual({ kind, step }: { kind: Kind; step: number }) {
   if (kind === "silent") return <ChunkPlayer step={step} />;
   if (kind === "tree") return <ChainTree step={step as TreeStep} />;
   return <ForestPlot step={step} />;
 }
 
+const btn =
+  "min-h-11 rounded-xl border border-rule px-3 transition-[border-color,color,background-color,transform] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-[var(--rule-strong)] enabled:hover:text-text enabled:active:translate-y-0 enabled:active:bg-[var(--band)] disabled:opacity-40";
+
 /**
- * A figure told in steps (REDESIGN 4.3). At >= 1024 px with motion allowed, the steps scroll past a
- * pinned figure and scrollama moves the figure to each step. Otherwise, and in the server render,
- * each step is followed by the figure in that state, so the story reads without any scripting.
+ * A figure told in steps (REDESIGN 4.3). Server and client render the same markup and CSS picks the
+ * layout (see `.sp` in globals.css): without scripts, the steps as a list and the figure once in its
+ * final state; on phones and with reduced motion, one figure with Previous / Next; at >= 1024 px with
+ * motion, steps scroll past a pinned figure. Scripts only track which step is active.
  */
 export function Showpiece({ kind, steps, figure }: { kind: Kind; steps: ReactNode[]; figure: Meta }) {
-  const [sticky, setSticky] = useState(false);
-  const [step, setStep] = useState(0);
+  const last = steps.length - 1;
+  // The server HTML shows the final state; with scripts the story starts at the first step.
+  const [step, setStep] = useState(last);
+  const [scrolly, setScrolly] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1024px)");
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setSticky(wide.matches && !still.matches);
+    setStep(0);
+    const mq = window.matchMedia(SCROLLY);
+    const on = () => setScrolly(mq.matches);
     on();
-    wide.addEventListener("change", on);
-    still.addEventListener("change", on);
-    return () => {
-      wide.removeEventListener("change", on);
-      still.removeEventListener("change", on);
-    };
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
   }, []);
 
   useEffect(() => {
-    if (!sticky || !root.current) return;
+    if (!scrolly || !root.current) return;
     let scroller: { destroy: () => void; resize: () => void } | null = null;
     let cancelled = false;
     import("scrollama").then(({ default: scrollama }) => {
@@ -57,62 +62,44 @@ export function Showpiece({ kind, steps, figure }: { kind: Kind; steps: ReactNod
       window.removeEventListener("resize", onResize);
       scroller?.destroy();
     };
-  }, [sticky]);
+  }, [scrolly]);
 
   const go = (d: number) => {
-    const next = Math.min(steps.length - 1, Math.max(0, step + d));
-    root.current?.querySelector<HTMLElement>(`[data-step="${next}"]`)?.scrollIntoView({ block: "center" });
+    const next = Math.min(last, Math.max(0, step + d));
+    if (scrolly) root.current?.querySelector<HTMLElement>(`[data-step="${next}"]`)?.scrollIntoView({ block: "center" });
     setStep(next);
   };
 
-  const fig = (s: number, controls: boolean) => (
-    <Figure n={figure.n} width="full" bare title={figure.title} caption={figure.caption} sources={figure.sources} citations={figure.citations} illustration={figure.illustration}>
-      {controls && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px] text-text-2">
-          <button type="button" onClick={() => go(-1)} disabled={step === 0} className="min-h-11 rounded-xl border border-rule px-3 transition-[border-color,color,background-color,transform] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-[var(--rule-strong)] enabled:hover:text-text enabled:active:translate-y-0 enabled:active:bg-[var(--band)] disabled:opacity-40 md:min-h-9">
-            Previous step
-          </button>
-          <button type="button" onClick={() => go(1)} disabled={step === steps.length - 1} className="min-h-11 rounded-xl border border-rule px-3 transition-[border-color,color,background-color,transform] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-[var(--rule-strong)] enabled:hover:text-text enabled:active:translate-y-0 enabled:active:bg-[var(--band)] disabled:opacity-40 md:min-h-9">
-            Next step
-          </button>
-          <span className="num ml-1 text-muted" aria-live="polite">
-            Step {step + 1} of {steps.length}
-          </span>
-        </div>
-      )}
-      <Visual kind={kind} step={s} />
-    </Figure>
-  );
-
-  if (!sticky) {
-    return (
-      <div className="wide my-10 flex flex-col gap-2">
-        {steps.map((t, i) => (
-          <div key={i}>
-            <p className="col text-[17px] leading-[28px] text-text">{t}</p>
-            {fig(i, false)}
-          </div>
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div ref={root} className="full act-grid my-10 px-0">
-      <ol className="flex flex-col">
+    <div ref={root} className="full sp my-10">
+      <ol className="sp-steps text-[17px] leading-[28px] text-text lg:text-[18px] lg:leading-[30px]">
         {steps.map((t, i) => (
-          <li
-            key={i}
-            data-step={i}
-            className={`flex min-h-[70vh] items-center text-[18px] leading-[30px] transition-colors duration-300 first:pt-[20vh] last:pb-[30vh] ${
-              i === step ? "text-text" : "text-muted"
-            }`}
-          >
+          <li key={i} data-step={i} data-active={i === step ? "" : undefined}>
             <p>{t}</p>
           </li>
         ))}
       </ol>
-      <div className="act-sticky self-start">{fig(step, true)}</div>
+      <div className="sp-fig">
+        <Figure n={figure.n} width="full" bare title={figure.title} caption={figure.caption} sources={figure.sources} citations={figure.citations} illustration={figure.illustration}>
+          <div className="sp-ctl mb-4">
+            <p className="sp-sentence mb-3 min-h-[56px] text-[17px] leading-[28px] text-text" aria-live="polite">
+              {steps[step]}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 text-[13px] text-text-2">
+              <button type="button" onClick={() => go(-1)} disabled={step === 0} className={btn}>
+                Previous step
+              </button>
+              <button type="button" onClick={() => go(1)} disabled={step === last} className={btn}>
+                Next step
+              </button>
+              <span className="num ml-1 text-muted">
+                Step {step + 1} of {steps.length}
+              </span>
+            </div>
+          </div>
+          <Visual kind={kind} step={step} />
+        </Figure>
+      </div>
     </div>
   );
 }

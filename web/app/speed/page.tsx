@@ -11,11 +11,11 @@ import { designName } from "@/lib/names";
 
 export const metadata: Metadata = {
   title: "Speed and hardware · TriggerLab",
-  description: "Software throughput of four bit-exact implementations and FPGA synthesis estimates for the chain and tree score stages.",
+  description: "Software throughput of the three software implementations in the comparison chain, and FPGA synthesis estimates for the chain and tree score stages.",
 };
 
 const TOC = [
-  { id: "paths", title: "Six ways to compute the same scores" },
+  { id: "paths", title: "Three implementations, six configurations" },
   { id: "gpu", title: "GPU kernel and end to end" },
   { id: "chain-tree", title: "Chain and tree" },
   { id: "bounded", title: "Bounded accumulators" },
@@ -45,9 +45,9 @@ export default function SpeedPage() {
         </p>
       </PageIntro>
 
-      <Section id="paths" title="Six ways to compute the same scores">
+      <Section id="paths" title="Three implementations, six configurations">
         <p>
-          All six produce the same scores. Python with the hls4ml network is the reference; the ROOT C++ engine streams the collisions with one
+          Three of the five implementations in the comparison chain run in software, here in six configurations that all produce the same scores. Python with the hls4ml network is the reference; the ROOT C++ engine streams the collisions with one
           thread or a 24-thread pool; the integer emulation reproduces the fixed-point arithmetic with 64-bit integers on one CPU thread or on a GPU.
         </p>
         <Figure

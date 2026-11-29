@@ -36,16 +36,21 @@ export function Table<T>({ caption, cols, rows, rowKey }: { caption: string; col
         <tbody>
           {rows.map((r) => (
             <tr key={rowKey(r)} className="border-b border-rule last:border-b-0">
-              {cols.map((c, i) => (
-                <td
-                  key={c.head}
-                  className={`py-3 pr-4 align-top last:pr-0 ${c.align === "left" ? "text-left" : "num mono text-right text-[13px] whitespace-nowrap"} ${
-                    i === 0 ? "sticky left-0 z-[1] min-w-[180px] bg-bg" : ""
-                  }`}
-                >
-                  {c.cell(r)}
-                </td>
-              ))}
+              {cols.map((c, i) => {
+                const v = c.cell(r);
+                // Numbers never break; a word note such as "synthesis only" may, so the table fits sooner.
+                const words = typeof v === "string" && /[a-z]{3}/i.test(v);
+                return (
+                  <td
+                    key={c.head}
+                    className={`py-3 pr-4 align-top last:pr-0 ${c.align === "left" ? "text-left" : `mono text-right text-[13px] ${words ? "" : "num whitespace-nowrap"}`} ${
+                      i === 0 ? "sticky left-0 z-[1] min-w-[180px] bg-bg" : ""
+                    }`}
+                  >
+                    {v}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>

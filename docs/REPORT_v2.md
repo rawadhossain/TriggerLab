@@ -173,7 +173,7 @@ An instrumented `int64` emulation across all `4,998,652` events recorded `0` sat
 - The 10 robustness models vary only by PyTorch random seed on the same data split, and `sigma_cal` is treated as a fixed margin from data.
 - PD resampling preserves chunk order and run conditions.
 - `DP_cal` and `DP_cal_boundacc` hardware runs cover the reference model only; other seeds have different integer widths.
-- Synthesis and Vivado timing target `xcku5p-ffvb676-2-e` out-of-context (no I/O constraints, no physical FPGA run); CMS L1 uses Virtex UltraScale+ parts.
+- Synthesis and Vivado timing target `xcku5p-ffvb676-2-e` out-of-context (no I/O constraints, no physical FPGA run); CMS deploys its anomaly-detection trigger networks on Xilinx Virtex-7 FPGAs (arXiv:2411.19506, section 2.2).
 - Future work: test a scale-aware weight precision rule on held-out seeds `10..14`, separate score scale from latent usage, build `DP_cal_boundacc` across the remaining 9 models, and evaluate fixed-point RL controllers on a Virtex UltraScale+ target.
 
 ## Source index

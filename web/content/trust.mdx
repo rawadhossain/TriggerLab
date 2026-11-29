@@ -4,7 +4,7 @@ import { Term } from "@/components/Term";
 import { Reveal } from "@/components/Motion";
 import { ChainDiagram } from "@/components/ChainDiagram";
 
-Any one implementation could hide its own bug, so I computed the same fixed-point scores in four ways, compared them bit by bit, and checked the generated circuit against them. <Term id="rtl">RTL co-simulation</Term> covers <Num k="cosim_vectors" /> selected vectors per run; everything before it covers every collision.
+Any one implementation could hide its own bug, so I computed the same fixed-point scores in five implementations, from Python to the generated circuit, and compared them bit by bit. <Term id="rtl">RTL co-simulation</Term> covers <Num k="cosim_vectors" /> selected vectors per run; everything before it covers every collision.
 
 <Reveal>
 <Figure
@@ -12,7 +12,7 @@ Any one implementation could hide its own bug, so I computed the same fixed-poin
   width="full"
   bare
   title="The comparison chain."
-  caption="Select a link to see what it checks."
+  caption="The replay of the original study, then the five implementations. Select a link to see what it checks."
   sources={["results/adaptive_replay/sanity_check.json", "results/cpp_engine/check_summary.json", "results/integer_emulation/check_summary.json", "results/hardware_flow/csim_summary.json", "results/hardware_flow/cosim_summary.json", "results/robustness_study/dpcal_hw.csv"]}
 >
   <ChainDiagram />

@@ -194,23 +194,125 @@ a:hover {
   margin-inline: auto;
 }
 
-/* Editorial two-column act layout: reading column alongside a visual stage on desktop. */
-/* Showpiece layout (REDESIGN 4.3): steps in columns 1 to 4, figure in 5 to 12 at >= 1024 px. */
-.act-grid {
+/* Showpiece (REDESIGN 4.3). One markup for server and client; CSS picks the layout.
+   - No scripts: the steps as a plain list, then the figure once in its final state.
+   - Scripts, phone or reduced motion: one figure with the current step's sentence and
+     Previous / Next buttons above it; the list is hidden.
+   - Scripts, >= 1024 px with motion: steps scroll past a pinned figure (scrollama sets the step).
+   The `js` class is set on <html> before first paint, so none of this changes after hydration. */
+.sp {
   display: grid;
-  gap: 40px;
+  gap: 24px;
 }
 
+.sp-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 1.25em;
+  list-style: decimal;
+}
+
+.sp-ctl {
+  display: none;
+}
+
+.js .sp-steps {
+  display: none;
+}
+
+.js .sp-ctl {
+  display: block;
+}
+
+/* Two columns only where the step list is shown beside the figure. */
 @media (min-width: 1024px) {
-  .act-grid {
+  html:not(.js) .sp {
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     align-items: start;
-    gap: 24px;
   }
 
-  .act-sticky {
+  html:not(.js) .sp-fig {
     position: sticky;
     top: 96px;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .js .sp {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: start;
+  }
+
+  .js .sp-fig {
+    position: sticky;
+    top: 96px;
+  }
+
+  .js .sp-steps {
+    display: flex;
+    gap: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .js .sp-steps > li {
+    display: flex;
+    align-items: center;
+    min-height: 45vh;
+    color: var(--muted);
+    transition: color 300ms var(--ease-out);
+  }
+
+  .js .sp-steps > li:first-child {
+    padding-top: 10vh;
+  }
+
+  .js .sp-steps > li:last-child {
+    padding-bottom: 15vh;
+  }
+
+  .js .sp-steps > li[data-active] {
+    color: var(--text);
+  }
+
+  /* Prose colours paragraphs directly; let the step's colour through. */
+  .js .sp-steps > li > p {
+    color: inherit;
+  }
+
+  /* The sentence sits in the list beside the figure, so the figure keeps only the buttons. */
+  .js .sp-sentence {
+    display: none;
+  }
+}
+
+/* Stat strip: the big values scale with the strip's own width, so two never touch. A value has at
+   most 9 characters; Plex Mono advances 0.6 em per character, so 9 characters take 5.4 em and the
+   size is the column width over 5.6 em. */
+.stat-strip {
+  container-type: inline-size;
+}
+
+.stat-strip > dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 24px;
+}
+
+.stat-value {
+  font-size: clamp(22px, calc((100cqi - 24px) / 2 / 5.6), 40px);
+  line-height: 1.2;
+}
+
+@container (min-width: 760px) {
+  .stat-strip > dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+
+  .stat-value {
+    font-size: clamp(22px, calc((100cqi - 96px) / 4 / 5.6), 48px);
   }
 }
 
@@ -488,6 +590,61 @@ details.details > summary:hover {
   animation: popover-in 120ms var(--ease-out);
 }
 
+/* Scroll reveal (components/Motion.tsx): only content below the fold at load is hidden, by script. */
+.reveal {
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+}
+
+.reveal[data-hidden] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: none;
+}
+
+/* CSS entrance for content that appears after an interaction; visible without scripts. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.fade-up {
+  animation: fade-up 300ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up {
+    animation: none;
+  }
+}
+
+/* Print shows everything in its final state: content waiting for a scroll reveal, and the final
+   value of each count-up (the animated copy is hidden). Inline styles from Motion need !important. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-countup] > [aria-hidden] {
+    display: none;
+  }
+
+  [data-countup] > .sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: inherit;
+  }
+}
+
 /* Wide equations scroll inside their own box instead of widening the page (Details panels included). */
 .katex-display {
   overflow-x: auto;
@@ -497,4 +654,11 @@ details.details > summary:hover {
 .details-body,
 details.details > div {
   overflow-x: auto;
+}
+
+/* Tables bleed to the page edge on phones (-mx-4); inside a panel that would make the panel scroll. */
+.details-body [role="region"],
+details.details > div [role="region"] {
+  margin-inline: 0;
+  padding-inline: 0;
 }

@@ -20,7 +20,7 @@ With a 14-bit wrapping sum-of-squared-errors accumulator (`SSE_wrap14`, ceiling 
 
 When intermediate types are sized properly and overflow saturates cleanly (`DP_main`), fixed point tracks float closely across `4,998,652` CMS 2016 Open Data collisions (`100.01 kHz` background rate at the float cut, `-0.043 / -0.009 pp` matched-rate `TT / AA` shift, `-0.028 / -0.005 pp` final PD replay shift). Reordering the 25-term saturating score chain into an adder tree keeps every score bit-identical while cutting latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) on `xcku5p-ffvb676-2-e`.
 
-To see if one quantisation recipe holds across training runs, we fixed a TOST-style equivalence test before training five additional PyTorch seeds alongside the first five (`10` models total). Using training-background-sized integer bits (`DP_cal`), `7 of 10` models pass all seven physics and rate metrics within calibration uncertainty: `seed2` fails clearly on 6 of 7 metrics (`-0.248 pp` matched `TT`), and `seed3` and `seed8` miss matched `AA` by `0.004 pp` and `0.002 pp`. On the reference model, replacing saturating MAC accumulators with data-free worst-case bounded wrapping accumulators (`DP_cal_boundacc`) recovers the latency penalty of saturation (`24` down to `11` cycles, `55 ns`) with identical bits on every event.
+To see if one quantisation recipe holds across training runs, I fixed a TOST-style equivalence test before training five additional PyTorch seeds alongside the first five (`10` models total). Using training-background-sized integer bits (`DP_cal`), `7 of 10` models pass all seven physics and rate metrics within calibration uncertainty: `seed2` fails clearly on 6 of 7 metrics (`-0.248 pp` matched `TT`), and `seed3` and `seed8` miss matched `AA` by `0.004 pp` and `0.002 pp`. On the reference model, replacing saturating MAC accumulators with data-free worst-case bounded wrapping accumulators (`DP_cal_boundacc`) recovers the latency penalty of saturation (`24` down to `11` cycles, `55 ns`) with identical bits on every event.
 
 ## Pipeline and verification
 
@@ -183,7 +183,7 @@ python -m l1trig.synth.report configs/hardware_flow.yaml && python -m l1trig.syn
 <details>
 <summary>Scope notes and claims boundary</summary>
 
-- Hardware results come from HLS C synthesis, Vivado out-of-context synthesis and implementation, and RTL co-simulation on `xcku5p-ffvb676-2-e`. Nothing ran on a physical FPGA, and `xcku5p` is a Kintex UltraScale+ part while CMS L1 hardware uses Virtex-family FPGAs.
+- Hardware results come from HLS C synthesis, Vivado out-of-context synthesis and implementation, and RTL co-simulation on `xcku5p-ffvb676-2-e`. Nothing ran on a physical FPGA, and `xcku5p` is a Kintex UltraScale+ part, while CMS deploys its anomaly-detection trigger networks on Xilinx Virtex-7 FPGAs ([arXiv:2411.19506](https://arxiv.org/abs/2411.19506), section 2.2).
 - `trigger_top` outputs the raw SSE score (`sse_t`); threshold comparison and the PD controller run in software only.
 - Post-route Fmax values (`1 / (period - WNS)`) are for register-to-register paths at a single constrained clock period (`5 ns` or `2.778 ns`) without I/O constraints.
 - HLS LUT estimates overstate Vivado post-synthesis LUTs by `2.5-3.3x` for the `DP_*` runs (`~1.0x` for `wide`); quote the Vivado numbers.

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CountUp, Lift } from "./Motion";
+import { CountUp } from "./Motion";
 
 /**
  * A finding or a limitation: headline, an optional big number with a short note, and one
@@ -36,9 +36,12 @@ export function FindingCard({
   );
   const cls = "flex h-full flex-col gap-3 border-t border-rule pt-4 text-text";
   return href ? (
-    <Lift href={href} className={`${cls} group rounded-b-xl no-underline transition-[border-color,background-color] duration-150 hover:border-fixed focus-visible:border-fixed`}>
+    <a
+      href={href}
+      className={`${cls} group rounded-b-xl no-underline transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-fixed focus-visible:border-fixed active:translate-y-0 active:scale-[0.99]`}
+    >
       {body}
-    </Lift>
+    </a>
   ) : (
     <div className={cls}>{body}</div>
   );

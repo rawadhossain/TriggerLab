@@ -1,15 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { m, useReducedMotion } from "motion/react";
 import wrap from "@/public/data/wrap_examples.json";
+import { h, minus } from "@/lib/data";
 import { N_CHUNKS, ResponsiveReplay, replaySeries as S } from "./ReplayChart";
 
 const STEP_MS = 120;
 
+const disp = (k: string) => minus(h(k).display);
+
+/** What each showpiece step shows over the whole run, before anyone moves through the chunks. */
+function summary(step: number) {
+  if (step < 1) return `Float holds the rate near its target over ${N_CHUNKS} chunks, ${disp("float_pd_rate_mean_khz")} kHz on average.`;
+  if (step < 2)
+    return `The wrapping run averages ${disp("wrap14_pd_rate_mean_khz")} kHz against ${disp("float_pd_rate_mean_khz")} kHz for float, so the rate alone does not show the overflow.`;
+  if (step < 3) return `By the last chunk the wrapping run has lost ${disp("wrap14_pd_loss_tt_pp")} pp of cumulative TT efficiency against float.`;
+  return `The reference design ends ${disp("dp_main_pd_dtt_pp")} pp from float in cumulative TT, so its line lies on float's at this scale.`;
+}
+
 /**
  * The PD replay, chunk by chunk. Inside a showpiece, `step` reveals float alone (0), the wrapping
  * run (1), the efficiency gap with one real wrapped collision (2) and the reference design (3).
+ * Each step opens on the whole run with a summary; per-chunk values appear once the reader moves
+ * the slider, steps a chunk or presses Play.
  */
 export function ChunkPlayer({ step }: { step?: number }) {
   // Server render and the no-JS view show the full series (the reduced-motion fallback too).
@@ -17,6 +30,13 @@ export function ChunkPlayer({ step }: { step?: number }) {
   const [playing, setPlaying] = useState(false);
   const [showDp, setShowDp] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [touched, setTouched] = useState(false);
+
+  useEffect(() => {
+    setTouched(false);
+    setPlaying(false);
+    setCount(N_CHUNKS);
+  }, [step]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -39,10 +59,12 @@ export function ChunkPlayer({ step }: { step?: number }) {
   const play = () => {
     if (playing) return setPlaying(false);
     if (count >= N_CHUNKS) setCount(1);
+    setTouched(true);
     setPlaying(true);
   };
   const nudge = (d: number) => {
     setPlaying(false);
+    setTouched(true);
     setCount((c) => Math.min(N_CHUNKS, Math.max(1, c + d)));
   };
 
@@ -73,6 +95,7 @@ export function ChunkPlayer({ step }: { step?: number }) {
             value={count}
             onChange={(e) => {
               setPlaying(false);
+              setTouched(true);
               setCount(Number(e.target.value));
             }}
             aria-valuetext={`chunk ${count} of ${N_CHUNKS}`}
@@ -97,7 +120,9 @@ export function ChunkPlayer({ step }: { step?: number }) {
       {step !== undefined && step >= 2 && <WrapCallout />}
       <p className="mt-3 text-[14px] leading-[22px] text-text" aria-live={playing ? "off" : "polite"}>
         <span className="mr-1.5 text-muted">Notice</span>
-        {step !== undefined && step < 1
+        {!touched && step !== undefined
+          ? summary(step)
+          : step !== undefined && step < 1
           ? `Chunk ${count}: rate ${S.float.rate_khz[i].toFixed(1)} kHz for float.`
           : step !== undefined && step < 2
             ? `Chunk ${count}: rate ${S.float.rate_khz[i].toFixed(1)} kHz for float and ${S.SSE_wrap14.rate_khz[i].toFixed(1)} kHz for the wrapping run.`
@@ -135,16 +160,13 @@ export function ChunkPlayer({ step }: { step?: number }) {
 /** One real collision from the static comparison: its float score and the score the wrapping accumulator stores. */
 function WrapCallout() {
   const e = wrap.events[0];
-  const still = useReducedMotion();
   return (
-    <m.p
-      initial={still ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="mt-3 rounded-xl border border-warn/40 px-4 py-3 text-[14px] leading-[22px] text-text-2"
+    <p
+      className="fade-up mt-3 rounded-xl border border-warn/40 px-4 py-3 text-[14px] leading-[22px] text-text-2"
     >
       One real {e.sample === "aa" ? "AA" : e.sample === "tt" ? "TT" : "background"} collision scores{" "}
       <span className="num mono text-text">{e.float_score.toFixed(1)}</span> in float; the wrapping accumulator stores{" "}
       <span className="num mono text-warn">{e.fixed_score.toFixed(2)}</span>, far below the float threshold.
-    </m.p>
+    </p>
   );
 }

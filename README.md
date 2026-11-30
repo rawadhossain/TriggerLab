@@ -25,27 +25,57 @@ CMS's Run 3 Global Trigger test crate uses Virtex-7 FPGAs. TriggerLab's hardware
 
 ## Why fixed point can fail silently
 
-A Level-1 anomaly trigger passes only about 0.25% of background collisions (`p99.75` cut at `192.823`), so it sits deep in the tail of the score distribution. When an online proportional-derivative (PD) controller adjusts that threshold to hold a target background rate, you might expect any numerical bug in the FPGA arithmetic to show up immediately as a rate spike or drop.
+The trigger keeps only the top 0.25% of background collisions: anything scoring above `192.823` passes. A proportional-derivative (PD) controller moves that cut to hold the background rate steady, so you would expect an arithmetic bug to show up as a rate spike or drop.
 
-With a 14-bit wrapping sum-of-squared-errors accumulator (`SSE_wrap14`, ceiling `655.36`), the highest-scoring collisions wrap modulo `2^14` down to small numbers and get rejected. Under PD rate replay, `TT` signal efficiency drops by `11.919 pp`, while the background rate stays normal at a `82.32 kHz` mean (compared with `81.80 kHz` for float). Looking at trigger rates alone gives no sign that signal efficiency collapsed.
+A 14-bit wrapping score accumulator (`SSE_wrap14`) breaks without any such sign. Its largest storable score is `655.36`.
+
+1. A high-scoring event goes past `655.36`.
+2. The sum wraps around (modulo `2^14`) to a small number.
+3. That number falls below the cut, so the event is rejected.
+4. The background rate barely moves, so nothing in the rate looks wrong.
 
 <p align="center">
-  <img src="docs/assets/diagram-hardware-and-overflow.png" alt="Wrapping accumulator silent failure and tree vs sequential latency comparison" width="940" />
+  <img src="docs/assets/overflow-silent.svg" alt="A TT signal event with float score 93,779 wraps to 66.3, below the cut of 192.8, and is rejected. Under PD control the background rate is 82.32 kHz against 81.80 kHz for float, while TT signal efficiency drops by 11.919 pp." width="800" />
+</p>
+
+Watching the trigger rate alone would not reveal this loss.
+
+### Faster without changing a bit
+
+Two hardware changes cut latency while keeping every score bit-identical (`0` mismatches over `4,998,652` events in each pair). Reordering the 25-term score sum into an adder tree halves the score stage. Bounded wrapping accumulators, sized from the worst case without looking at data, remove the latency cost of saturating ones.
+
+<p align="center">
+  <img src="docs/assets/latency.svg" alt="Score stage chain 21 cycles (105 ns) versus adder tree 10 cycles (50 ns); saturating network accumulators 24 cycles (120 ns) versus bounded 11 cycles (55 ns). xcku5p, 5 ns clock, II = 1, synthesis estimates." width="600" />
 </p>
 
 ## What works, and what breaks across seeds
 
-When intermediate types are sized properly and overflow saturates cleanly (`DP_main`), fixed point tracks float closely across `4,998,652` CMS 2016 Open Data collisions (`100.01 kHz` background rate at the float cut, `-0.043 / -0.009 pp` matched-rate `TT / AA` shift). In the PD replay the final `TT / AA` efficiencies shift by `-0.028 / -0.005 pp`. Reordering the 25-term saturating score chain into an adder tree keeps every score bit-identical while cutting latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) on `xcku5p-ffvb676-2-e`.
+With intermediate types sized properly and saturating overflow (`DP_main`), fixed point tracks float closely: the rate at the float cut is unchanged (`100.01 kHz`), and signal efficiency at a matched rate shifts by `-0.043 / -0.009 pp` (`TT / AA`).
 
-To see if one quantisation recipe holds across training runs, I fixed a TOST-style equivalence test before training five additional PyTorch seeds alongside the first five (`10` models total). Using training-background-sized integer bits (`DP_cal`), `7 of 10` models pass all seven physics and rate metrics within calibration uncertainty: `seed2` fails clearly on 6 of 7 metrics (`-0.248 pp` matched `TT`), and `seed3` and `seed8` miss matched `AA` by `0.004 pp` and `0.002 pp`. On the reference model, replacing saturating MAC accumulators with data-free worst-case bounded wrapping accumulators (`DP_cal_boundacc`) recovers the latency penalty of saturation (`24` down to `11` cycles, `55 ns`) with identical bits on every event.
+To test whether one recipe holds across training runs, I fixed an equivalence test before training five more seeds, for `10` models in total (the reference plus `seed1` to `seed9`). A model **passes** if all seven physics and rate metrics of the `DP_cal` recipe stay within calibration uncertainty of float. It **fails** if any metric's confidence interval reaches outside that band.
+
+<p align="center">
+  <img src="docs/assets/seeds.svg" alt="Ten models: ref, seed1, seed4, seed5, seed6, seed7 and seed9 pass; seed2 fails 6 of 7 metrics (TT -0.248 pp); seed3 and seed8 miss matched AA by 0.004 and 0.002 pp." width="600" />
+</p>
+
+- `seed2` is a clear failure: `6` of `7` metrics, including `-0.248 pp` matched `TT`.
+- `seed3` and `seed8` miss on matched `AA` only, by `0.004 pp` and `0.002 pp`.
+- The pre-registered hypothesis (all `10` pass) is therefore not supported. The checks behave as expected: the wide control passes in `10` of `10` models and the wrapping variant fails in `10` of `10`.
 
 ## Pipeline and verification
 
-The same `25 -> 2 -> 25` autoencoder and SSE score run in five implementations, and each link of the chain is checked against the others with zero mismatches.
-
 <p align="center">
-  <img src="docs/assets/diagram-architecture.png" alt="TriggerLab pipeline and zero-mismatch verification chain" width="940" />
+  <img src="docs/assets/pipeline.svg" alt="Three stages: float reference from CMS 2016 Open Data and a PyTorch 25-2-25 autoencoder; the same network in fixed point across a Python replay, ROOT C++, CPU/CUDA int64, HLS C-simulation and RTL co-simulation; then 0 mismatches at every link and hardware cost estimates on xcku5p." width="600" />
 </p>
+
+Each check compares bit-for-bit with `0` mismatches:
+
+- Python replay vs the original study's saved results: `74` chunks.
+- ROOT C++ engine vs Python, and CPU/CUDA `int64` emulation vs both: `3 x 1,662,241` events.
+- HLS C-simulation vs Python: `4,998,652` events per design point.
+- RTL co-simulation vs C-simulation: `2,000` selected vectors per run, not every event.
+
+The CPU/CUDA path is integer emulation, not FPGA hardware. Hardware cost comes from Vivado synthesis and place and route on `xcku5p`. Nothing ran on a physical FPGA.
 
 ## Key numbers at a glance
 

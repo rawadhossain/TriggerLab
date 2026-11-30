@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">A 14-bit wrapping score hides lost signal</title>
+<desc id="d">A real TT signal event with float score 93,779 overflows the 14-bit accumulator limit of 655.36, wraps to 66.3, falls below the trigger cut of 192.8 and is rejected. Under PD rate control the background rate stays at 82.32 kHz against 81.80 kHz for float, while TT signal efficiency drops by 11.919 percentage points.</desc>
+<style>
+  .bg{fill:#fbfaf7;stroke:#e4e1da}
+  .t{fill:#1c1c1c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .m{fill:#5c5c5c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .ln{stroke:#1c1c1c}.rule{stroke:#d6d2c9}
+  .blue{fill:#1667a8}.blueS{stroke:#1667a8}.blueF{fill:#e3eef8}
+  .org{fill:#b4500f}.orgS{stroke:#b4500f}.orgF{fill:#fbeee4}
+  .grn{fill:#1e6b4a}.grnS{stroke:#1e6b4a}.grnF{fill:#e5f2ea}
+  .grey{fill:#c9c5bd}.card{fill:#ffffff;stroke:#e4e1da}.numt{fill:#ffffff}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#16181b;stroke:#2c3036}.t{fill:#ecebe8}.m{fill:#a8a6a1}.ln{stroke:#ecebe8}.rule{stroke:#3a3f46}
+    .blue{fill:#6cb4ef}.blueS{stroke:#6cb4ef}.blueF{fill:#1b2b3b}
+    .org{fill:#f0904a}.orgS{stroke:#f0904a}.orgF{fill:#33231a}
+    .grn{fill:#62c08f}.grnS{stroke:#62c08f}.grnF{fill:#17291f}
+    .grey{fill:#4a4e55}.card{fill:#1d2024;stroke:#2c3036}.numt{fill:#16181b}
+  }
+</style>
+<rect class="bg" x="1" y="1" width="798" height="468" rx="14"/>
+<text class="m" x="32" y="42" font-size="18">One real TT signal event · 14-bit wrapping score (SSE_wrap14)</text>
+<!-- kept region -->
+<rect class="blueF" x="222" y="164" width="438" height="28" rx="3"/>
+<text class="blue" x="441" y="183" font-size="14" text-anchor="middle">kept</text>
+<!-- axis -->
+<line class="ln" x1="40" y1="200" x2="660" y2="200" stroke-width="2"/>
+<line class="ln" x1="676" y1="200" x2="712" y2="200" stroke-width="2"/>
+<path class="ln" d="M662 210 l8 -20 M670 210 l8 -20" stroke-width="2" fill="none"/>
+<text class="m" x="40" y="224" font-size="14">0</text>
+<!-- cut -->
+<line class="blueS" x1="222" y1="150" x2="222" y2="214" stroke-width="3"/>
+<text class="blue" x="222" y="238" font-size="16" text-anchor="middle" font-weight="600">trigger cut 192.8</text>
+<!-- limit -->
+<line class="orgS" x1="660" y1="150" x2="660" y2="214" stroke-width="2" stroke-dasharray="5 4"/>
+<text class="org" x="652" y="238" font-size="16" text-anchor="end" font-weight="600">14-bit limit 655.36</text>
+<!-- float point off scale -->
+<circle class="t" cx="745" cy="200" r="9"/>
+<text class="t" x="745" y="238" font-size="16" text-anchor="middle" font-weight="600">93,779</text>
+<text class="m" x="745" y="262" font-size="16" text-anchor="middle">float score</text>
+<!-- wrap arc -->
+<path class="orgS" d="M745 186 C 700 70, 160 70, 110 182" fill="none" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path class="org" d="M103 186 l-2 -17 l15 8 z"/>
+<text class="org" x="430" y="92" font-size="17" text-anchor="middle" font-weight="600">overflows and wraps around</text>
+<!-- wrapped point -->
+<circle class="org" cx="103" cy="200" r="9"/>
+<text class="org" x="103" y="238" font-size="16" text-anchor="middle" font-weight="600">66.3</text>
+<text class="org" x="103" y="262" font-size="16" text-anchor="middle">rejected</text>
+<!-- cards -->
+<rect class="card" x="32" y="300" width="360" height="140" rx="12"/>
+<text class="m" x="56" y="334" font-size="18">Background rate (PD control)</text>
+<text class="t mono" x="56" y="382" font-size="34" font-weight="600">82.32 kHz</text>
+<text class="m" x="56" y="416" font-size="18">float: 81.80 kHz · looks normal</text>
+<rect class="orgF" x="408" y="300" width="360" height="140" rx="12"/>
+<text class="m" x="432" y="334" font-size="18">TT signal efficiency (PD control)</text>
+<text class="org mono" x="432" y="382" font-size="34" font-weight="600">−11.919 pp</text>
+<text class="m" x="432" y="416" font-size="18">lost with no rate alarm</text>
+</svg>

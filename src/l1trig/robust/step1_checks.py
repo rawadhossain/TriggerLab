@@ -69,7 +69,7 @@ def check_b(cfg):
 def check_c(cfg, fscores):
     q = cfg["threshold_percentile"]
     rcfg = yaml.safe_load(open(cfg["replay_config"]))
-    # Match on file name: seed_replay.csv stores the weights paths from before the stage rename (docs/NAMING.md).
+    # Match on file name: seed_replay.csv stores the weights paths from before the results folders were renamed.
     seed_rows = {(Path(r["weights"]).name, r["menu"]): r for r in csv.DictReader(open(cfg["adaptive_replay_seed_replay"]))}
     out = {"refs": [ref("src/l1trig/control/replay.py", 53, "cut = cut + kp * err + kd * (err - pre)"),
                     ref("src/l1trig/control/replay.py", 134, 'own = float(np.percentile(bkg[slice(*cfg["calib_window"])]'),

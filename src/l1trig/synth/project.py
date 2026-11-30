@@ -77,7 +77,7 @@ def write_project(cfg, point, clock, out, with_trigger, tree=False):
     if not with_trigger:
         return
 
-    # score input/xhat types equal the network input/output types (as in Phases 1B-4)
+    # score input/xhat types equal the network input/output types, as in the earlier fixed-point stages
     assert parse_fixed(score["input_t"]) == parse_fixed(net["x"]["result"]), point
     assert parse_fixed(score["xhat_t"]) == parse_fixed(net["relu_1"]["result"]), point
     fw = out / "firmware"

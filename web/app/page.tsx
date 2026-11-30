@@ -164,6 +164,31 @@ function CmsBox() {
             mine runs the full encoder and decoder and scores the reconstruction error. My latency figures are synthesis estimates for a different
             FPGA without input or output paths.
           </p>
+          <details className="details">
+            <summary>CMS reports / I checked</summary>
+            <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0" role="region" aria-label="What CMS reports and what this study checks" tabIndex={0}>
+              <table className="w-full min-w-[560px] border-collapse text-[14px] leading-5">
+                <thead>
+                  <tr className="border-b border-rule">
+                    <th scope="col" className="w-1/2 pr-4 pb-3 text-left align-bottom text-[13px] leading-[18px] font-normal">
+                      CMS reports
+                    </th>
+                    <th scope="col" className="pb-3 text-left align-bottom text-[13px] leading-[18px] font-normal">
+                      I checked
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {CMS_ROWS.map(([cms, mine], i) => (
+                    <tr key={i} className="border-b border-rule align-top last:border-b-0">
+                      <td className="py-2 pr-4">{cms}</td>
+                      <td className="py-2">{mine}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
           <ol className="flex flex-col gap-1 text-[13px] leading-5">
             <li>
               [1] S. Giorgetti for CMS, AXOL1TL talk, Fast Machine Learning for Science 2025,{" "}
@@ -173,12 +198,54 @@ function CmsBox() {
               [2] A. Gandrakota for the CMS Collaboration, &ldquo;Real-time Anomaly Detection at the L1 Trigger of CMS Experiment&rdquo;,{" "}
               <a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a> (CMS CR-2024/328)
             </li>
+            <li>
+              [3] CMS Collaboration, &ldquo;Unsupervised anomaly detection for real-time data acquisition in the CMS experiment at the Large Hadron
+              Collider&rdquo;,{" "}
+              <a href="https://cms-results.web.cern.ch/cms-results/public-results/preliminary-results/MLG-25-001/index.html">CMS-PAS-MLG-25-001</a>{" "}
+              (2026)
+            </li>
+            <li>
+              [4] T. A. Vami for the CMS Collaboration, &ldquo;Model-independent searches and anomaly detection at the CMS experiment&rdquo;,{" "}
+              <a href="https://arxiv.org/abs/2609.31739">arXiv:2609.31739</a>
+            </li>
           </ol>
         </div>
       </details>
     </aside>
   );
 }
+
+const CMS_ROWS: [ReactNode, ReactNode][] = [
+  [
+    <>AXOL1TL and CICADA run at five thresholds, from very tight to very loose, which the note calls &ldquo;rate-controlled working points&rdquo; [3].</>,
+    <>
+      A 14-bit wrapping score sum keeps the background rate normal (<Num k="wrap14_pd_rate_mean_khz" /> kHz against <Num k="float_pd_rate_mean_khz" />{" "}
+      kHz for float) while signal efficiency drops by <Num k="wrap14_pd_loss_tt_pp" /> points under the controller.
+    </>,
+  ],
+  [
+    "CMS emulates the firmware scores in software and compares the two [3].",
+    <>
+      Python, ROOT C++, CUDA, CPU and HLS C-simulation agree with no mismatches at every link of the chain, and RTL co-simulation agrees on{" "}
+      <Num k="cosim_vectors" /> selected vectors.
+    </>,
+  ],
+  [
+    "The trained models are turned into FPGA firmware with hls4ml [3].",
+    "A wrapping sum fails silently when it overflows. The bounded-accumulator design is sized from a worst-case bound and matches the calibrated design on every collision.",
+  ],
+  [
+    "Both models are trained on zero-bias data, and changing detector conditions call for periodic retraining [3, 4].",
+    <>
+      Ten models that differ only in training seed; the calibrated recipe matches float within its margin in <Num k="p7_dpcal_passing" /> of{" "}
+      <Num k="p7_models" />.
+    </>,
+  ],
+  [
+    "AXOL1TL runs in the Global Trigger; the Run 3 Global Trigger test crate uses Xilinx Virtex-7 FPGAs [2].",
+    "Synthesis and place-and-route estimates on an AMD xcku5p (Kintex UltraScale+), out of context, with nothing run on a physical FPGA.",
+  ],
+];
 
 const LIMITS_SHOWN: { t: string; d: ReactNode }[] = [
   { t: "Nothing ran on hardware", d: "The hardware numbers are HLS, Vivado synthesis and place-and-route estimates, and RTL co-simulation." },
@@ -198,8 +265,8 @@ const LIMITS_SHOWN: { t: string; d: ReactNode }[] = [
 const LIMITS_MORE: ReactNode[] = [
   "Chip inputs and outputs are unconstrained, and the maximum clock is computed from the timing margin at one clock period.",
   <>
-    CMS deploys its anomaly-detection trigger networks on Xilinx Virtex-7 FPGAs (<a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a>, section
-    2.2), a different family from the xcku5p used here.
+    CMS runs its anomaly-detection networks in the Run 3 Global Trigger test crate on Xilinx Virtex-7 FPGAs (
+    <a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a>, abstract and section 2.2).
   </>,
   "The stages before the ten-model study sized integer bits on the evaluation collisions, signal included; the ten-model study showed that sizing on training background gives the same decisions.",
   "The ten models share the data split and the training pipeline, so the result is scoped to this recipe, this architecture and these ten training runs.",

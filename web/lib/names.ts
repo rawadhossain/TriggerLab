@@ -1,4 +1,4 @@
-// Plain names for internal identifiers, as in docs/NAMING.md. Prose and tables show the plain name;
+// Plain names for internal identifiers. Prose and tables show the plain name;
 // the identifier appears only as a small secondary label (components/Named.tsx).
 
 export const DESIGN_NAMES: Record<string, string> = {
@@ -53,7 +53,7 @@ export function designName(id: string): string {
   return n;
 }
 
-/** Plain label for one sweep config id, from docs/NAMING.md's per-axis rules. */
+/** Plain label for one sweep config id, built from per-axis rules. */
 export function sweepLabel(c: { axis: string; name: string; x: number | null }): string {
   const { axis, name, x } = c;
   if (axis === "base") return "Wide control: ap_fixed<32,16> everywhere";

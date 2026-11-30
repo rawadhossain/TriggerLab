@@ -6,6 +6,14 @@ build-backend = "setuptools.build_meta"
 name = "l1trig"
 version = "0.0.1"
 requires-python = ">=3.11"
+description = "Float versus FPGA fixed-point study of an autoencoder anomaly trigger on CMS open data"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Rawad Hossain" }]
+
+[project.urls]
+Homepage = "https://trigger-lab.vercel.app"
+Repository = "https://github.com/rawadhossain/TriggerLab"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: TriggerLab
+type: software
+authors:
+  - given-names: Rawad
+    family-names: Hossain
+repository-code: "https://github.com/rawadhossain/TriggerLab"
+url: "https://trigger-lab.vercel.app"
+license: Apache-2.0
+abstract: >-
+  At the LHC, the Level-1 trigger runs on FPGAs with fixed-point arithmetic and
+  must decide in nanoseconds which collisions to keep. TriggerLab asks what
+  happens when a CMS-style autoencoder anomaly trigger moves from 32-bit float
+  to ap_fixed hardware, from training on CMS open data down to Vivado
+  place-and-route and RTL co-simulation on an xcku5p FPGA.

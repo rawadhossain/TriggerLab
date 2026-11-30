@@ -19,7 +19,7 @@
   -> RTL co-simulation agree with 0 mismatches at every step (Section 3.7). The steps up to HLS
   C-simulation cover all events; RTL co-simulation covers 2,000 selected vectors per run
   (top-score background, saturated-jet and random events).
-- **Robustness over 10 models (the robustness study, formerly Phase 7).** The training-sized recipe DP_cal is equivalent to float
+- **Robustness over 10 models.** The training-sized recipe DP_cal is equivalent to float
   within calibration uncertainty in 7 of 10 models; the pre-registered H1 (all 10) is not
   supported (seed2 fails 6 of 7 metrics; seed3 and seed8 fail matched AA narrowly). Training-sized
   (DP_cal) and oracle-sized (DP_main_oracle) types make identical decisions at every threshold
@@ -48,17 +48,17 @@ derived L1 jet samples, Zenodo 10.5281/zenodo.17399948.
 
 ## 2. Method
 
-- **The float model (formerly Phase 1A).** Retrain the upstream float autoencoder (25 inputs: 8 jets x (eta, phi, pT) +
+- **The float model.** Retrain the upstream float autoencoder (25 inputs: 8 jets x (eta, phi, pT) +
   NPV; 25 -> 2 -> 25, ReLU; score = per-event MSE) in PyTorch and validate it against
   upstream's precomputed scores.
-- **The precision study (formerly Phase 1B).** Convert it with hls4ml (post-training quantisation), sweep fractional bits per
+- **The precision study.** Convert it with hls4ml (post-training quantisation), sweep fractional bits per
   tensor group (46 configs), score in a C++ ap_fixed score stage, and pick design points.
-- **The adaptive replay (formerly Phase 2).** Replay upstream's real-data constant menu and PD controller (74 chunks of 20,000
+- **The adaptive replay.** Replay upstream's real-data constant menu and PD controller (74 chunks of 20,000
   events) with float and fixed-point scores.
-- **The C++ engine (formerly Phase 3).** Stream the inputs as a ROOT RNTuple and run network + score + menus in a C++
+- **The C++ engine.** Stream the inputs as a ROOT RNTuple and run network + score + menus in a C++
   RDataFrame engine compiled with the hls4ml firmware.
-- **The integer emulation (formerly Phase 4).** Emulate ap_fixed with plain int64 arithmetic (CUDA kernel and CPU build).
-- **The hardware flow (formerly Phase 5).** Put network and score stage into one HLS top (`trigger_top`), add a bit-exact
+- **The integer emulation.** Emulate ap_fixed with plain int64 arithmetic (CUDA kernel and CPU build).
+- **The hardware flow.** Put network and score stage into one HLS top (`trigger_top`), add a bit-exact
   tree score stage, C-synthesise every design point, and run Vivado out-of-context synthesis,
   place-and-route and RTL co-simulation on xcku5p-ffvb676-2-e.
 
@@ -68,7 +68,7 @@ cut and at the matched cut. The adaptive replay and the C++ engine use upstream'
 score >= cut. The integer emulation only computes scores. The hardware flow's trigger_top outputs the SSE and implements
 no comparison.
 
-Integer bits. In every fixed-point stage before the robustness study (formerly Phases 1B-6) the integer bits of every tensor were profiled on the evaluation
+Integer bits. In every fixed-point stage before the robustness study the integer bits of every tensor were profiled on the evaluation
 events, signal samples included (src/l1trig/ae/ranges.py:68-77): those results use
 oracle-sized integer bits. The robustness study tested a recipe sized on the training background only
 (DP_cal); it gives the same decisions as the oracle sizing in all 10 models at every threshold
@@ -409,7 +409,7 @@ and passes.
   against 24 for DP_cal, Section 3.8).
 - RL / GFPO controllers (Ding et al.) driven by fixed-point scores.
 - Quantisation-aware training (QAT) for narrower types.
-- Synthesis on a Virtex UltraScale+ part as used by CMS, with I/O-constrained implementation.
+- Synthesis on a larger Virtex UltraScale+ part, with I/O-constrained implementation.
 
 ## Where each number comes from
 

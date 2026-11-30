@@ -1,14 +1,31 @@
 # TriggerLab
 
-At the LHC, the Level-1 trigger runs on FPGAs with fixed-point arithmetic and must decide in nanoseconds which collisions to keep. TriggerLab asks what happens when a CMS-style autoencoder anomaly trigger moves from 32-bit float to `ap_fixed` hardware, from training on CMS open data down to Vivado place-and-route and RTL co-simulation on an `xcku5p` FPGA.
+At the LHC, the Level-1 trigger uses FPGAs to decide within nanoseconds which collisions to keep. TriggerLab studies how fixed-point arithmetic affects a CMS-inspired anomaly detection model, from training on CMS open data to hardware synthesis and RTL co-simulation on an `xcku5p` FPGA.
 
 <p align="center">
   <img src="docs/assets/hero-demo.gif" alt="TriggerLab dark-mode collision visualizer toggling between saturating and 14-bit wrapping accumulators" width="880" />
 </p>
 
+**Start here:** [Live site](https://trigger-lab.vercel.app) · [Report](docs/REPORT_v2.md) 
+
+I built **TriggerLab** to explore a simple question: **What happens when an FPGA-based anomaly trigger overflows?** Using CMS open data, I took a small autoencoder from floating-point arithmetic to FPGA-style fixed-point hardware and followed it through training, simulation and hardware implementation.
+
+**TriggerLab** is inspired by CMS trigger research, but it is an independent implementation. I designed the study and checked the results.
+
+## Relation to CMS work
+TriggerLab draws inspiration from CMS work on AXOL1TL and CICADA. CMS uses quantization-aware training and deploys only the encoder in its AXOL1TL trigger. This study instead uses post-training quantisation on the full network and explores numerical overflow in fixed-point hardware.
+
+The following CMS publications provide the background for this work:
+
+1. CMS Collaboration, "Unsupervised anomaly detection for real-time data acquisition in the CMS experiment at the Large Hadron Collider", [CMS-PAS-MLG-25-001](https://cms-results.web.cern.ch/cms-results/public-results/preliminary-results/MLG-25-001/index.html) (2026).
+2. T. A. Vami for the CMS Collaboration, "Model-independent searches and anomaly detection at the CMS experiment", [arXiv:2609.31739](https://arxiv.org/abs/2609.31739).
+3. A. Gandrakota for the CMS Collaboration, "Real-time Anomaly Detection at the L1 Trigger of CMS Experiment", [arXiv:2411.19506](https://arxiv.org/abs/2411.19506).
+
+CMS's Run 3 Global Trigger test crate uses Virtex-7 FPGAs. TriggerLab's hardware estimates target a Kintex UltraScale+ `xcku5p` and are based on synthesis and implementation results, not measurements from a physical FPGA.
+
 ## Why fixed point can fail silently
 
-A Level-1 anomaly trigger passes only about 0.25% of background collisions (`p99.75` cut at `192.823`), sitting deep in the tail of the score distribution. When an online proportional-derivative (PD) controller adjusts that threshold to hold a target background rate, you might expect any numerical bug in the FPGA arithmetic to show up immediately as a rate spike or drop.
+A Level-1 anomaly trigger passes only about 0.25% of background collisions (`p99.75` cut at `192.823`), so it sits deep in the tail of the score distribution. When an online proportional-derivative (PD) controller adjusts that threshold to hold a target background rate, you might expect any numerical bug in the FPGA arithmetic to show up immediately as a rate spike or drop.
 
 With a 14-bit wrapping sum-of-squared-errors accumulator (`SSE_wrap14`, ceiling `655.36`), the highest-scoring collisions wrap modulo `2^14` down to small numbers and get rejected. Under PD rate replay, `TT` signal efficiency drops by `11.919 pp`, while the background rate stays normal at a `82.32 kHz` mean (compared with `81.80 kHz` for float). Looking at trigger rates alone gives no sign that signal efficiency collapsed.
 
@@ -18,13 +35,13 @@ With a 14-bit wrapping sum-of-squared-errors accumulator (`SSE_wrap14`, ceiling 
 
 ## What works, and what breaks across seeds
 
-When intermediate types are sized properly and overflow saturates cleanly (`DP_main`), fixed point tracks float closely across `4,998,652` CMS 2016 Open Data collisions (`100.01 kHz` background rate at the float cut, `-0.043 / -0.009 pp` matched-rate `TT / AA` shift, `-0.028 / -0.005 pp` final PD replay shift). Reordering the 25-term saturating score chain into an adder tree keeps every score bit-identical while cutting latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) on `xcku5p-ffvb676-2-e`.
+When intermediate types are sized properly and overflow saturates cleanly (`DP_main`), fixed point tracks float closely across `4,998,652` CMS 2016 Open Data collisions (`100.01 kHz` background rate at the float cut, `-0.043 / -0.009 pp` matched-rate `TT / AA` shift). In the PD replay the final `TT / AA` efficiencies shift by `-0.028 / -0.005 pp`. Reordering the 25-term saturating score chain into an adder tree keeps every score bit-identical while cutting latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) on `xcku5p-ffvb676-2-e`.
 
 To see if one quantisation recipe holds across training runs, I fixed a TOST-style equivalence test before training five additional PyTorch seeds alongside the first five (`10` models total). Using training-background-sized integer bits (`DP_cal`), `7 of 10` models pass all seven physics and rate metrics within calibration uncertainty: `seed2` fails clearly on 6 of 7 metrics (`-0.248 pp` matched `TT`), and `seed3` and `seed8` miss matched `AA` by `0.004 pp` and `0.002 pp`. On the reference model, replacing saturating MAC accumulators with data-free worst-case bounded wrapping accumulators (`DP_cal_boundacc`) recovers the latency penalty of saturation (`24` down to `11` cycles, `55 ns`) with identical bits on every event.
 
 ## Pipeline and verification
 
-Every stage computes the same `25 -> 2 -> 25` autoencoder and SSE score across five implementations, checking each link against the others with zero mismatches.
+The same `25 -> 2 -> 25` autoencoder and SSE score run in five implementations, and each link of the chain is checked against the others with zero mismatches.
 
 <p align="center">
   <img src="docs/assets/diagram-architecture.png" alt="TriggerLab pipeline and zero-mismatch verification chain" width="940" />
@@ -40,7 +57,7 @@ Every stage computes the same `25 -> 2 -> 25` autoencoder and SSE score across f
 | PD replay cumulative shift (`dTT / dAA`) | `-0.028 / -0.005 pp` (`Kp = 15`) |
 | `SSE_wrap14` PD shift / mean bkg rate | `-11.919 pp` `TT` / `82.32 kHz` (`float`: `81.80 kHz`) |
 | `DP_main` tree hardware (`xcku5p`, `5 ns`, `II = 1`) | `10 cyc / 50 ns`, `4,454 LUT / 3,722 FF / 80 DSP`, `248.9 MHz` |
-| Exactness checks (Python, ROOT C++, CUDA/CPU, HLS C-sim) | `0` mismatches across `4,998,652` events (`2,000` vecs in RTL co-sim) |
+| Exactness checks (Python, ROOT C++, CUDA/CPU, HLS C-sim) | `0` mismatches: `3 x 1,662,241` events for ROOT C++ and CUDA/CPU, `4,998,652` per point for HLS C-sim (`2,000` vecs in RTL co-sim) |
 
 <details>
 <summary>Full physics comparison and Vivado synthesis/routing tables (7 hardware runs)</summary>
@@ -68,9 +85,11 @@ Hardware synthesis and routing (`xcku5p-ffvb676-2-e`, `II = 1`, out-of-context):
 
 </details>
 
-## Interactive website
+## Website
 
-The `web/` directory builds a static Next.js site where you can drag the anomaly threshold over the score distributions, inspect the 46-config precision heatmap, step through the 74-chunk PD replay, and examine all 70 checks across the ten retrained models.
+[Visit the TriggerLab website](https://trigger-lab.vercel.app)
+
+TriggerLab includes a website for exploring the results. You can adjust the anomaly threshold, explore the precision heatmap, step through the PD replay, and compare results across ten trained models.
 
 <table>
   <tr>
@@ -117,7 +136,7 @@ Open `http://localhost:3000` (or run `npm run build` for the static export in `w
 | `configs/` | YAML configs driving training, sweeps, replays, synthesis, and robustness checks |
 | `results/` | Committed JSON, CSV, schedule reports, and PNG/PDF plots |
 | `tests/` | Unit tests for data inventory, float/HLS/ROOT/CUDA parity, and replay |
-| `docs/` | Reports ([REPORT_v2.md](docs/REPORT_v2.md), [REPORT.md](docs/REPORT.md)), [SPEC.md](docs/SPEC.md), [DECISIONS.md](docs/DECISIONS.md), and [NAMING.md](docs/NAMING.md) |
+| `docs/` | Reports ([REPORT.md](docs/REPORT.md)), [robustness protocol](docs/PROTOCOL_robustness_study.md), [decision log](docs/DECISIONS.md) |
 | `web/` | Static Next.js + MDX interactive site |
 
 ## Reproducing the study
@@ -183,7 +202,7 @@ python -m l1trig.synth.report configs/hardware_flow.yaml && python -m l1trig.syn
 <details>
 <summary>Scope notes and claims boundary</summary>
 
-- Hardware results come from HLS C synthesis, Vivado out-of-context synthesis and implementation, and RTL co-simulation on `xcku5p-ffvb676-2-e`. Nothing ran on a physical FPGA, and `xcku5p` is a Kintex UltraScale+ part, while CMS deploys its anomaly-detection trigger networks on Xilinx Virtex-7 FPGAs ([arXiv:2411.19506](https://arxiv.org/abs/2411.19506), section 2.2).
+- Hardware results come from HLS C synthesis, Vivado out-of-context synthesis and implementation, and RTL co-simulation on `xcku5p-ffvb676-2-e`. Nothing ran on a physical FPGA, and `xcku5p` is a Kintex UltraScale+ part, while CMS runs its anomaly-detection networks in the Run 3 Global Trigger test crate on Xilinx Virtex-7 FPGAs ([arXiv:2411.19506](https://arxiv.org/abs/2411.19506), abstract and section 2.2).
 - `trigger_top` outputs the raw SSE score (`sse_t`); threshold comparison and the PD controller run in software only.
 - Post-route Fmax values (`1 / (period - WNS)`) are for register-to-register paths at a single constrained clock period (`5 ns` or `2.778 ns`) without I/O constraints.
 - HLS LUT estimates overstate Vivado post-synthesis LUTs by `2.5-3.3x` for the `DP_*` runs (`~1.0x` for `wide`); quote the Vivado numbers.

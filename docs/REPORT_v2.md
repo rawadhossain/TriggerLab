@@ -12,9 +12,9 @@ This report tracks what happens when that trigger moves from 32-bit float into `
 
 Paired against float on the reference model, `DP_main` keeps the background rate at the float cut (`192.823`) at `100.01 kHz`, matching float. Matched-rate signal changes are `-0.043 pp` (TT) and `-0.009 pp` (AA). Under the PD controller, final cumulative differences are `-0.028 pp` (TT) and `-0.005 pp` (AA), and `28` of `4,156` selected background events flip at the float cut.
 
-Wrapping accumulators fail silently. A 14-bit wrapping SSE accumulator (`SSE_wrap14`, score ceiling `655.36`) wraps high-score events down to low values. Under PD rate control, TT efficiency drops by `11.919 pp` while the mean background rate stays at `82.32 kHz` (against `81.80 kHz` in float), hiding the failure from rate monitors.
+Wrapping accumulators fail silently. A 14-bit wrapping SSE accumulator (`SSE_wrap14`, score ceiling `655.36`) wraps high-score events down to low values. Under PD rate control, TT efficiency drops by `11.919 pp` while the mean background rate stays at `82.32 kHz` (against `81.80 kHz` in float), so rate monitors do not see the failure.
 
-Rewriting the 25-term saturating SSE chain as a bit-exact tree cuts `DP_main` latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) with identical bits on all `4,998,652` events. Across software and hardware verification, Python, the ROOT C++ `RDataFrame` engine, CPU/CUDA `int64` emulation, and HLS C-simulation match across all `4,998,652` events (`3 x 1,662,241`), and RTL co-simulation matches C-simulation on `2,000` selected vectors per tested run.
+Rewriting the 25-term saturating SSE chain as a bit-exact tree cuts `DP_main` latency at `5 ns` (`II = 1`) from `21` cycles (`105 ns`) to `10` cycles (`50 ns`) with identical bits on all `4,998,652` events. Python, the ROOT C++ `RDataFrame` engine and CPU/CUDA `int64` emulation match on `3 x 1,662,241` streamed events, HLS C-simulation matches on all `4,998,652` events, and RTL co-simulation matches C-simulation on `2,000` selected vectors per tested run.
 
 Across 10 retrained models, the training-sized recipe `DP_cal` passes equivalence within calibration uncertainty in `7` of `10` models, so the pre-registered hypothesis `H1` (all 10 pass all 7 metrics) is not supported: `seed2` fails 6 of 7 metrics (`-0.248 pp` matched TT), and `seed3` and `seed8` miss matched AA by `0.004 pp` and `0.002 pp`. On the reference model, replacing saturating network accumulators with data-free worst-case bounded wrapping accumulators (`DP_cal_boundacc`) cuts `DP_cal` from `24` cycles (`120 ns`) to `11` cycles (`55 ns`) while producing bit-identical scores across all `4,998,652` events.
 
@@ -44,11 +44,11 @@ Earlier stages (`DP_main`, `DP_main_TRN`, `wide`) sized integer bits by profilin
 
 ## 2. Float baseline and bit-width sweep
 
-On the reference float model, the `p99.75` background cut is `192.823`, and background scores correlate with upstream's precomputed scores at Spearman `0.950`. Across five training seeds on the same split, NPV-matched pass rates span `41.93%` to `84.89%` for `TT` and `6.48%` to `13.90%` for `AA`, showing substantial sensitivity to training initialization even before quantisation.
+On the reference float model, the `p99.75` background cut is `192.823`, and background scores correlate with upstream's precomputed scores at Spearman `0.950`. Across five training seeds on the same split, NPV-matched pass rates span `41.93%` to `84.89%` for `TT` and `6.48%` to `13.90%` for `AA`, so the training seed alone moves signal efficiency a lot before any quantisation.
 
 ![Float score distributions](../results/float_model/score_distributions.png)
 
-Sweeping 46 `hls4ml` configurations shows where precision matters most. With `ap_fixed<32,16>` everywhere (`wide`), the fixed-point trigger matches float almost identically: `1 / 11 / 3` decision flips (`bkg / TT / AA`) and `99.99 kHz` rate at the float cut.
+Sweeping 46 `hls4ml` configurations shows where precision matters most. With `ap_fixed<32,16>` everywhere (`wide`), the fixed-point trigger matches float almost exactly: `1 / 11 / 3` decision flips (`bkg / TT / AA`) and `99.99 kHz` rate at the float cut.
 
 Weights are the tightest bottleneck. Dropping weight fractional bits alone to 4 (`A_wF4`) causes `1,535 / 79,231 / 17,797` flips, whereas dropping activations alone to 4 fractional bits causes `19 / 1,564 / 281` flips. For the score stage, overflow mode matters more than accumulator width: a saturating SSE accumulator gives identical decisions (`2 / 216 / 39` flips) anywhere from 13 to 32 integer bits, while a wrapping accumulator silently drops high-score signals.
 
@@ -116,7 +116,7 @@ That tree score stage cuts `DP_main` latency from `21` cycles (`105 ns`) to `10`
 | `DP_main` @ `2.778 ns` sequential | `40 cyc / 111 ns` | `4,571 / 6,549 / 80` | `0.357 ns / 413.1 MHz` |
 | `DP_main` @ `2.778 ns` tree | `19 cyc / 52.8 ns` | `4,388 / 5,854 / 80` | `0.188 ns / 386.1 MHz` |
 
-Note that HLS LUT estimates overstate Vivado post-synthesis LUTs by `2.5-3.3x` on the `DP_*` designs (about `1.0x` on `wide`); all resource numbers above are from Vivado. Co-simulation confirmed cycle counts (`21 / 10 / 18 / 20` cycles at `II = 1`) on all four runs.
+HLS LUT estimates overstate Vivado post-synthesis LUTs by `2.5-3.3x` on the `DP_*` designs (about `1.0x` on `wide`); all resource numbers above are from Vivado. Co-simulation confirmed cycle counts (`21 / 10 / 18 / 20` cycles at `II = 1`) on all four runs.
 
 ![Hardware resources and latency](../results/hardware_flow/resources_latency.png)
 
@@ -154,7 +154,7 @@ Widening one tensor group at a time on `seed2` (`DP_cal` base: `54` bkg flips, m
 
 ## 7. Bounded accumulators for the reference model
 
-Synthesising `DP_cal` on the reference model (`tree`, `5 ns`) jumps total latency to `24` cycles (`120 ns`) and network LUTs to `4,361` (vs `10` cycles / `50 ns` and `2,080` network LUTs for `DP_main`). Because `DP_cal` has narrower or equal bit widths compared to `DP_main`, the culprit is `AP_SAT` inside every step of `hls4ml`'s `dense_latency` accumulator chain: the HLS verbose schedule confirms a serial 26-add dependency chain with saturation selects between every addition (`pipeline depth = 14`), preventing tree reassociation.
+Synthesising `DP_cal` on the reference model (`tree`, `5 ns`) jumps total latency to `24` cycles (`120 ns`) and network LUTs to `4,361` (vs `10` cycles / `50 ns` and `2,080` network LUTs for `DP_main`). Because `DP_cal` has narrower or equal bit widths compared to `DP_main`, the cause is `AP_SAT` inside every step of `hls4ml`'s `dense_latency` accumulator chain: the HLS verbose schedule confirms a serial 26-add dependency chain with saturation selects between every addition (`pipeline depth = 14`), preventing tree reassociation.
 
 Instead of saturating mid-sum, we computed data-free worst-case bounds from the quantised weights and input type limits (`B = max_j (sum |w| * Xmax + |b| + (n_in + 1) * LSB/2)`): `22,005.7` for encoder (`ap_fixed<18,16>`) and `3,939.5` for decoder (`ap_fixed<15,13>`), using `AP_WRAP` on the accumulator while keeping `AP_SAT` on inputs and layer-result casts (`DP_cal_boundacc`).
 
@@ -173,12 +173,12 @@ An instrumented `int64` emulation across all `4,998,652` events recorded `0` sat
 - The 10 robustness models vary only by PyTorch random seed on the same data split, and `sigma_cal` is treated as a fixed margin from data.
 - PD resampling preserves chunk order and run conditions.
 - `DP_cal` and `DP_cal_boundacc` hardware runs cover the reference model only; other seeds have different integer widths.
-- Synthesis and Vivado timing target `xcku5p-ffvb676-2-e` out-of-context (no I/O constraints, no physical FPGA run); CMS deploys its anomaly-detection trigger networks on Xilinx Virtex-7 FPGAs (arXiv:2411.19506, section 2.2).
+- Synthesis and Vivado timing target `xcku5p-ffvb676-2-e` out-of-context (no I/O constraints, no physical FPGA run); CMS runs its anomaly-detection networks in the Run 3 Global Trigger test crate on Xilinx Virtex-7 FPGAs (arXiv:2411.19506, abstract and section 2.2).
 - Future work: test a scale-aware weight precision rule on held-out seeds `10..14`, separate score scale from latent usage, build `DP_cal_boundacc` across the remaining 9 models, and evaluate fixed-point RL controllers on a Virtex UltraScale+ target.
 
 ## Source index
 
-Every number in this write-up traces directly to the committed result artifacts listed in [docs/REPORT.md](REPORT.md#where-each-number-comes-from):
+Every number in this write-up comes from the committed result files listed in [docs/REPORT.md](REPORT.md#where-each-number-comes-from):
 
 - Float model & validation: `results/float_model/` (`validation.json`, `seed_spread_realdata.json`, `ranges.json`)
 - Precision sweep & design points: `results/precision_study/` (`sweep.csv`, `design_points.csv`, `design_points_types.json`)

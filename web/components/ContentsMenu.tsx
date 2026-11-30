@@ -1,28 +1,15 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { TocItem } from "./Toc";
+import { useActiveSection, type TocItem } from "./Toc";
 
 /** Contents as a header menu below 1680 px, where the margin list does not fit. */
 export function ContentsMenu({ items, pages = [], current }: { items: TocItem[]; pages?: { href: string; label: string }[]; current?: string }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const active = useActiveSection(items);
   const id = useId();
   const btn = useRef<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const els = items.map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[];
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (vis[0]) setActive(vis[0].target.id);
-      },
-      { rootMargin: "-20% 0px -70% 0px" },
-    );
-    els.forEach((e) => obs.observe(e));
-    return () => obs.disconnect();
-  }, [items]);
 
   useEffect(() => {
     if (!open) return;
@@ -75,7 +62,7 @@ export function ContentsMenu({ items, pages = [], current }: { items: TocItem[];
                       href={`#${i.id}`}
                       onClick={() => setOpen(false)}
                       aria-current={active === i.id ? "location" : undefined}
-                      className={`flex min-h-11 items-center rounded-xl px-3 text-[14px] no-underline transition-colors duration-150 md:min-h-9 ${
+                      className={`flex min-h-11 items-center rounded-xl px-3 py-2 text-[14px] leading-5 no-underline transition-colors duration-150 md:min-h-9 ${
                         active === i.id ? "bg-[var(--band)] text-fixed" : "text-text-2 hover:bg-[var(--band)] hover:text-text"
                       }`}
                     >
@@ -93,7 +80,7 @@ export function ContentsMenu({ items, pages = [], current }: { items: TocItem[];
                       <a
                         href={p.href}
                         aria-current={current === p.href ? "page" : undefined}
-                        className={`flex min-h-11 items-center rounded-xl px-3 text-[14px] no-underline transition-colors duration-150 ${
+                        className={`flex min-h-11 items-center rounded-xl px-3 py-2 text-[14px] leading-5 no-underline transition-colors duration-150 ${
                           current === p.href ? "text-fixed" : "text-text-2 hover:bg-[var(--band)] hover:text-text"
                         }`}
                       >

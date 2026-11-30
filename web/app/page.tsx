@@ -43,7 +43,7 @@ function Hero() {
           <h1 className="h1">An LHC anomaly trigger in fixed point</h1>
           <p className="dek mt-3">What holds, and what fails without warning.</p>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[28px] text-text-2 md:text-[18px] md:leading-[30px]">
-            I moved a neural-network trigger built on CMS open data into FPGA fixed-point arithmetic and checked every bit.
+            A study of a compact, CMS-inspired anomaly trigger, exploring where floating-point and FPGA-style fixed-point implementations agree and where they diverge.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href="#findings" className={btnPrimary}>
@@ -388,15 +388,6 @@ export default function Page() {
           </ul>
         </details>
 
-        <h3 id="about">About</h3>
-        <p>
-          Rawad Hossain. Third-year Computer Science and Engineering student at the Islamic University of Technology, Dhaka. I contributed to
-          Kubernetes SIG projects as an LFX mentee, and I built TriggerLab to learn how ML runs inside real-time hardware.
-        </p>
-        <p>
-          <a href="https://github.com/rawadhossain">GitHub</a> · <a href="https://linkedin.com/in/rawadhossain">LinkedIn</a> ·{" "}
-          <a href="mailto:rawad.hossain00@gmail.com">rawad.hossain00@gmail.com</a>
-        </p>
       </Chapter>
     </SiteShell>
   );

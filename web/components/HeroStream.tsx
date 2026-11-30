@@ -236,7 +236,7 @@ export function HeroStream() {
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-pressed={!playing}
-            className="min-h-11 rounded-xl border border-rule px-3 text-[13px] text-text-2 transition-[border-color,color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--rule-strong)] hover:text-text active:translate-y-0 active:scale-[0.98] active:bg-[var(--band)] md:min-h-9"
+            className="min-h-11 w-16 rounded-xl border border-rule text-[13px] text-text-2 transition-[border-color,color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--rule-strong)] hover:text-text active:translate-y-0 active:scale-[0.98] active:bg-[var(--band)] md:min-h-9"
           >
             {playing ? "Pause" : "Play"}
           </button>
@@ -246,8 +246,7 @@ export function HeroStream() {
         </span>
       </div>
       <figcaption className="mt-2 text-[13px] leading-5 text-muted">
-        Illustration. Scores are sampled from the measured distributions; signal (blue rings) is shown far more often than in real data, and the
-        wrapped positions are approximate.{wrap ? " The three orange circles are real collisions at their wrapped scores." : ""}
+        A saturating score stops at the top of its range. With wrapping, a score that exceeds the limit can end up much lower than its original value, even falling below the trigger threshold.
       </figcaption>
     </figure>
   );

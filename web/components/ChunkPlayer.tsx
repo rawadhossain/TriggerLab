@@ -80,10 +80,10 @@ export function ChunkPlayer({ step }: { step?: number }) {
             {playing ? "Pause" : "Play"}
           </button>
         )}
-        <button type="button" className={btn} onClick={() => nudge(-1)} aria-label="Previous chunk">
+        <button type="button" className={`${btn} min-w-11 justify-center md:min-w-9`} onClick={() => nudge(-1)} aria-label="Previous chunk">
           ←
         </button>
-        <button type="button" className={btn} onClick={() => nudge(1)} aria-label="Next chunk">
+        <button type="button" className={`${btn} min-w-11 justify-center md:min-w-9`} onClick={() => nudge(1)} aria-label="Next chunk">
           →
         </button>
         <label className="flex min-w-[160px] flex-1 items-center gap-3">

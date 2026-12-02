@@ -77,65 +77,24 @@ Each check compares bit-for-bit with `0` mismatches:
 
 The CPU/CUDA path is integer emulation, not FPGA hardware. Hardware cost comes from Vivado synthesis and place and route on `xcku5p`. Nothing ran on a physical FPGA.
 
-## Key numbers at a glance
-
-| Comparison (`DP_main` vs float, reference model) | Result |
-|---|---|
-| Background rate at float cut (`192.823`) | `100.01 kHz` (`float`: `100.01 kHz`) |
-| Decision flips at float cut (`bkg / TT / AA`) | `28 / 1,526 / 255` (`28` of `4,156` bkg) |
-| Matched-rate efficiency shift (`dTT / dAA`) | `-0.043 / -0.009 pp` |
-| PD replay cumulative shift (`dTT / dAA`) | `-0.028 / -0.005 pp` (`Kp = 15`) |
-| `SSE_wrap14` PD shift / mean bkg rate | `-11.919 pp` `TT` / `82.32 kHz` (`float`: `81.80 kHz`) |
-| `DP_main` tree hardware (`xcku5p`, `5 ns`, `II = 1`) | `10 cyc / 50 ns`, `4,454 LUT / 3,722 FF / 80 DSP`, `248.9 MHz` |
-| Exactness checks (Python, ROOT C++, CUDA/CPU, HLS C-sim) | `0` mismatches: `3 x 1,662,241` events for ROOT C++ and CUDA/CPU, `4,998,652` per point for HLS C-sim (`2,000` vecs in RTL co-sim) |
-
-<details>
-<summary>Full physics comparison and Vivado synthesis/routing tables (7 hardware runs)</summary>
-
-Physics parity (real-data stream, float cut `192.823`):
-
-| Design | Bkg rate at float cut | Flips (bkg / TT / AA) | Matched-rate dTT / dAA | PD replay cum. TT / AA | PD delta vs float |
-|---|---:|---:|---:|---:|---:|
-| `float` | `100.01 kHz` | - | - | `83.836% / 12.541%` | - |
-| `DP_main` (RND) | `100.01 kHz` | `28 / 1,526 / 255` | `-0.043 / -0.009 pp` | `83.808% / 12.536%` | `-0.028 / -0.005 pp` |
-| `DP_main_TRN` (TRN) | `101.14 kHz` | `117 / 8,301 / 1,416` | `-0.313 / -0.072 pp` | `83.582% / 12.491%` | `-0.254 / -0.050 pp` |
-| `wide` (`<32,16>`) | `99.99 kHz` | `1 / 11 / 3` | `-0.000 / +0.000 pp` | not replayed | not replayed |
-
-Hardware synthesis and routing (`xcku5p-ffvb676-2-e`, `II = 1`, out-of-context):
-
-| Run | Clock | Latency (cycles / ns) | Post-synth LUT / FF / DSP | Post-route WNS / Fmax |
-|---|---:|---:|---:|---:|
-| `DP_main` sequential | `5.0 ns` | `21 / 105 ns` | `4,816 / 4,220 / 80` | `0.599 ns / 227.2 MHz` |
-| `DP_main` tree | `5.0 ns` | `10 / 50 ns` | `4,454 / 3,722 / 80` | `0.982 ns / 248.9 MHz` |
-| `DP_main` sequential | `2.778 ns` | `40 / 111 ns` | `4,571 / 6,549 / 80` | `0.357 ns / 413.1 MHz` |
-| `DP_main` tree | `2.778 ns` | `19 / 52.8 ns` | `4,388 / 5,854 / 80` | `0.188 ns / 386.1 MHz` |
-| `DP_cal` (ref, tree) | `5.0 ns` | `24 / 120 ns` | `7,013 / 5,631 / 80` | `1.254 ns / 267.0 MHz` |
-| `DP_cal_boundacc` (ref, tree) | `5.0 ns` | `11 / 55 ns` | `4,643 / 3,565 / 80` | `0.757 ns / 235.7 MHz` |
-| `wide` (sequential) | `5.0 ns` | `15 / 75 ns` | `22,769 / 7,687 / 102` | `0.446 ns / 219.6 MHz` |
-
-</details>
-
 ## Website
-
-[Visit the TriggerLab website](https://trigger-lab.vercel.app)
-
-TriggerLab includes a website for exploring the results. You can adjust the anomaly threshold, explore the precision heatmap, step through the PD replay, and compare results across ten trained models.
+TriggerLab includes a [website](https://trigger-lab.vercel.app) for exploring the results. You can adjust the anomaly threshold, explore the precision heatmap, step through the PD replay, and compare results across ten trained models.
 
 <table>
   <tr>
     <td width="50%">
       <img src="docs/assets/web-hero.png" alt="TriggerLab website landing page in dark mode" />
-      <br /><sub>Landing page and live collision-score stream (dark mode)</sub>
+      <br />
     </td>
     <td width="50%">
       <img src="docs/assets/web-precision-dark.png" alt="Precision sweep dark theme" />
-      <br /><sub>Interactive precision sweep heatmap (dark mode)</sub>
+      <br />
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
       <img src="docs/assets/web-forest.png" alt="Ten-model robustness forest plot in dark mode" width="760" />
-      <br /><sub>Ten-model paired equivalence forest plot and controls (dark mode)</sub>
+      <br />
     </td>
   </tr>
 </table>
@@ -143,8 +102,6 @@ TriggerLab includes a website for exploring the results. You can adjust the anom
 ```bash
 cd web && npm install && npm run dev
 ```
-
-Open `http://localhost:3000` (or run `npm run build` for the static export in `web/out/`). See [web/README.md](web/README.md) for screenshot and data export scripts.
 
 ## Stack and target hardware
 
@@ -166,7 +123,7 @@ Open `http://localhost:3000` (or run `npm run build` for the static export in `w
 | `configs/` | YAML configs driving training, sweeps, replays, synthesis, and robustness checks |
 | `results/` | Committed JSON, CSV, schedule reports, and PNG/PDF plots |
 | `tests/` | Unit tests for data inventory, float/HLS/ROOT/CUDA parity, and replay |
-| `docs/` | Reports ([REPORT.md](docs/REPORT.md)), [robustness protocol](docs/PROTOCOL_robustness_study.md), [decision log](docs/DECISIONS.md) |
+| `docs/` | [REPORT](docs/REPORT.md), [robustness protocol](docs/PROTOCOL_robustness_study.md), [decision log](docs/DECISIONS.md) |
 | `web/` | Static Next.js + MDX interactive site |
 
 ## Reproducing the study

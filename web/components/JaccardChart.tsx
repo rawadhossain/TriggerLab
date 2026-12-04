@@ -26,7 +26,7 @@ function Chart({ w, active, onSelect }: { w: number; active: string; onSelect: (
         </g>
       ))}
       <text x={w - 12} y={top + rows.length * rowH + 32} textAnchor="end" className="fill-muted font-mono text-[12px]">
-        Jaccard index, selected background events
+        Jaccard index, kept background collisions
       </text>
       {rows.map((r, i) => {
         const cy = top + i * rowH + rowH / 2;
@@ -61,12 +61,12 @@ export function JaccardChart() {
       </div>
       {cur && (
         <p className="mt-3 rounded-xl border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
-          <span className="font-medium text-text">{modelName(cur.model)}</span> <span className="mono text-[12px] text-muted">{cur.model}</span>: calibrated design vs float background
+          <span className="font-medium text-text">{modelName(cur.model)}</span>: training-sized design vs float, background
           Jaccard overlap <span className="mono text-text">{cur.jaccard_bkg.toFixed(4)}</span> (float-vs-resampled 5th to 95th percentile range{" "}
           <span className="mono text-text">
             {cur.jff_bkg_p5.toFixed(4)} to {cur.jff_bkg_p95.toFixed(4)}
           </span>
-          ). <span className="text-muted">(Hover or tap any row to inspect.)</span>
+          ). <span className="text-muted">Hover or tap a row to see its values.</span>
         </p>
       )}
       <div className="mono mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12px] leading-4 text-muted" aria-hidden>
@@ -79,11 +79,11 @@ export function JaccardChart() {
       </div>
       <div className="sr-only">
         <table>
-          <caption>Background Jaccard index of DP_cal against float, and the float-versus-float-resampled range</caption>
+          <caption>Background Jaccard index of the training-sized design against float, and the float-versus-float-resampled range</caption>
           <thead>
             <tr>
               <th>model</th>
-              <th>DP_cal vs float</th>
+              <th>training-sized design vs float</th>
               <th>5th percentile</th>
               <th>95th percentile</th>
             </tr>

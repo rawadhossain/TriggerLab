@@ -10,25 +10,31 @@ import { Showpiece } from "@/components/Showpiece";
   figure={{
     n: 3,
     title: "A failure the rate does not show.",
-    caption: <>Background rate (top) and cumulative TT efficiency (bottom) per chunk, float against the <Named id="SSE_wrap14" name="14-bit wrapping score control" />.</>,
+    caption: <>Background rate (top) and cumulative TT efficiency (bottom) per chunk, float against the <Named id="SSE_wrap14" name="wrapping-sum control" />.</>,
     sources: ["results/adaptive_replay/replay_chunks.npz", "results/adaptive_replay/replay_summary.csv", "results/precision_study/sse_wrap_demo.json"],
   }}
   steps={[
-    <Fragment key="1">The study I built on, by Emami et al., proposes a <Term id="pd">PD controller</Term> that moves the threshold every chunk to hold the rate. Float holds it near target over <Num k="replay_chunks" /> chunks.</Fragment>,
-    <Fragment key="2">With a score <Term id="accumulator">accumulator</Term> that wraps at 14 bits, the rate stays in the same normal range: <Num k="wrap14_pd_rate_mean_khz" /> against <Num k="float_pd_rate_mean_khz" /> kHz on average.</Fragment>,
-    <Fragment key="3">High scores wrapped to low ones and the controller lowered the threshold: <Num k="wrap14_pd_loss_tt_pp" /> pp of TT efficiency lost.</Fragment>,
-    <Fragment key="4">The saturating <Named id="DP_main" name="reference design" /> differs from float by <Num k="dp_main_pd_dtt_pp" /> pp.</Fragment>,
+    <Fragment key="1">The study I built on, by Emami et al., uses a <Term id="pd">PD controller</Term> that moves the threshold after every chunk of <Num k="replay_events_per_chunk" /> collisions to hold the background rate. With float, the rate stays near target over <Num k="replay_chunks" /> chunks.</Fragment>,
+    <Fragment key="2">With a wrapping score sum of 18 bits, 14 of them integer, the rate looks just as normal: <Num k="wrap14_pd_rate_mean_khz" /> against <Num k="float_pd_rate_mean_khz" /> kHz on average.</Fragment>,
+    <Fragment key="3">High scores wrapped to low ones, so the controller lowered the threshold, and <Num k="wrap14_pd_loss_tt_pp" /> pp of TT efficiency was lost.</Fragment>,
+    <Fragment key="4">The <Named id="DP_main" name="reference design" />, with a narrower network and a saturating sum, ends <Num k="dp_main_pd_dtt_pp" /> pp from float.</Fragment>,
   ]}
 />
 
 <Details summary="Why the controller hides it">
 
-The <Named id="SSE_wrap14" name="wrapping accumulator" /> holds sums up to 2^14 and wraps above that, which corresponds to a score of <Num k="wrap14_score_ceiling" />. Collisions above it roll over to low scores. To keep the rate, the controller moves the threshold by more than 1 % from float's in <Num k="wrap14_cut_moved_chunks" /> of <Num k="replay_chunks" /> chunks.
+#### What wraps
 
-AP_WRAP is the default overflow mode of ap_fixed in AMD's HLS types, so a type that is too narrow wraps unless saturation is requested. <SourceButton sources={[]} citations={[{ label: "AMD/Xilinx ap_types header ap_decl.h as shipped with hls4ml 1.3.1 (templates/vivado/ap_types/ap_decl.h, lines 167-173): template defaults _AP_Q = AP_TRN, _AP_O = AP_WRAP for ap_fixed and ap_ufixed" }]} />
+- The wrapping-sum control is the 32-bit network with the wrapping 18-bit score sum from the previous chapter.
+- Its sum holds values up to 2^14 and wraps above that, which corresponds to a score of <Num k="wrap14_score_ceiling" />. Collisions above it roll over to low scores.
+- To keep the rate, the controller moves the threshold more than 1 % away from float's in <Num k="wrap14_cut_moved_chunks" /> of <Num k="replay_chunks" /> chunks.
+- AP_WRAP is the default overflow mode of ap_fixed in AMD's HLS types, so a type that is too narrow wraps unless saturation is requested. <SourceButton sources={[]} citations={[{ label: "AMD/Xilinx ap_types header ap_decl.h as shipped with hls4ml 1.3.1 (templates/vivado/ap_types/ap_decl.h, lines 167-173): template defaults _AP_Q = AP_TRN, _AP_O = AP_WRAP for ap_fixed and ap_ufixed" }]} />
 
-My replay of the original study reproduces its saved results exactly: <Num k="upstream_fixed_tt" /> % TT for the fixed threshold and <Num k="upstream_pd_tt" /> % with the controller. With my float model, the controller keeps <Num k="float_pd_cum_tt_pct" /> % of TT and <Num k="float_pd_cum_aa_pct" /> % of AA. The reference design differs from float by <Num k="dp_main_pd_daa_pp" /> pp in AA, and stays within <Num k="kp_scan_max_dtt_pp" /> pp of float for TT at every controller gain from 15 to 50.
+#### The replay itself
 
-These are paired comparisons within one model. The ten-model study comes later.
+- My replay of the original study reproduces its saved results exactly: <Num k="upstream_fixed_tt" /> % TT for the fixed threshold and <Num k="upstream_pd_tt" /> % with the controller.
+- With my float model, the controller keeps <Num k="float_pd_cum_tt_pct" /> % of TT and <Num k="float_pd_cum_aa_pct" /> % of AA.
+- The reference design differs from float by <Num k="dp_main_pd_daa_pp" /> pp in AA. For TT it stays within <Num k="kp_scan_max_dtt_pp" /> pp of float at every controller gain from 15 to 50.
+- These are paired comparisons within one model. The ten-model study comes later.
 
 </Details>

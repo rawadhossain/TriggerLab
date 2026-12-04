@@ -1,11 +1,11 @@
 import { designName } from "@/lib/names";
 
-/** Plain name with the internal identifier as a small secondary label. */
-export function Named({ id, name }: { id: string; name?: string }) {
+/** Plain name; deep-dive tables pass showId to add the internal identifier as a small secondary label. */
+export function Named({ id, name, showId = false }: { id: string; name?: string; showId?: boolean }) {
   return (
     <span>
       {name ?? designName(id)}
-      <span className="mono ml-1.5 text-[12px] whitespace-nowrap text-muted">{id}</span>
+      {showId && <span className="mono ml-1.5 text-[12px] whitespace-nowrap text-muted">{id}</span>}
     </span>
   );
 }

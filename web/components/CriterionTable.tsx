@@ -6,13 +6,13 @@ import { minus } from "@/lib/data";
 import { designName, modelName } from "@/lib/names";
 
 const VARIANTS = [
-  { key: "DP_cal", label: "Calibrated design · DP_cal" },
-  { key: "DP_TRN_cal", label: "Calibrated design, truncation · DP_TRN_cal" },
-  { key: "DP_narrow_cal", label: "Calibrated narrow design · DP_narrow_cal" },
-  { key: "DP_main_oracle", label: "Evaluation-sized design · DP_main_oracle" },
-  { key: "wide40", label: "Wide control, 40 bits · wide40" },
-  { key: "wrap14", label: "14-bit wrapping control · wrap14" },
-  { key: "wrap_m", label: "Per-model wrapping control · wrap_m" },
+  { key: "DP_cal", label: "Training-sized design" },
+  { key: "DP_TRN_cal", label: "Training-sized design, truncation" },
+  { key: "DP_narrow_cal", label: "Training-sized narrow design" },
+  { key: "DP_main_oracle", label: "Evaluation-sized design" },
+  { key: "wide40", label: "40-bit wide control" },
+  { key: "wrap14", label: "Wrapping-sum control, 14 integer bits" },
+  { key: "wrap_m", label: "Wrapping-sum control, per-model integer bits" },
 ];
 const METRIC_LABEL: Record<string, string> = {
   rate: "Rate at float threshold",

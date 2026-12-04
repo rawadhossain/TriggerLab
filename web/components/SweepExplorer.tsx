@@ -89,7 +89,7 @@ function Heatmap({ metric }: { metric: Metric }) {
           </span>{" "}
           (<span className="mono text-[12px] text-muted">{activeCell.name}</span>):{" "}
           <span className="mono text-text">{n(activeCell[metric])}</span> decision flips (against{" "}
-          <span className="mono text-text">{n(WIDE![metric])}</span> for the wide control); background rate{" "}
+          <span className="mono text-text">{n(WIDE![metric])}</span> for the 32-bit wide control); background rate{" "}
           <span className="mono text-text">{activeCell.bkg_rate_khz_fixed.toFixed(2)} kHz</span>.
         </div>
       )}
@@ -185,7 +185,7 @@ export function SweepExplorer({ part, axes }: { part: "heatmap" | "axes"; axes?:
         {AXES.filter((a) => !axes || axes.includes(a.axis)).map((a) => (
           <div key={a.axis}>
             <h3 className="text-[16px] leading-6 font-medium text-text">{a.title}</h3>
-            <p className="mb-2 text-[13px] leading-5 text-muted">Dashed line: wide control</p>
+            <p className="mb-2 text-[13px] leading-5 text-muted">Dashed line: 32-bit wide control</p>
             <SmallChart axis={a.axis} metric={metric} w={400} />
             <div className="sr-only">
               <table>

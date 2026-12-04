@@ -45,8 +45,7 @@ export function Figure({
           </>
         )}
         {notice && (
-          <span className="mt-2 block text-text" aria-live="polite">
-            <span className="mr-1.5 text-muted">Notice</span>
+          <span className="mt-2 block border-l-2 border-fixed pl-3 text-text" aria-live="polite">
             {notice}
           </span>
         )}

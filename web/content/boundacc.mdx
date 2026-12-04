@@ -1,11 +1,12 @@
 import { Details } from "@/components/Details";
+import { Term } from "@/components/Term";
 import { Named } from "@/components/Named";
 import { Reveal } from "@/components/Motion";
 import { StatStrip } from "@/components/StatStrip";
 import { TypeChip } from "@/components/TypeChip";
 import types from "@/public/data/types.json";
 
-Saturating inside every addition costs time: for the reference model, the <Named id="DP_cal" name="calibrated design" />, sized on training data only, spends its extra cycles in the network&apos;s accumulators. I bounded the largest sum each layer can reach from its quantised weights and input types, with no further event data. Because the accumulators can never overflow, they can wrap, which removes the saturation check after each addition; saturation stays at the layer outputs.
+Each network layer adds up its weighted inputs in an <Term id="accumulator">accumulator</Term>. In the <Named id="DP_cal" name="training-sized design" /> these saturate after every addition, which is where its extra cycles go for the reference model. I bounded the largest sum each layer can reach from its quantised weights and input types alone. So the accumulators cannot overflow and can wrap, without the check after each addition; the layer outputs still saturate.
 
 <Reveal className="wide my-10">
   <StatStrip
@@ -18,7 +19,7 @@ Saturating inside every addition costs time: for the reference model, the <Named
   />
   <div className="mt-8 grid gap-6 border-t border-rule pt-5 md:grid-cols-2">
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] leading-5 text-text-2">Encoder accumulator, <Named id="DP_cal" name="calibrated design" /></span>
+      <span className="text-[13px] leading-5 text-text-2">Encoder accumulator, <Named id="DP_cal" name="training-sized design" /></span>
       <TypeChip t={types.accumulators_ref.enc.DP_cal} />
     </div>
     <div className="flex flex-col gap-2">
@@ -39,10 +40,19 @@ $$
 
 from the quantised weights and the layer input types. It gives <Num k="bound_enc" /> for the encoder and <Num k="bound_dec" /> for the decoder. The layer input types are themselves sized on training background, so the bound uses no event data beyond that.
 
-I counted saturations in the calibrated design with an instrumented copy of the integer emulation: none occurred on the accumulator path in any sample. This is a design result for the reference model, not evidence from collisions that saturated the calibrated design's accumulators.
+#### What was checked
 
-The HLS schedule shows the cause. In the calibrated design each addition waits for the saturation of the one before, a dependent chain of <Num k="dpcal_add_depth" /> additions; the bounded design's longest chain is <Num k="boundacc_add_depth" />. Inside the network, the bounded design takes <Num k="boundacc_network_cycles" /> cycles against <Num k="dpcal_network_cycles" /> for the calibrated design and <Num k="dp_main_network_cycles" /> for the reference design.
+- An instrumented copy of the integer emulation counted no saturations on the accumulator path of the training-sized design, in any sample.
+- So this is a design result for the reference model, not evidence from collisions that saturated the training-sized design's accumulators.
+- RTL co-simulation on <Num k="boundacc_cosim_vectors" /> selected vectors gives <Num k="boundacc_cosim_mismatches" /> mismatches.
 
-RTL co-simulation on <Num k="boundacc_cosim_vectors" /> selected vectors gives <Num k="boundacc_cosim_mismatches" /> mismatches. Sizing accumulators by worst-case bit growth is a standard technique; what is measured here is its effect in this trigger.
+#### Where the cycles go
+
+- The HLS schedule reports show directly that in the training-sized design each addition waits for the saturation of the one before.
+- Counted from the same reports, the longest chain of dependent additions is <Num k="dpcal_add_depth" /> in the training-sized design and <Num k="boundacc_add_depth" /> in the bounded design.
+- Inside the network, the bounded design takes <Num k="boundacc_network_cycles" /> cycles, against <Num k="dpcal_network_cycles" /> for the training-sized design and <Num k="dp_main_network_cycles" /> for the reference design.
+- Inferred, not shown in the reports: that the short chains are tree-like regroupings, and that the bounded design's extra network cycle over the reference design comes from the saturating casts it keeps.
+
+Sizing accumulators by worst-case bit growth is a standard technique. What I measured here is its effect in this trigger.
 
 </Details>

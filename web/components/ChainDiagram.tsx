@@ -6,7 +6,8 @@ import { Num } from "./Num";
 
 type Link = { checks: string[]; count: ReactNode; question: string; answer: ReactNode };
 
-const NODES = ["Original study", "Python", "C++ engine", "Integer emulation", "HLS C-simulation", "RTL co-simulation"];
+// Node 0 is the original study's saved results: a reproduction check, drawn apart from the five implementations.
+const NODES = ["Original study's results", "Python", "C++ engine", "Integer emulation", "HLS C-simulation", "RTL co-simulation"];
 
 const LINKS: Link[] = [
   {
@@ -64,7 +65,7 @@ const LINKS: Link[] = [
     question: "Does the generated circuit match the C-simulation?",
     answer: (
       <>
-        RTL co-simulation of six designs matches the C-simulation on selected vectors: the <Num k="cosim_sel_top_bkg" /> highest-scoring background
+        RTL co-simulation of five designs, in six runs, matches the C-simulation on selected vectors: the <Num k="cosim_sel_top_bkg" /> highest-scoring background
         collisions, <Num k="cosim_sel_saturated" /> with saturated jets and <Num k="cosim_sel_random" /> random ones.
       </>
     ),
@@ -93,8 +94,13 @@ export function ChainDiagram() {
     <div>
       <ol className="mx-auto flex max-w-[540px] flex-col xl:max-w-none xl:flex-row xl:items-stretch">
         {NODES.map((n, i) => (
-          <li key={n} className={`flex flex-col xl:flex-row xl:items-center ${i < LINKS.length ? "xl:flex-1" : ""}`}>
-            <span className="flex min-h-11 items-center justify-center rounded-xl border border-rule bg-surface px-3 py-2 text-center text-[14px] leading-5 font-medium text-text xl:w-[94px] xl:shrink-0">
+          <li key={n} className={`flex flex-col xl:min-w-0 xl:flex-row xl:items-center ${i < LINKS.length ? "xl:flex-1" : ""}`}>
+            <span
+              className={`flex min-h-11 items-center justify-center rounded-xl border px-3 py-2 text-center text-[14px] leading-5 xl:w-[94px] xl:shrink-0 ${
+                i === 0 ? "border-dashed border-[var(--rule-strong)] text-text-2" : "border-rule bg-surface font-medium text-text"
+              }`}
+            >
+              {i === 0 && <span className="sr-only">Reproduction check, not an implementation: </span>}
               {n}
             </span>
             {i < LINKS.length && (
@@ -109,8 +115,8 @@ export function ChainDiagram() {
                 }`}
               >
                 <span aria-hidden className={`block h-6 w-px transition-colors duration-150 xl:h-px xl:w-full ${sel === i ? "bg-fixed" : "bg-[var(--rule-strong)] group-hover:bg-fixed/60"}`} />
-                <span className="flex flex-col gap-1 xl:items-center">
-                  <span className="num text-[12px] leading-4 text-text-2">{LINKS[i].count}</span>
+                <span className="flex flex-col gap-1 xl:max-w-full xl:items-center">
+                  <span className="num text-[12px] leading-4 text-text-2 xl:max-w-full xl:whitespace-normal! xl:text-balance">{LINKS[i].count}</span>
                   <Badge />
                 </span>
               </button>

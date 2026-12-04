@@ -13,13 +13,13 @@ const site = process.env.NEXT_PUBLIC_SITE_URL;
 const gaId = process.env.NEXT_PUBLIC_GA_ID ?? "G-P1Q71D4GGZ";
 const ogTitle = "What changes when a particle-physics trigger computes with fewer bits";
 const ogDescription =
-  "An open-data study of an LHC anomaly-detection trigger moved into FPGA fixed-point arithmetic, with every implementation checked bit by bit and the hardware latency estimated.";
+  "An open-data study of an LHC anomaly-detection trigger moved into FPGA fixed-point arithmetic. Five implementations agree bit by bit; the circuit was checked on selected vectors, and its latency is a synthesis estimate.";
 
 export const metadata: Metadata = {
   ...(site ? { metadataBase: new URL(site) } : {}),
   title: "TriggerLab",
   description:
-    "An anomaly-detection trigger on CMS open data, moved from floating point into FPGA fixed-point arithmetic and checked bit by bit.",
+    "An anomaly-detection trigger on CMS open data, moved from floating point into FPGA fixed-point arithmetic. Checked bit by bit in software, and in the circuit on selected vectors.",
   openGraph: {
     title: ogTitle,
     description: ogDescription,

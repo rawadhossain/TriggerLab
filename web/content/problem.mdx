@@ -4,26 +4,41 @@ import { Term } from "@/components/Term";
 import { Reveal } from "@/components/Motion";
 import { ThresholdExplorer } from "@/components/ThresholdExplorer";
 
-Proton bunches cross 40 million times a second at the LHC. A <Term id="l1">Level-1 trigger</Term>, a hardware filter, decides within a fixed time which collisions to keep. An <Term id="anomaly">anomaly-detection</Term> trigger scores each collision with an <Term id="autoencoder">autoencoder</Term> trained on ordinary collisions and keeps the rare high scorers: its <Term id="threshold">threshold</Term> passes only <Num k="tail_pass_pct" /> % of <Term id="background">background</Term>, so a small change in one score decides whether a collision is kept.
+The LHC crosses proton bunches 40 million times a second, far more than anyone can save. A fast hardware filter, the <Term id="l1">Level-1 trigger</Term>, has a fixed, very short time to keep or drop each collision.
+
+The trigger I study uses an <Term id="autoencoder">autoencoder</Term>, a small neural network trained on ordinary collisions. It tries to rebuild each collision, and the worse the rebuild, the higher the <Term id="anomaly">anomaly</Term> score.
+
+Only the highest scorers, those above a <Term id="threshold">threshold</Term>, are kept: just <Num k="tail_pass_pct" /> % of ordinary collisions, called <Term id="background">background</Term>, get through. So a small change in a score can flip that decision.
 
 <Reveal>
 <Figure
   n={1}
   width="wide"
-  title="How the threshold splits collisions."
-  caption="Float-model score distributions for ordinary collisions and two signal samples, top-quark pairs (TT) and an exotic Higgs decay to four b quarks (AA)."
+  title="Where the threshold cuts."
+  caption="Scores from my model in ordinary floating-point arithmetic, for background collisions and two kinds of rare signal: top-quark pairs (TT) and an exotic Higgs decay to four b quarks (AA). Collisions right of the line are kept."
   sources={["build/robustness_study/scores/ref.npz", "results/precision_study/design_points.csv"]}
 >
   <ThresholdExplorer />
 </Figure>
 </Reveal>
 
-<Details summary="The model and how the threshold is set">
+<Details summary="How the model and the threshold work">
 
-Each collision enters the network as 25 numbers: up to eight jets, each described by its direction (η, φ) and transverse momentum, plus the number of primary vertices, which tracks pileup. The network narrows them to 2 values and expands back to 25 (25 to 2 to 25, ReLU). The score is the mean squared difference between input and output.
+#### The model
 
-The threshold is the <Num k="cut_percentile" />th percentile of the background score. I retrained the original study's model; its background scores have a rank correlation of <Num k="float_spearman_upstream" /> with the original's. Training seed matters a lot: across five seeds, the TT pass fraction ranges from <Num k="seed_tt_min" /> % to <Num k="seed_tt_max" /> %.
+- Each collision enters as 25 numbers: up to eight jets, each with its direction (η, φ) and transverse momentum, plus the number of primary vertices, which tracks pileup.
+- The network squeezes these to 2 values and expands them back to 25 (25 to 2 to 25, ReLU).
+- The score is the mean of the 25 squared differences between input and output.
+- The training seed matters a lot. Across five seeds, the TT pass fraction ranges from <Num k="seed_tt_min" /> % to <Num k="seed_tt_max" /> %.
 
-The rate is the pass fraction scaled to the 40 MHz crossing rate. In this figure a collision passes when its score is strictly above a fixed threshold. The adaptive replay in the next chapters uses the original study's rule, score at or above a threshold that moves every chunk, so its numbers differ from this readout.
+#### The threshold
+
+- It sits at the <Num k="cut_percentile" />th percentile of the background score.
+- I retrained the original study's model. My background scores have a rank correlation of <Num k="float_spearman_upstream" /> with the original's.
+
+#### How a pass is counted
+
+- In this figure a collision passes when its score is strictly above a fixed threshold. The rate is the pass fraction scaled to the 40 MHz crossing rate.
+- The replay in later chapters feeds the collisions in chunks of <Num k="replay_events_per_chunk" />. It uses the original study's rule: a collision passes at or above the threshold; with the controller, that threshold moves every chunk. Its numbers therefore differ from this figure's.
 
 </Details>

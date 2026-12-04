@@ -14,7 +14,7 @@ import { Glossary } from "@/components/Glossary";
 import { Named } from "@/components/Named";
 import { Reveal } from "@/components/Motion";
 import { Chapter, SiteShell } from "@/components/SiteShell";
-import { h, manifest, minus, sourceUrl } from "@/lib/data";
+import { h, latestUrl, manifest, minus } from "@/lib/data";
 
 const d = (k: string) => minus(h(k).display);
 
@@ -27,7 +27,7 @@ const TOC = [
   { id: "overflow", title: "Handling overflow safely" },
   { id: "robustness", title: "Does it hold in ten retrained models" },
   { id: "limits", title: "What this does not show" },
-  { id: "curious", title: "For the curious" },
+  { id: "curious", title: "Deep dives and sources" },
 ];
 
 const btnPrimary =
@@ -41,9 +41,10 @@ function Hero() {
       <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-12">
         <div>
           <h1 className="h1">An LHC anomaly trigger in fixed point</h1>
-          <p className="dek mt-3">What holds, and what fails without warning.</p>
+          <p className="dek mt-3">An independent study on CMS 2016 Open Data</p>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[28px] text-text-2 md:text-[18px] md:leading-[30px]">
-            A study of a compact, CMS-inspired anomaly trigger, exploring where floating-point and FPGA-style fixed-point implementations agree and where they diverge.
+            I took an anomaly-detection trigger built on CMS open data, moved it to the fixed-point arithmetic that FPGAs use, and checked which
+            keep-or-drop decisions change and what the circuit would cost.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href="#findings" className={btnPrimary}>
@@ -117,8 +118,8 @@ function Findings() {
       </h2>
       <div className="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
         <Reveal>
-          <FindingCard href="#silent-failure" tone="warn" title="A wrapping accumulator loses signal while the rate looks normal" number={`${d("wrap14_pd_loss_tt_pp")} pp`} numberNote="of TT efficiency lost">
-            The rate controller hides the loss: background stays at <Num k="wrap14_pd_rate_mean_khz" /> kHz against <Num k="float_pd_rate_mean_khz" /> kHz for float.
+          <FindingCard href="#silent-failure" tone="warn" title="A wrapping score sum loses signal while the rate looks normal" number={`${d("wrap14_pd_loss_tt_pp")} pp`} numberNote="of TT efficiency lost">
+            Measured with 14 integer bits, under the rate controller.
           </FindingCard>
         </Reveal>
         <Reveal delay={0.06}>
@@ -128,7 +129,7 @@ function Findings() {
         </Reveal>
         <Reveal delay={0.12}>
           <FindingCard href="#trust" title="Five implementations compute the same bits" number="0" numberNote="mismatches across the five implementations">
-            Python, a C++ engine, integer emulation and HLS C-simulation agree on every score; the circuit agrees on <Num k="cosim_vectors" /> selected vectors per run.
+            Python, a C++ engine, an integer emulation and HLS C-simulation agree on every score. The circuit agrees on <Num k="cosim_vectors" /> selected vectors per run.
           </FindingCard>
         </Reveal>
         <Reveal delay={0.18}>
@@ -142,57 +143,57 @@ function Findings() {
 }
 
 function CmsBox() {
+  const li = "mb-1.5";
   return (
     <aside aria-labelledby="cms-h" className="col mx-4 mt-16 rounded-xl border border-rule p-5 md:mx-auto md:p-6">
       <h2 id="cms-h" className="h4 mb-2 text-text">
         How this relates to the real CMS system
       </h2>
       <p className="text-[15px] leading-6 text-text-2">
-        CMS runs its own autoencoder trigger, AXOL1TL, in its Level-1 Global Trigger. This is an independent open-data study that runs the full
-        autoencoder, so its latency is not compared with the Global Trigger&apos;s 50 ns budget.
+        CMS runs its own autoencoder trigger, AXOL1TL, in its Level-1 Global Trigger. My study uses neither its model nor its firmware, so I don&apos;t
+        compare my latency with the Global Trigger&apos;s 50 ns budget.
       </p>
       <details className="details mt-2">
         <summary>Details and sources</summary>
-        <div className="flex flex-col gap-3 pb-2 text-[15px] leading-6 text-text-2">
-          <p>
-            A 2025 CMS conference contribution describes AXOL1TL as integrated into the Global Trigger since 2024 [1], and a 2024 CMS paper reports
-            2024 data recorded through its trigger seeds [2]. The Global Trigger decides for each 40 MHz bunch crossing within a fixed 50 ns
-            latency [2].
-          </p>
-          <p>
-            This study does not use the CMS algorithm or its firmware. The CMS version runs only the encoder and scores the latent vector [2], while
-            mine runs the full encoder and decoder and scores the reconstruction error. My latency figures are synthesis estimates for a different
-            FPGA without input or output paths.
-          </p>
-          <details className="details">
-            <summary>CMS reports / I checked</summary>
-            <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0" role="region" aria-label="What CMS reports and what this study checks" tabIndex={0}>
-              <table className="w-full min-w-[560px] border-collapse text-[14px] leading-5">
-                <thead>
-                  <tr className="border-b border-rule">
-                    <th scope="col" className="w-1/2 pr-4 pb-3 text-left align-bottom text-[13px] leading-[18px] font-normal">
-                      CMS reports
-                    </th>
-                    <th scope="col" className="pb-3 text-left align-bottom text-[13px] leading-[18px] font-normal">
-                      I checked
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {CMS_ROWS.map(([cms, mine], i) => (
-                    <tr key={i} className="border-b border-rule align-top last:border-b-0">
-                      <td className="py-2 pr-4">{cms}</td>
-                      <td className="py-2">{mine}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-          <ol className="flex flex-col gap-1 text-[13px] leading-5">
+        <div className="details-body flex flex-col gap-1 pb-2 text-[15px] leading-6 text-text-2">
+          <h3 className="h4 text-text">What CMS reports</h3>
+          <ul>
+            <li className={li}>
+              AXOL1TL has been part of the Global Trigger since 2024 [1]. The Global Trigger decides on every 40 MHz bunch crossing within a fixed
+              50 ns [1, 2].
+            </li>
+            <li className={li}>
+              A 2024 CMS paper describes testing AXOL1TL in the Global Trigger test crate, which receives the same data but does not trigger the
+              readout [2].
+            </li>
+            <li className={li}>
+              In that 2024 version, AXOL1TL was a variational autoencoder. Only its encoder ran in the trigger, and the score was approximated by the
+              sum of the squared latent means [2]. The model was updated in 2025 [1].
+            </li>
+            <li className={li}>
+              The same paper reports that the CMS anomaly networks were converted to firmware with hls4ml and deployed on Xilinx Virtex-7 FPGAs [2].
+            </li>
+            <li className={li}>
+              CMS trains its anomaly triggers on zero-bias data [3, 4] and notes that changing detector conditions call for periodic retraining [3].
+            </li>
+          </ul>
+          <h3 className="h4 mt-2 text-text">What I did differently</h3>
+          <ul>
+            <li className={li}>
+              My model has 25 inputs and follows the study I built on. I run both its encoder and decoder, and score how badly it rebuilds each
+              collision.
+            </li>
+            <li className={li}>
+              My hardware numbers are synthesis estimates for a different AMD FPGA, without input and output paths. Nothing ran on a physical FPGA.
+            </li>
+          </ul>
+          <p>So nothing here describes how the CMS algorithm or its firmware behaves.</p>
+          <ol className="mt-2 flex flex-col gap-1 text-[13px] leading-5">
             <li>
-              [1] S. Giorgetti for CMS, AXOL1TL talk, Fast Machine Learning for Science 2025,{" "}
-              <a href="https://indico.cern.ch/event/1496673/contributions/6637931">indico.cern.ch/event/1496673</a>
+              [1] S. Giorgetti for CMS, &ldquo;Real-Time Anomaly Detection in the CMS Level-1 Trigger with AXOL1TL&rdquo;, Fast Machine Learning for
+              Science 2025,{" "}
+              <a href="https://indico.cern.ch/event/1496673/contributions/6637931">indico.cern.ch/event/1496673</a>; slides:{" "}
+              <a href="https://repository.cern/records/41mt0-3w586">repository.cern/records/41mt0-3w586</a>
             </li>
             <li>
               [2] A. Gandrakota for the CMS Collaboration, &ldquo;Real-time Anomaly Detection at the L1 Trigger of CMS Experiment&rdquo;,{" "}
@@ -215,38 +216,6 @@ function CmsBox() {
   );
 }
 
-const CMS_ROWS: [ReactNode, ReactNode][] = [
-  [
-    <>AXOL1TL and CICADA run at five thresholds, from very tight to very loose, which the note calls &ldquo;rate-controlled working points&rdquo; [3].</>,
-    <>
-      A 14-bit wrapping score sum keeps the background rate normal (<Num k="wrap14_pd_rate_mean_khz" /> kHz against <Num k="float_pd_rate_mean_khz" />{" "}
-      kHz for float) while signal efficiency drops by <Num k="wrap14_pd_loss_tt_pp" /> points under the controller.
-    </>,
-  ],
-  [
-    "CMS emulates the firmware scores in software and compares the two [3].",
-    <>
-      Python, ROOT C++, CUDA, CPU and HLS C-simulation agree with no mismatches at every link of the chain, and RTL co-simulation agrees on{" "}
-      <Num k="cosim_vectors" /> selected vectors.
-    </>,
-  ],
-  [
-    "The trained models are turned into FPGA firmware with hls4ml [3].",
-    "A wrapping sum fails silently when it overflows. The bounded-accumulator design is sized from a worst-case bound and matches the calibrated design on every collision.",
-  ],
-  [
-    "Both models are trained on zero-bias data, and changing detector conditions call for periodic retraining [3, 4].",
-    <>
-      Ten models that differ only in training seed; the calibrated recipe matches float within its margin in <Num k="p7_dpcal_passing" /> of{" "}
-      <Num k="p7_models" />.
-    </>,
-  ],
-  [
-    "AXOL1TL runs in the Global Trigger; the Run 3 Global Trigger test crate uses Xilinx Virtex-7 FPGAs [2].",
-    "Synthesis and place-and-route estimates on an AMD xcku5p (Kintex UltraScale+), out of context, with nothing run on a physical FPGA.",
-  ],
-];
-
 const LIMITS_SHOWN: { t: string; d: ReactNode }[] = [
   { t: "Nothing ran on hardware", d: "The hardware numbers are HLS, Vivado synthesis and place-and-route estimates, and RTL co-simulation." },
   { t: "Not a CMS part, inner paths only", d: "The xcku5p is a Kintex UltraScale+ part, not a CMS Level-1 FPGA, and timing is out-of-context, register to register." },
@@ -263,22 +232,13 @@ const LIMITS_SHOWN: { t: string; d: ReactNode }[] = [
 ];
 
 const LIMITS_MORE: ReactNode[] = [
-  "Chip inputs and outputs are unconstrained, and the maximum clock is computed from the timing margin at one clock period.",
+  "Before the ten-model study, I sized the integer bits on the evaluation collisions, signal included. Sizing them on training background instead gave the same decisions.",
+  "The ten models share one data split and one training pipeline, so the result holds for this recipe, this architecture and these ten runs.",
   <>
-    CMS runs its anomaly-detection networks in the Run 3 Global Trigger test crate on Xilinx Virtex-7 FPGAs (
-    <a href="https://arxiv.org/abs/2411.19506">arXiv:2411.19506</a>, abstract and section 2.2).
+    The hardware numbers are for the <Named id="DP_main" name="reference design" />. I synthesised the training-sized design for the reference model only, and its
+    cost differs from model to model.
   </>,
-  "The stages before the ten-model study sized integer bits on the evaluation collisions, signal included; the ten-model study showed that sizing on training background gives the same decisions.",
-  "The ten models share the data split and the training pipeline, so the result is scoped to this recipe, this architecture and these ten training runs.",
-  "The controller resampling keeps the chunk order and run conditions fixed, and the calibration band is estimated from data, then treated as fixed.",
-  <>
-    The hardware numbers are for the <Named id="DP_main" name="reference design" />; the calibrated design was synthesised for the reference model only, and
-    its cost differs per model.
-  </>,
-  <>
-    For the four chosen designs, HLS lookup-table estimates are <Num k="hls_lut_overstate" /> times Vivado&apos;s count; the tables quote Vivado.
-  </>,
-  "This is an independent study on open data, not the CMS algorithm.",
+  "The resampling keeps the chunk order and run conditions fixed, and I treat the calibration band as fixed once it is estimated.",
 ];
 
 const CREDITS: ReactNode[] = [
@@ -350,10 +310,9 @@ export default function Page() {
         </details>
       </Chapter>
 
-      <Chapter id="curious" title="For the curious">
+      <Chapter id="curious" title="Deep dives and sources">
         <p>
-          Every bit-width setting, every implementation&apos;s speed with the full hardware tables, and every check from the ten-model study. The{" "}
-          <a href={sourceUrl("docs/REPORT.md")}>report</a> gives each number with the file it comes from.
+          The <a href={latestUrl("docs/REPORT.md")}>report</a> gives the full results.
         </p>
         <div className="wide my-10 grid gap-x-6 gap-y-8 md:grid-cols-3">
           <FindingCard href="/precision/" title="Precision study">

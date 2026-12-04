@@ -119,7 +119,7 @@ function Histogram({ width, index }: { width: number; index: number }) {
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" aria-hidden className="block overflow-visible">
       <text x={ml - (narrow ? 34 : 42)} y={top - 10} className="fill-muted font-mono text-[12px]">
-        fraction of events per bin (log scale)
+        fraction of collisions per bin (log scale)
       </text>
       {yTicks.map((t) => (
         <g key={t}>
@@ -232,25 +232,24 @@ export function ThresholdExplorer() {
         {stat("TT pass", tt.toFixed(2), "%")}
         {stat("AA pass", aa.toFixed(2), "%")}
       </div>
-      <p className="mt-4 text-[14px] leading-[22px] text-text" aria-live="polite">
-        <span className="mr-1.5 text-muted">Notice</span>
+      <p className="mt-4 border-l-2 border-fixed pl-3 text-[14px] leading-[22px] text-text" aria-live="polite">
         {atAnchor
-          ? `At the float model's threshold, ${h("float_cut").display}, ${r.rate.toFixed(2)} kHz of background passes, with ${r.tt.toFixed(2)} % of TT and ${r.aa.toFixed(2)} % of AA.`
+          ? "This is the threshold of my floating-point model. Move the slider to trade background rate against signal."
           : index < ANCHOR
-            ? `A lower threshold lets in more signal, and more background with it: ${r.rate.toFixed(2)} kHz.`
-            : `A higher threshold keeps the rate down to ${r.rate.toFixed(2)} kHz but drops signal: ${r.tt.toFixed(2)} % of TT.`}
+            ? "A lower threshold lets in more signal, and more background with it."
+            : "A higher threshold keeps the background rate down, but less signal passes."}
       </p>
 
       <div className="sr-only">
         <table>
-        <caption>Fraction of events per score bin, by sample</caption>
+        <caption>Fraction of collisions per score bin, by sample</caption>
         <thead>
           <tr>
             <th>bin from</th>
             <th>bin to</th>
             <th>background</th>
             <th>TT</th>
-            <th>HToAATo4B</th>
+            <th>AA</th>
           </tr>
         </thead>
         <tbody>

@@ -29,12 +29,13 @@ function treeLayout(w: number, h: number): Pt[][] {
 // A slight overshoot on the way in, like a soft spring; the reduced-motion rule sets it to zero.
 const SPRING = "transform 600ms cubic-bezier(0.34, 1.3, 0.64, 1)";
 
+// alt: what the picture shows at each step; the step sentences themselves live in content/tree.mdx.
 export const TREE_STEPS = [
-  { label: "Chain", desc: "Each addition rounds and saturates before the next one can start." },
-  { label: "Round first", desc: "Each non-negative square is rounded on its own; the sum stays on its grid." },
-  { label: "Tree", desc: "Pairs, then pairs of pairs, all independent of each other." },
-  { label: "Saturate once", desc: "The terms only grow, so one saturation at the end gives the same bits." },
-  { label: "Wrapping", desc: "A wrapping accumulator breaks this: its result is the sum modulo 2^W." },
+  { label: "Chain", alt: "25 terms joined one after another in a single chain" },
+  { label: "Round first", alt: "the 25 terms laid out in a row and joined in pairs" },
+  { label: "Tree", alt: "the terms joined in pairs, then pairs of pairs, down to one sum" },
+  { label: "Saturate once", alt: "the full tree with its final sum highlighted" },
+  { label: "Wrapping", alt: "the full tree with its final sum marked in the warning colour" },
 ] as const;
 
 function Morph({ w, step }: { w: number; step: TreeStep }) {
@@ -103,7 +104,7 @@ export function ChainTree({ step: controlled }: { step?: TreeStep }) {
           ))}
         </div>
       )}
-      <div role="img" aria-label={`Illustration, ${TREE_STEPS[step].label.toLowerCase()}: ${TREE_STEPS[step].desc}`}>
+      <div role="img" aria-label={`Illustration: ${TREE_STEPS[step].alt}`}>
         <div className="md:hidden">
           <Morph w={320} step={step} />
         </div>

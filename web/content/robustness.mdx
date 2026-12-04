@@ -13,22 +13,36 @@ import { Showpiece } from "@/components/Showpiece";
     sources: ["results/robustness_study/criterion.csv", "results/robustness_study/criterion_summary.json"],
   }}
   steps={[
-    <Fragment key="1">Before training five new models, I fixed the test: ten models, seven measures each, paired with float. A row passes when its 90 % <Term id="ci">interval</Term> sits inside its <Term id="sigma">calibration uncertainty</Term>.</Fragment>,
-    <Fragment key="2">The <Named id="wide40" name="wide control, 40 bits" /> passes in all <Num k="p7_wide40_passing" /> models.</Fragment>,
-    <Fragment key="3">Both wrapping controls fail in all <Num k="p7_wrap_failing" />.</Fragment>,
+    <Fragment key="1">Before training five new models, I fixed the test: ten models, seven measures each, paired with float. A model passes a measure when its 90 % <Term id="ci">interval</Term> sits inside its <Term id="sigma">calibration uncertainty</Term>.</Fragment>,
+    <Fragment key="2">The <Named id="wide40" name="40-bit wide control" />, a near-float network expected to pass, passes in all <Num k="p7_wide40_passing" /> models.</Fragment>,
+    <Fragment key="3">Both wrapping-sum controls fail in all <Num k="p7_wrap_failing" />.</Fragment>,
     <Fragment key="4">Model 2 fails clearly: <Num k="p7_seed2_tt_matched_pp" /> pp against a band of plus or minus <Num k="p7_seed2_tt_sigma_cal" />.</Fragment>,
-    <Fragment key="5">Models 3 and 8 fail narrowly. The <Named id="DP_cal" name="calibrated design" /> is equivalent to float within calibration uncertainty in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> models, so my <Term id="prereg">pre-registered</Term> hypothesis is not supported.</Fragment>,
+    <Fragment key="5">Models 3 and 8 fail narrowly. So the <Named id="DP_cal" name="training-sized design" /> is equivalent to float within calibration uncertainty in <Num k="p7_dpcal_passing" /> of <Num k="p7_models" /> models, and my <Term id="prereg">pre-registered</Term> hypothesis is not supported.</Fragment>,
   ]}
 />
 
 <Details summary="The seven measures and the failures">
 
-The seven measures are the rate at the float threshold, the TT and AA efficiency at matched rate, and the final cumulative TT and AA efficiency under two controller settings: a fixed gain of 15, and a gain scaled by each model's threshold. The band comes from <Num k="p7_resamples" /> background-only resamples; each interval comes from <Num k="p7_resamples" /> paired resamples of background and signal.
+#### The seven measures
 
-Model 2 fails <Num k="p7_seed2_failing_metrics" /> of 7 measures; its matched TT interval is <Num k="p7_seed2_tt_ci_lo" /> to <Num k="p7_seed2_tt_ci_hi" /> pp. Models 3 and 8 fail matched AA (<Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp, against bands of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" /> pp), by margins that a set of 70 checks can produce even for effects near the band. The calibrated narrow design passes in <Num k="p7_narrow_passing" /> models, the calibrated design with truncation in <Num k="p7_trn_passing" />, and the <Named id="DP_main_oracle" name="evaluation-sized design" /> in <Num k="p7_oracle_passing" />, the same models as the calibrated design.
+- The rate at the float threshold.
+- TT and AA efficiency at matched rate.
+- Final cumulative TT and AA efficiency under two controller settings: a fixed gain of 15, and a gain scaled by each model's threshold.
+- Each band comes from <Num k="p7_resamples" /> background-only resamples. Each interval comes from <Num k="p7_resamples" /> paired resamples of background and signal.
 
-Sizing integer bits on training data changes no decision: the calibrated and evaluation-sized designs make the same decision at every threshold checked, in all ten models. Their scores differ only above <Num k="oracle_diff_threshold" />, which is above every model's float threshold.
+#### The failures
 
-Exploratory, post hoc: models with a lower float threshold show larger effects, but threshold and the activity of the smaller latent unit are correlated, and ten models cannot separate the two. Every check and the pre-registration timeline are on the <a href="/robustness/">ten-model page</a>.
+- Model 2 fails <Num k="p7_seed2_failing_metrics" /> of 7 measures. Its matched TT interval is <Num k="p7_seed2_tt_ci_lo" /> to <Num k="p7_seed2_tt_ci_hi" /> pp.
+- Models 3 and 8 fail matched AA: <Num k="p7_seed3_aa_matched_pp" /> and <Num k="p7_seed8_aa_matched_pp" /> pp, against bands of <Num k="p7_seed3_aa_sigma_cal" /> and <Num k="p7_seed8_aa_sigma_cal" /> pp. A set of 70 checks can produce margins this small even for effects near the band.
+
+#### The other designs
+
+- The training-sized narrow design passes in <Num k="p7_narrow_passing" /> models, and the training-sized design with truncation in <Num k="p7_trn_passing" />.
+- The <Named id="DP_main_oracle" name="evaluation-sized design" /> passes in <Num k="p7_oracle_passing" />, the same models as the training-sized design.
+- Sizing integer bits on training data changes no decision. The training-sized and evaluation-sized designs make the same decision at every threshold checked, in all ten models. Their scores differ only above <Num k="oracle_diff_threshold" />, which is above every model's float threshold.
+
+#### Exploratory, post hoc
+
+Models with a lower float threshold show larger effects. But the threshold and the activity of the smaller latent unit are correlated, and ten models cannot separate the two. Every check and the pre-registration timeline are on the <a href="/robustness/">ten-model page</a>.
 
 </Details>

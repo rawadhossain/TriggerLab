@@ -4,7 +4,7 @@ import { Term } from "@/components/Term";
 import { Reveal } from "@/components/Motion";
 import { ChainDiagram } from "@/components/ChainDiagram";
 
-Any one implementation could hide its own bug, so I computed the same fixed-point scores in five implementations, from Python to the generated circuit, and compared them bit by bit. <Term id="rtl">RTL co-simulation</Term> covers <Num k="cosim_vectors" /> selected vectors per run; everything before it covers every collision.
+Any one implementation could hide its own bug. So I computed the same fixed-point scores in five implementations, from Python to the generated circuit, and compared them bit by bit. The C++ engine and the integer emulation are checked on a pileup-matched stream of 3 x <Num k="stream_events" /> collisions. HLS C-simulation covers all <Num k="n_events_all" /> collisions. <Term id="rtl">RTL co-simulation</Term> of the circuit covers <Num k="cosim_vectors" /> selected vectors per run.
 
 <Reveal>
 <Figure
@@ -12,17 +12,18 @@ Any one implementation could hide its own bug, so I computed the same fixed-poin
   width="full"
   bare
   title="The comparison chain."
-  caption="The replay of the original study, then the five implementations. Select a link to see what it checks."
+  caption="A check against the original study, then the five implementations. Select a link to see what it compares."
   sources={["results/adaptive_replay/sanity_check.json", "results/cpp_engine/check_summary.json", "results/integer_emulation/check_summary.json", "results/hardware_flow/csim_summary.json", "results/hardware_flow/cosim_summary.json", "results/robustness_study/dpcal_hw.csv"]}
 >
   <ChainDiagram />
 </Figure>
 </Reveal>
 
-<Details summary="What each dataset is">
+<Details summary="The datasets and what the circuit does">
 
-The streaming checks use <Num k="stream_events" /> entries, each holding one background, one TT and one AA collision matched in pileup. The hardware checks use the full unmatched set of <Num k="n_events_all" /> collisions, which contains every collision with a saturated jet (<Num k="sat_jets_bkg" /> background, <Num k="sat_jets_tt" /> TT, <Num k="sat_jets_aa" /> AA).
-
-The hardware design outputs only the summed squared error; the threshold comparison and the controller stay in software. The co-simulation also measured the latency of the RTL runs, and it equalled the HLS estimates. Nothing here ran on a physical FPGA.
+- Each stream entry holds one background, one TT and one AA collision, matched in pileup.
+- The C-simulation set is not matched. It contains every collision with a saturated jet: <Num k="sat_jets_bkg" /> background, <Num k="sat_jets_tt" /> TT and <Num k="sat_jets_aa" /> AA.
+- The circuit outputs only the summed squared error. The threshold comparison and the controller stay in software.
+- The co-simulation also measured the latency of the RTL runs, and it equalled the HLS estimates. Nothing here ran on a physical FPGA.
 
 </Details>

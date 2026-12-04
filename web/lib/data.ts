@@ -45,6 +45,11 @@ export function sourceUrl(path: string): string {
   return `${manifest.repository}/blob/${commit}/${path}`;
 }
 
+/** Link to a file on the default branch (master), for documents that may be newer than the last data export. */
+export function latestUrl(path: string): string {
+  return `${manifest.repository}/blob/master/${path}`;
+}
+
 /** Whether git tracks a source path, according to the manifest. */
 export function isCommitted(path: string): boolean {
   return sourceEntry(path)?.committed ?? true;

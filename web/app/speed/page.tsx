@@ -11,13 +11,13 @@ import { designName } from "@/lib/names";
 
 export const metadata: Metadata = {
   title: "Speed and hardware · TriggerLab",
-  description: "Software throughput of the three software implementations in the comparison chain, and FPGA synthesis estimates for the chain and tree score stages.",
+  description: "Throughput of the three timed implementations in the comparison chain, and FPGA synthesis estimates for the chain and tree score stages.",
 };
 
 const TOC = [
-  { id: "paths", title: "Three implementations, six configurations" },
-  { id: "gpu", title: "GPU kernel and end to end" },
-  { id: "chain-tree", title: "Chain and tree" },
+  { id: "paths", title: "Three timed implementations" },
+  { id: "gpu", title: "GPU kernel against GPU end to end" },
+  { id: "chain-tree", title: "Chain and tree score stages" },
   { id: "bounded", title: "Bounded accumulators" },
   { id: "runs", title: "Every synthesis run" },
   { id: "modules", title: "Network and score stage" },
@@ -39,16 +39,22 @@ export default function SpeedPage() {
     <SiteShell toc={TOC} current="/speed/">
       <PageIntro title="How fast each implementation runs, and what the hardware costs">
         <p>
-          One evaluation runs the 25 to 2 to 25 network and the score for one collision in the reference design. These are software measurements
-          on one laptop, so they compare implementations with each other; they are not FPGA throughput. The second half gives every synthesis run
-          I made.
+          Of the configurations I timed, the integer emulation on the GPU is the fastest, both with and without memory copies. These are
+          measurements on one laptop, so they
+          compare implementations with each other, they are not FPGA throughput. One evaluation runs the 25 to 2 to 25 network and the score for
+          one collision in the reference design.
+        </p>
+        <p>
+          The second half gives every synthesis run I made. For the reference design at a 5 ns clock, the tree score stage brings the estimated trigger
+          latency to <Num k="tree_latency_ns" /> ns, from <Num k="seq_latency_ns" /> ns. These are synthesis estimates, nothing ran on hardware.
         </p>
       </PageIntro>
 
-      <Section id="paths" title="Three implementations, six configurations">
+      <Section id="paths" title="Three timed implementations">
         <p>
-          Three of the five implementations in the comparison chain run in software, here in six configurations that all produce the same scores. Python with the hls4ml network is the reference; the ROOT C++ engine streams the collisions with one
-          thread or a 24-thread pool; the integer emulation reproduces the fixed-point arithmetic with 64-bit integers on one CPU thread or on a GPU.
+          I timed three of the five implementations in the comparison chain, in six configurations that all produce the same scores. Python with
+          the hls4ml network is the reference. The ROOT C++ engine streams the collisions with one thread or a 24-thread pool. The integer
+          emulation reproduces the fixed-point arithmetic with 64-bit integers, on one CPU thread or on a GPU.
         </p>
         <Figure
           n={1}
@@ -86,7 +92,7 @@ export default function SpeedPage() {
 
       <Section id="bounded" title="Bounded accumulators">
         <p>
-          The reference model only, with the tree score stage at a 5 ns clock: the calibrated design, the same design with bounded wrapping
+          The reference model only, with the tree score stage at a 5 ns clock: the training-sized design, the same design with bounded wrapping
           accumulators, the reference design, and an all-wrapping version that is not safe to use.
         </p>
         <Figure
@@ -103,7 +109,7 @@ export default function SpeedPage() {
       <Section id="runs" title="Every synthesis run">
         <p>
           HLS C synthesis and Vivado out-of-context synthesis on an AMD {hardware.part}, with place and route where a timing margin is given. These
-          are tool estimates for the network and score together; nothing ran on hardware, and inputs and outputs are not constrained.
+          are tool estimates for the network and score together, and inputs and outputs are not constrained.
         </p>
         <Figure
           n={4}
@@ -117,7 +123,7 @@ export default function SpeedPage() {
             rowKey={(r) => r.run}
             rows={hardware.runs}
             cols={[
-              { head: "Run", align: "left", cell: (r) => <Named id={r.run} name={runLabel(r)} /> },
+              { head: "Run", align: "left", cell: (r) => <Named id={r.run} name={runLabel(r)} showId /> },
               { head: "Latency (cycles)", cell: (r) => r.latency_cycles },
               { head: "Latency (ns)", cell: (r) => ns(r.latency_ns) },
               { head: "LUT", cell: (r) => r.synth_lut },
@@ -179,7 +185,7 @@ function ModuleTable() {
                 <tr key={m.part}>
                   {i === 0 && (
                     <th scope="rowgroup" rowSpan={parts.length} className="py-2 pr-4 text-left align-top font-normal">
-                      <Named id={run} name={runLabel(r)} />
+                      <Named id={run} name={runLabel(r)} showId />
                     </th>
                   )}
                   <td className={`py-2 pr-4 text-left ${m.part === "top" ? "text-text" : "text-text-2"}`}>{PART_NAME[m.part]}</td>

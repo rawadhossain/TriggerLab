@@ -1,5 +1,5 @@
 // Plain names for internal identifiers. Prose and tables show the plain name;
-// the identifier appears only as a small secondary label (components/Named.tsx).
+// deep-dive tables add the identifier as a small secondary label (components/Named.tsx).
 
 export const DESIGN_NAMES: Record<string, string> = {
   float: "Float reference",
@@ -8,17 +8,17 @@ export const DESIGN_NAMES: Record<string, string> = {
   DP_main_TRN: "Reference design, truncation",
   DP_inF2: "Reference design, 2-bit inputs",
   DP_narrow: "Narrow-weight design",
-  DP_cal: "Calibrated design",
-  DP_cal_ref: "Calibrated design, reference model",
-  DP_TRN_cal: "Calibrated design, truncation",
-  DP_narrow_cal: "Calibrated narrow design",
+  DP_cal: "Training-sized design",
+  DP_cal_ref: "Training-sized design, reference model",
+  DP_TRN_cal: "Training-sized design, truncation",
+  DP_narrow_cal: "Training-sized narrow design",
   DP_cal_boundacc: "Bounded-accumulator design",
   DP_cal_wrapall: "All-wrapping ablation",
-  wide: "Wide control",
-  wide40: "Wide control, 40 bits",
-  SSE_wrap14: "14-bit wrapping score control",
-  wrap14: "14-bit wrapping control",
-  wrap_m: "Per-model wrapping control",
+  wide: "32-bit wide control",
+  wide40: "40-bit wide control",
+  SSE_wrap14: "Wrapping-sum control",
+  wrap14: "Wrapping-sum control, 14 integer bits",
+  wrap_m: "Wrapping-sum control, per-model integer bits",
 };
 
 export const AXIS_NAMES: Record<string, string> = {
@@ -56,7 +56,7 @@ export function designName(id: string): string {
 /** Plain label for one sweep config id, built from per-axis rules. */
 export function sweepLabel(c: { axis: string; name: string; x: number | null }): string {
   const { axis, name, x } = c;
-  if (axis === "base") return "Wide control: ap_fixed<32,16> everywhere";
+  if (axis === "base") return "32-bit wide control: ap_fixed<32,16> everywhere";
   if (axis === "A") return `Weights and biases with ${x} fractional bits; everything else wide`;
   if (axis === "B") return `Inputs, layer outputs and accumulators with ${x} fractional bits; weights and score stage wide`;
   if (axis === "C") {

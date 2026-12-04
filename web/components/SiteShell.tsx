@@ -3,7 +3,7 @@ import { Toc, type TocItem } from "./Toc";
 import { ThemeToggle } from "./ThemeToggle";
 import { ContentsMenu } from "./ContentsMenu";
 import { ProgressLine } from "./Motion";
-import { manifest, shortCommit, sourceUrl } from "@/lib/data";
+import { latestUrl, manifest, shortCommit, sourceUrl } from "@/lib/data";
 
 const SOCIAL = [
   {
@@ -71,7 +71,7 @@ export function SiteShell({ toc, current, children }: { toc: TocItem[]; current?
             Source code
           </a>
           <span aria-hidden>·</span>
-          <a href={sourceUrl("docs/REPORT.md")} className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
+          <a href={latestUrl("docs/REPORT.md")} className="inline-flex min-h-11 items-center text-text-2 hover:text-text md:min-h-0">
             Report
           </a>
           <span aria-hidden>·</span>

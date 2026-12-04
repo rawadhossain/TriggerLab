@@ -4,7 +4,7 @@ import forest from "@/public/data/robustness_forest.json";
 const STEPS = [
   { what: "Protocol fixed", detail: "hypothesis, models, measures, pass rule", ref: "before training" },
   { what: "Read-only checks", detail: "found the earlier integer bits were sized on evaluation collisions", ref: "before training" },
-  { what: "Amendment 1", detail: "the tested recipe becomes the calibrated design, sized on training data", ref: "before training" },
+  { what: "Amendment 1", detail: "the tested recipe becomes the training-sized design", ref: "before training" },
   { what: "Five more models trained", detail: "new random seeds; none dropped", ref: "training" },
   { what: "Amendments 2 and 3", detail: "start cut and resampling scheme", ref: "before resampling" },
   { what: "Resampling", detail: `${forest.resamples} resamples per model and measure`, ref: "after training" },

@@ -75,7 +75,7 @@ export function TreeHardwareTable() {
       rowKey={(r) => r.run}
       rows={rows}
       cols={[
-        { head: "Design, score stage", align: "left", cell: (r) => <span className="flex flex-col"><Named id={r.point} /><span className="text-[13px] text-text-2">{r.score_stage === "tree" ? "tree" : "chain"}</span></span> },
+        { head: "Design, score stage", align: "left", cell: (r) => <span className="flex flex-col"><Named id={r.point} showId /><span className="text-[13px] text-text-2">{r.score_stage === "tree" ? "tree" : "chain"}</span></span> },
         { head: "Clock (ns)", cell: (r) => r.clock_ns },
         { head: "Latency (cycles)", cell: (r) => r.latency_cycles },
         { head: "Latency (ns)", cell: (r) => ns(r.latency_ns) },
@@ -110,7 +110,7 @@ export function BoundaccTable() {
           align: "left",
           cell: (r) => (
             <span className="flex flex-col">
-              <Named id={r.point} />
+              <Named id={r.point} showId />
               {r.point === "DP_cal_wrapall" && <span className="text-[13px] text-text-2">not a safe design</span>}
             </span>
           ),

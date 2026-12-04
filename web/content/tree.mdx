@@ -19,7 +19,7 @@ import { Showpiece } from "@/components/Showpiece";
     <Fragment key="2">Each square is non-negative and the sum stays on its grid, so rounding each term first changes nothing.</Fragment>,
     <Fragment key="3">Then the terms add in pairs, then pairs of pairs, with a shorter <Term id="latency">latency</Term>.</Fragment>,
     <Fragment key="4">The sum only grows, so saturating once at the end gives the same bits.</Fragment>,
-    <Fragment key="5">A wrapping accumulator breaks this: its result is the sum modulo 2^W.</Fragment>,
+    <Fragment key="5">A wrapping sum breaks this: its result is the sum modulo 2^W.</Fragment>,
   ]}
 />
 
@@ -53,7 +53,7 @@ $$
 \mathrm{sse}_{25} = \mathrm{sat}\left(r_1 + \dots + r_{25}\right).
 $$
 
-The tree computes this right-hand side in an accumulator wide enough never to overflow (5 extra integer bits for 25 terms, 1 more for a rounding carry). It does not hold for a wrapping sse type such as the <Named id="SSE_wrap14" name="14-bit wrapping score control" />, whose result is the sum modulo $2^W$.
+The tree computes this right-hand side in an accumulator wide enough never to overflow (5 extra integer bits for 25 terms, 1 more for a rounding carry). It does not hold for a wrapping sse type such as the <Named id="SSE_wrap14" name="wrapping-sum control" />, whose result is the sum modulo $2^W$.
 
 These are estimates from HLS and Vivado out-of-context runs on an AMD xcku5p (a Kintex UltraScale+ part, not a CMS Level-1 part); timing covers register-to-register paths only.
 

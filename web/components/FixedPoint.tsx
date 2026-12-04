@@ -11,8 +11,8 @@ type Overflow = "AP_WRAP" | "AP_SAT";
 type Cfg = { width: number; intBits: number; signed: boolean; rounding: Rounding; overflow: Overflow };
 
 const PRESETS: { key: string; label: string; type: string }[] = [
-  { key: "dp_main", label: "Reference score accumulator", type: types.DP_main.score_stage.sse_t },
-  { key: "wrap14", label: "14-bit wrapping accumulator", type: types.SSE_wrap14_sse_t },
+  { key: "dp_main", label: "Reference design's score sum", type: types.DP_main.score_stage.sse_t },
+  { key: "wrap14", label: "Wrapping-sum control", type: types.SSE_wrap14_sse_t },
 ];
 
 function cfgOf(t: string): Cfg {
@@ -164,8 +164,7 @@ export function BitExplorer() {
           </div>
         </dl>
       </div>
-      <p className="text-[14px] leading-[22px] text-text" aria-live="polite">
-        <span className="mr-1.5 text-muted">Notice</span>
+      <p className="border-l-2 border-fixed pl-3 text-[14px] leading-[22px] text-text" aria-live="polite">
         {notice(value, q, c.rounding)}
       </p>
     </div>

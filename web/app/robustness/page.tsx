@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const TOC = [
   { id: "protocol", title: "What was fixed in advance" },
   { id: "criterion", title: "Every check" },
-  { id: "overlap", title: "Same collisions kept" },
+  { id: "overlap", title: "Do fixed point and float keep the same collisions" },
   { id: "strength", title: "Float strength per model" },
   { id: "scale", title: "Threshold scale and latent use" },
   { id: "groups", title: "Which group of numbers" },
@@ -42,7 +42,7 @@ const CORR_LABEL: Record<string, string> = {
   abs_d_tt_matched: "Size of the matched TT shift",
 };
 const GROUP_LABEL: Record<string, string> = {
-  "none (DP_cal)": "none (calibrated design as is)",
+  "none (DP_cal)": "none (training-sized design as is)",
   input: "inputs",
   weights_biases: "weights and biases",
   results_accumulators: "layer outputs and accumulators",
@@ -55,7 +55,7 @@ const corrRows: Corr[] = Object.entries(explore.correlations).flatMap(([variant,
 const jac = explore.jaccard_dpcal.map((r) => r.jaccard_bkg);
 const failing = explore.float_strength.filter((r) => !r.dp_cal_passes_all_metrics);
 
-const ModelCell = ({ id }: { id: string }) => <Named id={id} name={modelName(id)} />;
+const ModelCell = ({ id }: { id: string }) => <Named id={id} name={modelName(id)} showId />;
 
 export default function RobustnessPage() {
   return (
@@ -63,13 +63,16 @@ export default function RobustnessPage() {
       <PageIntro title="Ten retrained models: every check">
         <p>
           I trained ten models with the same pipeline, differing only in random seed, and fixed the test before training the last five. The
-          hypothesis was that the calibrated design passes all seven measures in every model. It passes in <Num k="p7_dpcal_passing" /> of{" "}
-          <Num k="p7_models" />, so the hypothesis is not supported. This page shows all 70 checks per design, then exploratory analysis that was not
-          part of the test.
+          hypothesis was that the training-sized design passes all seven measures in every model. It passes in <Num k="p7_dpcal_passing" /> of{" "}
+          <Num k="p7_models" />, so the hypothesis is not supported.
+        </p>
+        <p>
+          The first two sections show the test and all 70 checks per design. The third is descriptive. The last three are exploratory analysis
+          that was not part of the test, and each is labelled so.
         </p>
       </PageIntro>
 
-      <Section id="protocol" title="What was fixed before training">
+      <Section id="protocol" title="What was fixed in advance">
         <p>The test, its amendments and the order they were written in. Each amendment is dated before the step it changes.</p>
         <Figure
           n={1}
@@ -92,7 +95,8 @@ export default function RobustnessPage() {
           <p>The controller with fixed gain uses Kp = 15 in every model. The controller with scaled gain uses Kp_m = 15 x cut_m / cut_ref, so it scales with each model&apos;s float threshold.</p>
           <p>
             The <Named id="wide40" /> passed all checks in all <Num k="p7_wide40_passing" /> models; the <Named id="wrap14" /> and the{" "}
-            <Named id="wrap_m" /> failed in all <Num k="p7_wrap_failing" />.
+            <Named id="wrap_m" /> failed in all <Num k="p7_wrap_failing" />. Both wrapping-sum controls run on the 40-bit network, with a
+            wrapping score sum that has 4 fractional bits and either 14 or a per-model number of integer bits.
           </p>
           <p>
             Each band is the standard deviation over <Num k="p7_resamples" /> background-only resamples, then treated as fixed; each interval comes
@@ -113,14 +117,14 @@ export default function RobustnessPage() {
       <Section id="overlap" title="Do fixed point and float keep the same collisions">
         <p>
           This is descriptive. The Jaccard index (shared kept collisions over all kept collisions; 1 means the same set) measures how closely the
-          calibrated design and float agree on which background collisions pass the float threshold. In every model the overlap ({f(Math.min(...jac), 3)}{" "}
+          training-sized design and float agree on which background collisions pass the float threshold. In every model the overlap ({f(Math.min(...jac), 3)}{" "}
           to {f(Math.max(...jac), 4)}) lies inside the range float reaches against itself when its threshold is recalibrated on resampled background.
         </p>
         <Figure
           n={3}
           width="wide"
           title="Background overlap per model."
-          caption="Overlap between the calibrated design and float at the float threshold (squares), against the 5th to 95th percentile range of float against itself under background resampling (bands)."
+          caption="Overlap between the training-sized design and float at the float threshold (squares), against the 5th to 95th percentile range of float against itself under background resampling (bands)."
           sources={["results/robustness_study/jaccard.csv"]}
         >
           <JaccardChart />
@@ -137,7 +141,7 @@ export default function RobustnessPage() {
           n={4}
           width="wide"
           title="Float performance and latent use per model."
-          caption={`Final cumulative efficiency under the controller with fixed gain (own start threshold), float threshold and latent activity, next to the calibrated design's verdict. ${EXPLORATORY}`}
+          caption={`Final cumulative efficiency under the controller with fixed gain (own start threshold), float threshold and latent activity, next to the training-sized design's verdict. ${EXPLORATORY}`}
           sources={["results/robustness_study/exploratory_float_strength.csv"]}
         >
           <Table<Strength>
@@ -159,7 +163,7 @@ export default function RobustnessPage() {
       <Section id="scale" title="Threshold scale and latent use">
         <Label />
         <p>
-          Models with a lower float threshold show larger effects for the calibrated design. The float threshold also correlates with the activity of
+          Models with a lower float threshold show larger effects for the training-sized design. The float threshold also correlates with the activity of
           the smaller latent unit (Spearman <span className="num">{f(explore.confound.spearman, 3)}</span>, permutation p{" "}
           <span className="num">{f(explore.confound.perm_p, 3)}</span>), so ten models cannot separate the two.
         </p>
@@ -175,7 +179,7 @@ export default function RobustnessPage() {
             rowKey={(r) => `${r.variant}-${r.metric}`}
             rows={corrRows}
             cols={[
-              { head: "Design", align: "left", cell: (r) => <Named id={r.variant} name={designName(r.variant)} /> },
+              { head: "Design", align: "left", cell: (r) => <Named id={r.variant} name={designName(r.variant)} showId /> },
               { head: "Effect", align: "left", cell: (r) => CORR_LABEL[r.metric] ?? r.metric },
               { head: "Spearman", cell: (r) => f(r.spearman, 3) },
               { head: "Permutation p", cell: (r) => f(r.perm_p, 4) },
@@ -187,7 +191,7 @@ export default function RobustnessPage() {
       <Section id="groups" title="Which group of numbers">
         <Label />
         <p>
-          Starting from the calibrated design, one group of numbers at a time is made wide again. In model 7 and model 2, widening the weights and
+          Starting from the training-sized design, one group of numbers at a time is made wide again. In model 7 and model 2, widening the weights and
           biases reduces the effects most; widening the inputs or the score stage does not. There is no resampling here, so this is a diagnostic,
           not a pass or fail test.
         </p>
@@ -195,7 +199,7 @@ export default function RobustnessPage() {
           n={6}
           width="wide"
           title="One group made wide at a time."
-          caption={`Effect against float when one group is widened from the calibrated design. ${EXPLORATORY}`}
+          caption={`Effect against float when one group is widened from the training-sized design. ${EXPLORATORY}`}
           sources={["results/robustness_study/exploratory_groups.csv"]}
         >
           <Table<Group>

@@ -9,9 +9,9 @@ import { modelName } from "@/lib/names";
 
 type Row = (typeof forest.rows)[number];
 const VARIANTS = [
-  { key: "DP_cal", label: "Calibrated design", note: "the tested recipe" },
-  { key: "wide40", label: "Wide control, 40 bits", note: "expected to pass" },
-  { key: "wrap14", label: "14-bit wrapping control", note: "expected to fail" },
+  { key: "DP_cal", label: "Training-sized design", note: "the tested recipe" },
+  { key: "wide40", label: "40-bit wide control", note: "expected to pass" },
+  { key: "wrap14", label: "Wrapping-sum control, 14 integer bits", note: "expected to fail" },
 ] as const;
 
 const METRIC_LABEL: Record<string, string> = {
@@ -126,7 +126,7 @@ function Chart({
               <line key={v} x1={x(v)} x2={x(v)} y1={cy - 9} y2={cy + 9} stroke="var(--muted)" strokeWidth={1} />
             ))}
             <text x={4} y={cy} dy="0.32em" className={`text-[12px] ${isSel ? "fill-text font-medium" : "fill-text-2"}`}>
-              {r.model === "ref" ? "Ref." : `Model ${r.model.slice(4)}`}
+              {r.model === "ref" ? "Reference" : `Model ${r.model.slice(4)}`}
             </text>
             <line x1={0} x2={1} style={span(x(clip(r.ci_lo)), x(clip(r.ci_hi)))} y1={cy} y2={cy} stroke={color} strokeWidth={2} />
             {!outLo && <line x1={x(r.ci_lo)} x2={x(r.ci_lo)} y1={cy - 4} y2={cy + 4} stroke={color} strokeWidth={1.5} />}
@@ -218,8 +218,7 @@ export function ForestPlot({ step }: { step?: number }) {
           </div>
         </div>
       </div>
-      <p className="mb-4 min-h-[44px] text-[14px] leading-[22px] text-text" aria-live="polite">
-        <span className="mr-1.5 text-muted">Notice</span>
+      <p className="mb-4 min-h-[44px] border-l-2 border-fixed pl-3 text-[14px] leading-[22px] text-text" aria-live="polite">
         {METRIC_LABEL[metric]}, {v.label.toLowerCase()} ({v.note}): {rows.filter((r) => r.pass).length} of {forest.models.length} models pass. Across all
         seven measures it passes in {passing} of {forest.models.length}.
       </p>
@@ -232,7 +231,7 @@ export function ForestPlot({ step }: { step?: number }) {
       {activeRow && (
         <p className="mt-3 min-h-[58px] rounded-xl border border-rule bg-bg px-3 py-2 text-[13px] leading-5 text-text-2" aria-live="polite">
           <span className="font-medium text-text">{modelName(activeRow.model)}</span>
-          <span className="mono ml-1 text-[12px] text-muted">{activeRow.model}</span>: paired shift{" "}
+          : paired shift{" "}
           <span className="mono text-text">{minus(activeRow.estimate.toFixed(3))} {m.unit}</span>, 90 % interval{" "}
           <span className="mono text-text">
             [{minus(activeRow.ci_lo.toFixed(3))}, {minus(activeRow.ci_hi.toFixed(3))}]

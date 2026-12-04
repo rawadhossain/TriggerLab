@@ -70,7 +70,7 @@ function Frame({ wrap, showDots }: { wrap: boolean; showDots: boolean }) {
         <g>
           <line x1={AX0} x2={AX1} y1={y(CEIL)} y2={y(CEIL)} stroke="var(--warn)" strokeDasharray="5 4" />
           <text x={AX0 + 4} y={y(CEIL) - 6} className="fill-warn text-[12px]">
-            accumulator limit
+            wrapping limit
           </text>
         </g>
       )}
@@ -223,12 +223,12 @@ export function HeroStream() {
         {live && <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div role="radiogroup" aria-label="Score accumulator" className="inline-flex items-center gap-1 rounded-xl bg-[var(--band)] p-[3px]">
+        <div role="radiogroup" aria-label="What the score sum does when it overflows" className="inline-flex items-center gap-1 rounded-xl bg-[var(--band)] p-[3px]">
           <button type="button" role="radio" aria-checked={!wrap} onClick={() => setWrap(false)} className={seg(!wrap)}>
-            Saturating
+            Saturating sum
           </button>
           <button type="button" role="radio" aria-checked={wrap} onClick={() => setWrap(true)} className={seg(wrap)}>
-            Wrapping, 14-bit
+            Wrapping sum
           </button>
         </div>
         {live && (
@@ -246,7 +246,7 @@ export function HeroStream() {
         </span>
       </div>
       <figcaption className="mt-2 text-[13px] leading-5 text-muted">
-        A saturating score stops at the top of its range. With wrapping, a score that exceeds the limit can end up much lower than its original value, even falling below the trigger threshold.
+        On overflow, a saturating sum stops at its maximum, while a wrapping sum drops its high bits and can fall below the threshold.
       </figcaption>
     </figure>
   );

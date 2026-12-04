@@ -2,20 +2,17 @@
 
 import { useEffect, useState } from "react";
 import wrap from "@/public/data/wrap_examples.json";
-import { h, minus } from "@/lib/data";
 import { N_CHUNKS, ResponsiveReplay, replaySeries as S } from "./ReplayChart";
 
 const STEP_MS = 120;
 
-const disp = (k: string) => minus(h(k).display);
-
 /** What each showpiece step shows over the whole run, before anyone moves through the chunks. */
 function summary(step: number) {
-  if (step < 1) return `Float holds the rate near its target over ${N_CHUNKS} chunks, ${disp("float_pd_rate_mean_khz")} kHz on average.`;
+  if (step < 1) return "Top: background rate per chunk. Move through the chunks to read each value.";
   if (step < 2)
-    return `The wrapping run averages ${disp("wrap14_pd_rate_mean_khz")} kHz against ${disp("float_pd_rate_mean_khz")} kHz for float, so the rate alone does not show the overflow.`;
-  if (step < 3) return `By the last chunk the wrapping run has lost ${disp("wrap14_pd_loss_tt_pp")} pp of cumulative TT efficiency against float.`;
-  return `The reference design ends ${disp("dp_main_pd_dtt_pp")} pp from float in cumulative TT, so its line lies on float's at this scale.`;
+    return "The two rate lines track closely, so the rate alone does not show the overflow.";
+  if (step < 3) return "Bottom: cumulative TT efficiency. The wrapping run falls away from float.";
+  return "At this scale the reference design's line lies on float's.";
 }
 
 /**
@@ -118,8 +115,7 @@ export function ChunkPlayer({ step }: { step?: number }) {
         idPrefix={`player${step ?? ""}`}
       />
       {step !== undefined && step >= 2 && <WrapCallout />}
-      <p className="mt-3 text-[14px] leading-[22px] text-text" aria-live={playing ? "off" : "polite"}>
-        <span className="mr-1.5 text-muted">Notice</span>
+      <p className="mt-3 border-l-2 border-fixed pl-3 text-[14px] leading-[22px] text-text" aria-live={playing ? "off" : "polite"}>
         {!touched && step !== undefined
           ? summary(step)
           : step !== undefined && step < 1
@@ -135,9 +131,9 @@ export function ChunkPlayer({ step }: { step?: number }) {
           <tr>
             <th>chunk</th>
             <th>rate float [kHz]</th>
-            <th>rate SSE_wrap14 [kHz]</th>
+            <th>rate wrapping run [kHz]</th>
             <th>cumulative TT float [%]</th>
-            <th>cumulative TT SSE_wrap14 [%]</th>
+            <th>cumulative TT wrapping run [%]</th>
           </tr>
         </thead>
         <tbody>
@@ -165,7 +161,7 @@ function WrapCallout() {
       className="fade-up mt-3 rounded-xl border border-warn/40 px-4 py-3 text-[14px] leading-[22px] text-text-2"
     >
       One real {e.sample === "aa" ? "AA" : e.sample === "tt" ? "TT" : "background"} collision scores{" "}
-      <span className="num mono text-text">{e.float_score.toFixed(1)}</span> in float; the wrapping accumulator stores{" "}
+      <span className="num mono text-text">{e.float_score.toFixed(1)}</span> in float; the wrapping sum stores{" "}
       <span className="num mono text-warn">{e.fixed_score.toFixed(2)}</span>, far below the float threshold.
     </p>
   );

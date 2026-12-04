@@ -127,8 +127,8 @@
    ]
   },
   "headline.json": {
-   "bytes": 14251,
-   "output_sha256": "83082fbbd3addac0825ace777f07731d9d5f0f6c2a61af844b9d95dc8a42c7ee",
+   "bytes": 15718,
+   "output_sha256": "5ff2c0e5cc0dcbe807f8ef27ff0e17fd6d2ebaf78ff1248ec3b832ead8f5d997",
    "sources": [
     {
      "committed": true,
@@ -459,8 +459,8 @@
    ]
   },
   "wrap_examples.json": {
-   "bytes": 1259,
-   "output_sha256": "2de347d813df1e51231be3f14263b47d8d514d057f30d2dd72eea75019cddf36",
+   "bytes": 1284,
+   "output_sha256": "2f3c09fa0ed6e9095ff1ab9fc34bb29914563e84e120b502dd42655bd8ce2d1c",
    "sources": [
     {
      "committed": true,

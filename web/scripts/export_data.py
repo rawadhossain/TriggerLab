@@ -22,7 +22,8 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "web" / "public" / "data"
 SCRIPT = "web/scripts/export_data.py"
 GITHUB = "https://github.com/rawadhossain/TriggerLab"
-REPORT = (REPO / "docs" / "REPORT.md").read_text()
+# Whitespace is collapsed so line wrapping in the report does not break a phrase.
+REPORT = " ".join((REPO / "docs" / "REPORT.md").read_text().split())
 
 MANIFEST = {}
 
@@ -116,8 +117,8 @@ HEADLINE = {}
 
 
 def headline(key, value, display, unit, source, phrase=None):
-    """One number cited in the copy. phrase, when given, must appear verbatim in docs/REPORT.md."""
-    if phrase is not None and phrase not in REPORT:
+    """One number cited in the copy. phrase, when given, must appear verbatim (whitespace collapsed) in docs/REPORT.md."""
+    if phrase is not None and " ".join(phrase.split()) not in REPORT:
         raise ValueError(f"check failed: headline {key}: phrase {phrase!r} not found in docs/REPORT.md")
     HEADLINE[key] = {"value": value, "display": display, "unit": unit, "source": source,
                      "report_phrase": phrase}
@@ -233,12 +234,12 @@ def replay():
 
 
 def wrap_examples():
-    """Real events whose score wraps under a 14-bit wrapping SSE (precision-study demo, wide network)."""
+    """Real events whose score wraps under a wrapping SSE of 18 bits with 14 integer bits (precision-study demo, wide network)."""
     src = "results/precision_study/sse_wrap_demo.json"
     c = read_json(src)["configs"]["cap2^14_WRAP"]
     expect("sse_wrap_demo cap2^14_WRAP tt_delta_pp (rounded) = -11.907", rnd(c["metrics"]["tt_delta_pp"], 3), -11.907)
     write("wrap_examples.json", {
-        "context": "precision-study demo at the matched cut, wide network + 14-bit wrapping SSE; not the PD replay",
+        "context": "precision-study demo at the matched cut, wide network + wrapping SSE of 18 bits with 14 integer bits; not the PD replay",
         "sse_t": c["types"]["sse_t"], "tt_delta_pp_matched": rnd(c["metrics"]["tt_delta_pp"], 4),
         "events": [{"sample": e["array"], "float_score": rnd(e["float_score"], 3), "fixed_score": rnd(e["fixed_score"], 3),
                     "leading_jet_pt": rnd(e["leading_jet_pt"], 2), "n_saturated_jets": e["n_saturated_jets"]}
@@ -259,9 +260,13 @@ def design_points():
     headline("dp_main_matched_daa_pp", rnd(dp["aa_delta_pp"], 4), f"{dp['aa_delta_pp']:.3f}", "pp", src)
 
     s1 = read_json("results/robustness_study/step1_checks.json")["f_selected_set_overlap"]["bkg"]
-    headline("dp_main_bkg_changed", s1["flips"], str(s1["flips"]), "events", "results/robustness_study/step1_checks.json",
-             f"{s1['flips']} of {s1['n_selected_float']} selected background events change")
-    headline("float_bkg_selected", s1["n_selected_float"], str(s1["n_selected_float"]), "events", "results/robustness_study/step1_checks.json")
+    s1src = "results/robustness_study/step1_checks.json"
+    expect("bkg flips = dropped + added", s1["flips"], s1["lost"] + s1["gained"])
+    headline("dp_main_bkg_changed", s1["flips"], str(s1["flips"]), "events", s1src, f"({s1['flips']} decisions change")
+    headline("float_bkg_selected", s1["n_selected_float"], str(s1["n_selected_float"]), "events", s1src,
+             f"float selects {s1['n_selected_float']} background events")
+    headline("dp_main_bkg_dropped", s1["lost"], str(s1["lost"]), "events", s1src, f"drops {s1['lost']} of them")
+    headline("dp_main_bkg_added", s1["gained"], str(s1["gained"]), "events", s1src, f"adds {s1['gained']} others")
 
 
 def hardware():
@@ -343,19 +348,22 @@ def boundacc():
     headline("dpcal_latency_ns", cal["latency_ns"], f"{cal['latency_ns']:.0f}", "ns", hw_csv, "24 cyc / 120 ns")
     headline("boundacc_latency_cycles", ba["latency_cycles"], str(ba["latency_cycles"]), "cycles", hw_csv, "11\n  cycles (55 ns)")
     headline("boundacc_latency_ns", ba["latency_ns"], f"{ba['latency_ns']:.0f}", "ns", hw_csv)
-    headline("bound_enc", rnd(bound["enc"]["B"], 4), f"{bound['enc']['B']:.1f}", "", types_json, "22005.7 for enc")
-    headline("bound_dec", rnd(bound["dec"]["B"], 4), f"{bound['dec']['B']:.1f}", "", types_json, "3939.5")
+    bound_phrase = f"Worst-case accumulator bound, encoder / decoder | - | - | {bound['enc']['B']:.1f} / {bound['dec']['B']:.1f}"
+    headline("bound_enc", rnd(bound["enc"]["B"], 4), f"{bound['enc']['B']:.1f}", "", types_json, bound_phrase)
+    headline("bound_dec", rnd(bound["dec"]["B"], 4), f"{bound['dec']['B']:.1f}", "", types_json, bound_phrase)
     headline("n_events_all", n_events, f"{n_events:,}", "events", vs_csv, "all 4,998,652 events")
     dm = row(hw, point="DP_main")
     headline("dpcal_network_cycles", cal["network_latency_cycles"], str(cal["network_latency_cycles"]), "cycles", hw_csv,
-             f"{cal['network_latency_cycles']} HLS cycles against {dm['network_latency_cycles']} for DP_main")
+             f"Network HLS cycles | {dm['network_latency_cycles']} | {cal['network_latency_cycles']} | {ba['network_latency_cycles']}")
     headline("dp_main_network_cycles", dm["network_latency_cycles"], str(dm["network_latency_cycles"]), "cycles", hw_csv)
     headline("boundacc_network_cycles", ba["network_latency_cycles"], str(ba["network_latency_cycles"]), "cycles", hw_csv,
-             f"returns to {ba['network_latency_cycles']} HLS cycles (DP_main {dm['network_latency_cycles']})")
+             f"Network HLS cycles | {dm['network_latency_cycles']} | {cal['network_latency_cycles']} | {ba['network_latency_cycles']}")
     d_cal = depth["p5_DP_cal_ref_tree_5ns"]["enc"]["depth"]
     d_ba = depth["p5_DP_cal_boundacc_tree_5ns"]["enc"]["depth"]
-    headline("dpcal_add_depth", d_cal, str(d_cal), "adds", depth_txt, f"{d_cal}\nadds for DP_cal")
-    headline("boundacc_add_depth", d_ba, str(d_ba), "adds", depth_txt, f"{d_ba} (DP_cal_boundacc)")
+    d_dm = depth["p5_DP_main_tree_5ns"]["enc"]["depth"]
+    depth_phrase = f"Longest add chain in the encoder (HLS schedule) | {d_dm} | {d_cal} | {d_ba}"
+    headline("dpcal_add_depth", d_cal, str(d_cal), "adds", depth_txt, depth_phrase)
+    headline("boundacc_add_depth", d_ba, str(d_ba), "adds", depth_txt, depth_phrase)
     headline("boundacc_cosim_vectors", ba["cosim_vectors"], f"{ba['cosim_vectors']:,}", "vectors", hw_csv)
     headline("boundacc_cosim_mismatches", ba["cosim_rtl_vs_csim_mismatches"], str(ba["cosim_rtl_vs_csim_mismatches"]), "", hw_csv)
 
@@ -465,18 +473,18 @@ def robustness():
     headline("p7_models", len(models), str(len(models)), "models", summ_json)
     headline("p7_seed2_failing_metrics", seed2_fails, str(seed2_fails), "metrics", crit_csv, "seed2 fails 6 of 7 metrics")
     headline("p7_seed2_tt_matched_pp", rnd(s2["estimate"], 5), f"{s2['estimate']:.3f}", "pp", crit_csv,
-             f"matched dTT {s2['estimate']:.3f} pp, 90 % CI [{s2['ci_lo']:.3f}, {s2['ci_hi']:.3f}],\nsigma_cal {s2['sigma_cal']:.3f}")
+             f"seed2 | {seed2_fails} of 7 | matched dTT | {s2['estimate']:.3f} | [{s2['ci_lo']:.3f}, {s2['ci_hi']:.3f}] | {s2['sigma_cal']:.3f}")
     headline("p7_seed2_tt_ci_lo", rnd(s2["ci_lo"], 5), f"{s2['ci_lo']:.3f}", "pp", crit_csv)
     headline("p7_seed2_tt_ci_hi", rnd(s2["ci_hi"], 5), f"{s2['ci_hi']:.3f}", "pp", crit_csv)
     headline("p7_seed2_tt_sigma_cal", rnd(s2["sigma_cal"], 5), f"{s2['sigma_cal']:.3f}", "pp", crit_csv)
     for m in ("seed3", "seed8"):
         r = row(crit, model=m, variant="DP_cal", metric="aa_matched")
         headline(f"p7_{m}_aa_matched_pp", rnd(r["estimate"], 5), f"{r['estimate']:.3f}", "pp", crit_csv,
-                 f"matched dAA {r['estimate']:.3f} pp, CI [{r['ci_lo']:.3f}, {r['ci_hi']:.3f}], sigma_cal {r['sigma_cal']:.3f}")
+                 f"{m} | matched dAA only | matched dAA | {r['estimate']:.3f} | [{r['ci_lo']:.3f}, {r['ci_hi']:.3f}] | {r['sigma_cal']:.3f}")
         headline(f"p7_{m}_aa_sigma_cal", rnd(r["sigma_cal"], 5), f"{r['sigma_cal']:.3f}", "pp", crit_csv)
     headline("p7_resamples", crit[0]["B"], str(crit[0]["B"]), "resamples", crit_csv, f"{crit[0]['B']} background-only resamples")
     headline("p7_wide40_passing", passing["wide40"], str(passing["wide40"]), "models", summ_json,
-             f"wide40 passed all metrics in all {passing['wide40']} models")
+             f"40-bit wide control passed all metrics in all {passing['wide40']} models")
 
 
 def robustness_explore():
@@ -581,7 +589,7 @@ def extra_headlines():
 
     vsrc = "results/float_model/validation.json"
     sp = read_json(vsrc)["realdata"]["arrays"]["bkg"]["spearman"]
-    headline("float_spearman_upstream", rnd(sp, 4), f"{sp:.3f}", "", vsrc, f"upstream's is {sp:.3f}")
+    headline("float_spearman_upstream", rnd(sp, 4), f"{sp:.3f}", "", vsrc, f"with upstream's | {sp:.3f}")
     ssrc = "results/float_model/seed_spread_realdata.json"
     tts = [s["tt_pass_pct"] for s in read_json(ssrc)["seeds"]]
     headline("seed_tt_min", rnd(min(tts), 4), f"{min(tts):.2f}", "%", ssrc, f"{min(tts):.2f} % to {max(tts):.2f} %")
@@ -591,23 +599,42 @@ def extra_headlines():
     rows = read_csv(src)
     w, a4, b4, d14 = (row(rows, name=n) for n in ("wide", "A_wF4", "B_aF4", "D_cap2^14"))
     headline("wide_flips_bkg", w["bkg_flips"], str(w["bkg_flips"]), "events", src,
-             f"{w['bkg_flips']} / {w['tt_flips']} / {w['aa_flips']} decision flips")
+             f"32-bit wide control | {w['bkg_flips']} / {w['tt_flips']} / {w['aa_flips']}")
     headline("wide_flips_tt", w["tt_flips"], str(w["tt_flips"]), "events", src)
     headline("wide_flips_aa", w["aa_flips"], str(w["aa_flips"]), "events", src)
     headline("a_wf4_flips_bkg", a4["bkg_flips"], str(a4["bkg_flips"]), "events", src,
-             f"{a4['bkg_flips']} / {a4['tt_flips']} / {a4['aa_flips']} flips")
+             f"Weights alone at 4 fractional bits (A_wF4) | {a4['bkg_flips']} / {a4['tt_flips']} / {a4['aa_flips']}")
     headline("b_af4_flips_bkg", b4["bkg_flips"], str(b4["bkg_flips"]), "events", src,
-             f"{b4['bkg_flips']} / {b4['tt_flips']} / {b4['aa_flips']} with 4 on the")
+             f"Activations alone at 4 fractional bits (B_aF4) | {b4['bkg_flips']} / {b4['tt_flips']} / {b4['aa_flips']}")
     headline("dcap_flips_bkg", d14["bkg_flips"], str(d14["bkg_flips"]), "events", src,
-             f"({d14['bkg_flips']} / {d14['tt_flips']} / {d14['aa_flips']} flips)")
+             f"Saturating SSE with 13 to 32 integer bits | {d14['bkg_flips']} / {d14['tt_flips']} / {d14['aa_flips']}")
     headline("dcap_flips_tt", d14["tt_flips"], str(d14["tt_flips"]), "events", src)
     headline("dcap_flips_aa", d14["aa_flips"], str(d14["aa_flips"]), "events", src)
+
+    # Like-for-like overflow-mode pair: D_cap2^14 (saturating) vs cap2^14_WRAP (wrapping), same widths.
+    wsrc = "results/precision_study/sse_wrap_demo.json"
+    w14 = read_json(wsrc)["configs"]["cap2^14_WRAP"]
+    csrc = "results/precision_study/sweep_configs.json"
+    dcfg = [c for c in read_json(csrc) if c["name"] == "D_cap2^14"]
+    expect("one D_cap2^14 config", len(dcfg), 1)
+    dt, wt14 = dcfg[0]["score"], w14["types"]
+    expect("same diff_t / sq_t", (dt["diff_t"], dt["sq_t"]), (wt14["diff_t"], wt14["sq_t"]))
+    expect("same network width", {v for g in dcfg[0]["network"].values() for v in g.values()}, {wt14["input_t"], wt14["xhat_t"]})
+    expect("sse_t differs only in overflow mode", (dt["sse_t"], wt14["sse_t"]),
+           ("ap_ufixed<18,14,AP_TRN,AP_SAT>", "ap_ufixed<18,14,AP_TRN,AP_WRAP>"))
+    m = w14["metrics"]
+    headline("wrap14_sweep_flips_bkg", m["bkg_flips"], str(m["bkg_flips"]), "events", wsrc,
+             f"{m['bkg_flips']} / {m['tt_flips']} / {m['aa_flips']}")
+    headline("wrap14_sweep_flips_tt", m["tt_flips"], f"{m['tt_flips']:,}", "events", wsrc)
+    headline("wrap14_sweep_flips_aa", m["aa_flips"], f"{m['aa_flips']:,}", "events", wsrc)
+    headline("wrap14_sweep_matched_dtt_pp", rnd(m["tt_delta_pp"], 4), f"{m['tt_delta_pp']:.3f}", "pp", wsrc,
+             f"ΔTT of {m['tt_delta_pp']:.3f} pp")
 
     ksrc = "results/adaptive_replay/kp_scan.csv"
     kmax = max(abs(r["d_cum_tt_pp"]) for r in read_csv(ksrc) if r["variant"] == "DP_main" and r["menu"] == "pd_own")
     # REPORT states this as an upper bound ("within 0.034 pp"): the largest |dTT| rounded up.
     bound = math.ceil(kmax * 1000) / 1000
-    headline("kp_scan_max_dtt_pp", bound, f"{bound:.3f}", "pp", ksrc + " (largest |dTT| over Kp, rounded up)", f"within {bound:.3f} pp TT of float")
+    headline("kp_scan_max_dtt_pp", bound, f"{bound:.3f}", "pp", ksrc + " (largest |dTT| over Kp, rounded up)", f"Kp scan from 15 to 50 | Within {bound:.3f} pp TT of float")
 
     tsrc = "results/precision_study/sse_wrap_demo.json"
     wt = parse_fixed(read_json(tsrc)["configs"]["cap2^14_WRAP"]["types"]["sse_t"])
@@ -641,17 +668,17 @@ def extra_headlines():
     gsrc = "results/integer_emulation/throughput.json"
     g = read_json(gsrc)["gpu"]["DP_main"]
     k, e = g["kernel_evaluations_per_s"], g["end_to_end_evaluations_per_s"]
-    headline("gpu_kernel_evals_per_s", k, f"{round(k):,}", "evaluations/s", gsrc, f"{round(k):,} evaluations/s")
+    headline("gpu_kernel_evals_per_s", k, f"{round(k):,}", "evaluations/s", gsrc, f"GPU kernel only | {round(k):,}")
     # REPORT truncates this one (67,496,813.5 -> 67,496,813), as engines() does.
-    headline("gpu_e2e_evals_per_s", e, f"{int(e):,}", "evaluations/s", gsrc, f"({int(e):,}/s")
+    headline("gpu_e2e_evals_per_s", e, f"{int(e):,}", "evaluations/s", gsrc, f"GPU with host-device copies | {int(e):,}")
 
     rsrc = "results/robustness_study/criterion_summary.json"
     v = read_json(rsrc)["verdict_all_metrics_per_model"]
     wrap_fail = sum(1 for m in v["wrap14"] if not v["wrap14"][m] and not v["wrap_m"][m])
-    headline("p7_wrap_failing", wrap_fail, str(wrap_fail), "models", rsrc, f"wrap_m failed in all {wrap_fail}")
+    headline("p7_wrap_failing", wrap_fail, str(wrap_fail), "models", rsrc, f"both wrapping-sum controls failed in all {wrap_fail}")
     passing = {n: sum(v[n].values()) for n in ("DP_narrow_cal", "DP_TRN_cal", "DP_main_oracle")}
     headline("p7_narrow_passing", passing["DP_narrow_cal"], str(passing["DP_narrow_cal"]), "models", rsrc,
-             f"DP_narrow_cal {passing['DP_narrow_cal']}, DP_TRN_cal {passing['DP_TRN_cal']}, and DP_main_oracle {passing['DP_main_oracle']}")
+             f"Training-sized narrow design | {passing['DP_narrow_cal']} of 10 | | Training-sized design, truncation | {passing['DP_TRN_cal']} of 10 | | Evaluation-sized design | {passing['DP_main_oracle']} of 10")
     headline("p7_trn_passing", passing["DP_TRN_cal"], str(passing["DP_TRN_cal"]), "models", rsrc)
     headline("p7_oracle_passing", passing["DP_main_oracle"], str(passing["DP_main_oracle"]), "models", rsrc)
 

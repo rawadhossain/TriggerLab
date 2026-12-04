@@ -39,7 +39,7 @@
 <rect class="card" x="16" y="278" width="568" height="236" rx="12"/>
 <circle class="blue" cx="46" cy="310" r="16"/><text x="46" y="316" font-size="17" font-weight="700" text-anchor="middle" class="numt" font-family="sans-serif">2</text>
 <text class="t" x="72" y="317" font-size="20" font-weight="600">Same network in fixed point</text>
-<text class="m" x="72" y="340" font-size="15">hls4ml quantisation · DP_main, DP_cal, DP_cal_boundacc</text>
+<text class="m" x="72" y="340" font-size="15">quantised after training with hls4ml</text>
 <rect class="blueF" x="32" y="370" width="170" height="60" rx="8"/>
 <text class="t" x="117.0" y="396" font-size="16" font-weight="600" text-anchor="middle">Python</text>
 <text class="m" x="117.0" y="417" font-size="15" text-anchor="middle">replay (hls4ml)</text>

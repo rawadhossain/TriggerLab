@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 324" role="img" aria-labelledby="t d">
-<title id="t">DP_cal across ten models: 7 of 10 pass</title>
+<title id="t">Training-sized design across ten models: 7 of 10 pass</title>
 <desc id="d">Pass means all seven pre-registered metrics are equivalent to float within calibration uncertainty. ref, seed1, seed4, seed5, seed6, seed7 and seed9 pass. seed2 fails 6 of 7 metrics. seed3 and seed8 fail on matched AA only, by 0.004 and 0.002 percentage points.</desc>
 <style>
   .bg{fill:#fbfaf7;stroke:#e4e1da}
@@ -21,7 +21,7 @@
 </style>
 <rect class="bg" x="1" y="1" width="598" height="322" rx="14"/>
 <text class="t" x="24" y="42" font-size="20" font-weight="600">7 of 10 models pass</text>
-<text class="m" x="24" y="68" font-size="15">DP_cal recipe · all 7 metrics within calibration uncertainty</text>
+<text class="m" x="24" y="68" font-size="15">Training-sized design · all 7 metrics within calibration uncertainty</text>
 <rect class="grnF" x="24.0" y="88" width="104" height="104" rx="10"/>
 <text class="t mono" x="76.0" y="114" font-size="16" font-weight="600" text-anchor="middle">ref</text>
 <path class="grnS" d="M64.0 138 l8 9 l16 -18" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

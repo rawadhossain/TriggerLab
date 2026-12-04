@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 352" role="img" aria-labelledby="t d">
 <title id="t">Same scores in fewer cycles</title>
-<desc id="d">Reference model at a 5 ns clock, II = 1. Score stage as a chain: 21 cycles, 105 ns; as an adder tree: 10 cycles, 50 ns. Saturating network accumulators (DP_cal): 24 cycles, 120 ns; bounded wrapping accumulators (DP_cal_boundacc): 11 cycles, 55 ns. Each pair gives bit-identical scores. HLS and Vivado estimates on xcku5p, not a physical FPGA.</desc>
+<desc id="d">Reference model at a 5 ns clock, II = 1. Total latency with the score stage as a chain: 21 cycles, 105 ns; as an adder tree: 10 cycles, 50 ns. Saturating network accumulators (training-sized design): 24 cycles, 120 ns; bounded wrapping accumulators (DP_cal_boundacc): 11 cycles, 55 ns. Each pair gives bit-identical scores. HLS and Vivado estimates on xcku5p, not a physical FPGA.</desc>
 <style>
   .bg{fill:#fbfaf7;stroke:#e4e1da}
   .t{fill:#1c1c1c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
@@ -20,16 +20,16 @@
   }
 </style>
 <rect class="bg" x="1" y="1" width="598" height="350" rx="14"/>
-<text class="t" x="24" y="46" font-size="18" font-weight="600">Score stage: chain → tree <tspan class="m mono" font-size="15" font-weight="400">DP_main</tspan></text>
+<text class="t" x="24" y="46" font-size="18" font-weight="600">Score stage: chain → tree <tspan class="m" font-size="15" font-weight="400">reference design</tspan></text>
 <rect class="grey" x="24" y="62" width="294" height="36" rx="5"/><text class="t" x="34" y="86" font-size="16">chain</text>
 <text class="t mono" x="328" y="86" font-size="16" font-weight="600">21 cyc · 105 ns</text>
 <rect class="blueF" x="24" y="106" width="140" height="36" rx="5"/><text class="t" x="34" y="130" font-size="16">tree</text>
 <text class="t mono" x="174" y="130" font-size="16" font-weight="600">10 cyc · 50 ns</text>
-<text class="t" x="24" y="186" font-size="18" font-weight="600">Accumulators: saturating → bounded <tspan class="m mono" font-size="15" font-weight="400">DP_cal</tspan></text>
+<text class="t" x="24" y="186" font-size="18" font-weight="600">Accumulators: saturating → bounded <tspan class="m" font-size="15" font-weight="400">training-sized design</tspan></text>
 <rect class="grey" x="24" y="202" width="336" height="36" rx="5"/><text class="t" x="34" y="226" font-size="16">saturating</text>
 <text class="t mono" x="370" y="226" font-size="16" font-weight="600">24 cyc · 120 ns</text>
 <rect class="blueF" x="24" y="246" width="154" height="36" rx="5"/><text class="t" x="34" y="270" font-size="16">bounded</text>
 <text class="t mono" x="188" y="270" font-size="16" font-weight="600">11 cyc · 55 ns</text>
-<text class="m" x="24" y="310" font-size="15">Bit-identical scores in each pair.</text>
+<text class="m" x="24" y="310" font-size="15">Total latency. Bit-identical scores in each pair.</text>
 <text class="m" x="24" y="332" font-size="15">xcku5p, 5 ns clock, II = 1 · synthesis estimates</text>
 </svg>
